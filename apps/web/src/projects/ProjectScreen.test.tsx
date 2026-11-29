@@ -67,6 +67,10 @@ describe("a project in the signed-in app (#221)", () => {
     const server = fakeServer(project);
     const { onBack } = renderScreen(server);
     expect(await screen.findByRole("heading", { name: "Metastra" })).toBeTruthy();
+    // The comments of the signed-in app have their own tab (A6).
+    await userEvent.click(screen.getByRole("tab", { name: "Comments" }));
+    expect(await screen.findByText("No comments here.")).toBeTruthy();
+    await userEvent.click(screen.getByRole("tab", { name: "Grid" }));
     await editFirstElement("note.text");
     await waitFor(() => {
       expect(server.project().mappings.find((m) => m.id === first.id)?.path).toBe("note.text");

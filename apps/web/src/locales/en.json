@@ -402,5 +402,44 @@
     "back": "← Projects",
     "loading": "Opening the project…",
     "loadFailed": "The project could not be opened: {{message}}"
+  },
+  "comments": {
+    "tab": "Comments",
+    "filter": "Show",
+    "all": "All",
+    "unresolved": "Unresolved",
+    "mentions": "Mentioning me",
+    "none": "No comments here.",
+    "on": "On {{object}}",
+    "cell": "cell {{field}}",
+    "entry": "entry {{entry}}",
+    "by": "Comment by {{author}}",
+    "resolved": "Resolved",
+    "reply": "Reply",
+    "resolve": "Resolve",
+    "reopen": "Reopen",
+    "delete": "Delete",
+    "deleteOne": "Delete the comment by {{author}}",
+    "about": "About",
+    "aboutCell": "Cell",
+    "aboutEntry": "Entry",
+    "whole": "The whole object",
+    "replyingTo": "Replying to {{author}}",
+    "text": "Comment",
+    "textHint": "Mention someone with @ and their name, e.g. @Ada Lovelace. No email is sent.",
+    "add": "Add comment",
+    "kinds": {
+      "mapping": "Row",
+      "instance": "Role",
+      "column": "Column",
+      "valueMap": "Value map"
+    },
+    "fields": {
+      "path": "Element",
+      "transform": "Transform",
+      "condition": "Condition",
+      "repeat": "Repeat",
+      "notes": "Notes"
+    }
   }
 }

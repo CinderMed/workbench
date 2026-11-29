@@ -61,6 +61,29 @@ export type BatchChange =
   | { op: "update"; kind: string; id: string; value: unknown; readVersion: string }
   | { op: "delete"; kind: string; id: string; readVersion: string };
 
+/** A comment as the API returns it (A6, ADR-0029). */
+export interface ApiComment {
+  readonly id: string;
+  readonly target: { readonly kind: CommentKind; readonly id: string };
+  readonly version: string;
+  readonly author: string;
+  readonly createdAt: string;
+  readonly text: string;
+  readonly replyTo?: string;
+  readonly resolved?: boolean;
+  readonly on?: { readonly field: string } | { readonly entry: string };
+}
+
+/** The objects that take comments: they have a review. */
+export type CommentKind = "column" | "instance" | "mapping" | "valueMap";
+
+export interface NewComment {
+  readonly target: { readonly kind: CommentKind; readonly id: string };
+  readonly text: string;
+  readonly replyTo?: string;
+  readonly on?: { readonly field: string } | { readonly entry: string };
+}
+
 export interface ApiClient {
   readonly me: () => Promise<Me>;
   readonly projects: () => Promise<ProjectSummary[]>;
@@ -81,6 +104,17 @@ export interface ApiClient {
   ) => Promise<{ project: ProjectFile; versions: Record<string, string> }>;
   /** Several changes in one transaction, all or nothing (A3, D8). */
   readonly batch: (project: string, changes: readonly BatchChange[]) => Promise<void>;
+  /** The comments of a project (A6): all, the unresolved ones, or those that mention me. */
+  readonly comments: (project: string, filter?: "unresolved" | "mentions") => Promise<ApiComment[]>;
+  readonly addComment: (project: string, comment: NewComment) => Promise<ApiComment>;
+  /** Resolves or reopens a comment, at the version read. */
+  readonly resolveComment: (
+    project: string,
+    comment: ApiComment,
+    resolved: boolean,
+  ) => Promise<void>;
+  /** Deletes a comment and its replies, at the version read. */
+  readonly deleteComment: (project: string, comment: ApiComment) => Promise<void>;
 }
 
 /** The access token of the signed-in user, or null to sign in again. */
@@ -112,7 +146,12 @@ export interface ApiOptions {
 
 export function createApiClient(token: TokenSource, options: ApiOptions = {}): ApiClient {
   const fetcher = options.fetch ?? fetch;
-  const call = async (method: string, path: string, body?: unknown): Promise<Response> => {
+  const call = async (
+    method: string,
+    path: string,
+    body?: unknown,
+    ifMatch?: string,
+  ): Promise<Response> => {
     const access = await token();
     if (access === null) {
       options.onUnauthenticated?.();
@@ -122,6 +161,7 @@ export function createApiClient(token: TokenSource, options: ApiOptions = {}): A
       method,
       headers: {
         authorization: `Bearer ${access}`,
+        ...(ifMatch === undefined ? {} : { "if-match": `"${ifMatch}"` }),
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -167,6 +207,31 @@ export function createApiClient(token: TokenSource, options: ApiOptions = {}): A
       ),
     batch: async (p, changes) => {
       await call("POST", `/projects/${encodeURIComponent(p)}/entities:batch`, { changes });
+    },
+    comments: (p, filter) =>
+      json<ApiComment[]>(
+        "GET",
+        `/projects/${encodeURIComponent(p)}/comments${
+          filter === "unresolved" ? "?unresolved=true" : filter === "mentions" ? "?mentions=me" : ""
+        }`,
+      ),
+    addComment: (p, comment) =>
+      json<ApiComment>("POST", `/projects/${encodeURIComponent(p)}/comments`, comment),
+    resolveComment: async (p, comment, resolved) => {
+      await call(
+        "PATCH",
+        `/projects/${encodeURIComponent(p)}/comments/${encodeURIComponent(comment.id)}`,
+        { resolved },
+        comment.version,
+      );
+    },
+    deleteComment: async (p, comment) => {
+      await call(
+        "DELETE",
+        `/projects/${encodeURIComponent(p)}/comments/${encodeURIComponent(comment.id)}`,
+        undefined,
+        comment.version,
+      );
     },
     withdrawInvitation: async (p, email) => {
       await call(
