@@ -13,7 +13,7 @@
   "project": {
     "id": "prj_concatenation",
     "name": "Concatenation",
-    "formatVersion": "1.5.0",
+    "formatVersion": "1.6.0",
     "file": "project.json"
   },
   "fhirVersion": "4.0.1",
@@ -69,7 +69,7 @@
   "files": [
     {
       "path": "project.json",
-      "sha256": "87d4adbe98908273a3dfe59beadb0fac3c06f13ce75198b8155b70ca9b06064d",
+      "sha256": "a7ac951eca696570234eda7d456834b41c8d4809b7d22575da15fa2914ce504c",
       "mediaType": "application/json"
     },
     {
@@ -94,7 +94,7 @@
     },
     {
       "path": "schemas/mapping-project.schema.json",
-      "sha256": "a7eb1ffd0b93bab58ec83b6f873bde3cd6b3263ec484c5ce7af43b5a44c2e91b",
+      "sha256": "15d2df312f0907fd896e426bee385f6c87fe13fd0ead613ce7db2e7494e5b3a7",
       "mediaType": "application/json"
     },
     {

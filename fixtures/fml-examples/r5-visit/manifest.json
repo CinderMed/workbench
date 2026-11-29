@@ -13,7 +13,7 @@
   "project": {
     "id": "prj_r5_visit",
     "name": "R5 visit",
-    "formatVersion": "1.5.0",
+    "formatVersion": "1.6.0",
     "file": "project.json"
   },
   "fhirVersion": "5.0.0",
@@ -76,7 +76,7 @@
   "files": [
     {
       "path": "project.json",
-      "sha256": "8d771116c3f3716a71c4fbca83ed5b8c5e0e88416721f112b3aba4e4fb4f5d50",
+      "sha256": "3417f8a3167fc74e211719dca6807e2261137fd6373472d892d62f5bdf470f89",
       "mediaType": "application/json"
     },
     {
@@ -106,7 +106,7 @@
     },
     {
       "path": "schemas/mapping-project.schema.json",
-      "sha256": "a7eb1ffd0b93bab58ec83b6f873bde3cd6b3263ec484c5ce7af43b5a44c2e91b",
+      "sha256": "15d2df312f0907fd896e426bee385f6c87fe13fd0ead613ce7db2e7494e5b3a7",
       "mediaType": "application/json"
     },
     {

@@ -3,7 +3,7 @@
 // write must resolve. Runs when FHIR_CORE_PACKAGES=1 (the Unit tests job in CI).
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { parseProject } from "../packages/model/dist/index.js";
+import { PROJECT_FORMAT_VERSION, parseProject } from "../packages/model/dist/index.js";
 import { describe, expect, it } from "vitest";
 import { ExitCode, run } from "../apps/cli/src/cli.js";
 import { loadDefinitions } from "../apps/cli/src/fhir-packages.js";
@@ -71,7 +71,7 @@ describe.runIf(enabled)("FHIR path checks on the verified examples", () => {
         warnings === 0 ? "" : `, ${String(warnings)} ${warnings === 1 ? "warning" : "warnings"}`;
       expect([code, out.split("\n")[0], err]).toEqual([
         ExitCode.OK,
-        `${path}: valid (format 1.5.0)${summary}`,
+        `${path}: valid (format ${PROJECT_FORMAT_VERSION})${summary}`,
         "",
       ]);
     },
@@ -117,7 +117,7 @@ describe.runIf(enabled)("FHIR path checks on the verified examples", () => {
       expect(code).toBe(expected);
       expect(out).toBe(
         expected === ExitCode.OK
-          ? "flag.json: valid (format 1.5.0)\n"
+          ? `flag.json: valid (format ${PROJECT_FORMAT_VERSION})\n`
           : "flag.json: 1 error\n" +
               "  error COMPLEX_TARGET mapping map_flag (path): R-099: column flag (boolean) cannot be copied to Patient.name (HumanName), a complex type: no element of HumanName takes a boolean value\n",
       );

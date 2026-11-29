@@ -179,7 +179,7 @@ describe("parseProject", () => {
     expect(parsed.results.map((result) => result.code)).toEqual([IntegrityCode.DUPLICATE_ROW_CODE]);
   });
 
-  it.each(["2.0.0", "1.6.0"])("rejects the newer format version %s", (version) => {
+  it.each(["2.0.0", "1.7.0"])("rejects the newer format version %s", (version) => {
     const parsed = parseProject(JSON.stringify(withVersion(version)));
     expect(parsed.project).toBeUndefined();
     expect(parsed.results).toEqual([
@@ -192,10 +192,10 @@ describe("parseProject", () => {
   });
 
   it("reads another patch of the current minor as it is", () => {
-    const parsed = parseProject(JSON.stringify(withVersion("1.5.7")));
+    const parsed = parseProject(JSON.stringify(withVersion("1.6.7")));
     expect(parsed.results).toEqual([]);
     expect(parsed.migratedFrom).toBeUndefined();
-    expect(parsed.project?.formatVersion).toBe("1.5.7");
+    expect(parsed.project?.formatVersion).toBe("1.6.7");
   });
 
   it("reads an older minor of the same major and stamps the current version", () => {
@@ -237,14 +237,62 @@ describe("parseProject", () => {
     expect(parsed.project).toEqual({ ...legacy, formatVersion: PROJECT_FORMAT_VERSION });
   });
 
-  it("reads a 1.4.0 project as 1.5.0, with its content unchanged", () => {
+  it("reads a 1.4.0 project as the current format, with its content unchanged", () => {
     // A real 1.4.0 file: the mimic-iv-demo example (dateTime columns with a time) as it was before
     // format 1.5.0, which only adds the optional time zones (#107).
     const legacy = { ...copy(mimic), formatVersion: "1.4.0" };
     const parsed = parseProject(JSON.stringify(legacy));
     expect(parsed.results).toEqual([]);
     expect(parsed.migratedFrom).toBe("1.4.0");
-    expect(parsed.project).toEqual({ ...legacy, formatVersion: "1.5.0" });
+    expect(parsed.project).toEqual({ ...legacy, formatVersion: PROJECT_FORMAT_VERSION });
+  });
+
+  it("reads a 1.5.0 project as 1.6.0, with its comments unchanged (#43)", () => {
+    // A real 1.5.0 file: the metastra example, whose rows have reviews, as it was before format
+    // 1.6.0, which only adds the optional `on` of a comment.
+    const legacy = { ...copy(metastra), formatVersion: "1.5.0" } as unknown as ProjectFile;
+    const [first] = legacy.mappings;
+    if (first === undefined) throw new Error("fixture changed");
+    first.review = {
+      status: "toReview",
+      comments: [
+        {
+          id: "cmt_000001",
+          author: "Ada",
+          createdAt: "2026-11-29T10:00:00Z",
+          text: "Check the unit",
+        },
+      ],
+    };
+    const parsed = parseProject(JSON.stringify(legacy));
+    expect(parsed.results).toEqual([]);
+    expect(parsed.migratedFrom).toBe("1.5.0");
+    expect(parsed.project).toEqual({ ...legacy, formatVersion: "1.6.0" });
+  });
+
+  it("accepts a comment on a cell or a value-map entry, and only one of the two (format 1.6.0)", () => {
+    const comment = (on: unknown) => {
+      const project = copy(metastra) as unknown as ProjectFile;
+      const [first] = project.mappings;
+      if (first === undefined) throw new Error("fixture changed");
+      first.review = {
+        status: "toReview",
+        comments: [
+          {
+            id: "cmt_000001",
+            author: "Ada",
+            createdAt: "2026-11-29T10:00:00Z",
+            text: "x",
+            on,
+          } as never,
+        ],
+      };
+      return parseProject(JSON.stringify(project)).results.map((r) => r.code);
+    };
+    expect(comment({ field: "path" })).toEqual([]);
+    expect(comment({ entry: "Sì" })).toEqual([]);
+    for (const bad of [{}, { field: "path", entry: "Sì" }, { field: "" }, { cell: "path" }])
+      expect(comment(bad)).toContain(SCHEMA_VIOLATION);
   });
 
   it("rejects an older major with no migration", () => {

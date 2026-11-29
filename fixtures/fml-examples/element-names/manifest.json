@@ -13,7 +13,7 @@
   "project": {
     "id": "prj_element_names",
     "name": "Element names",
-    "formatVersion": "1.5.0",
+    "formatVersion": "1.6.0",
     "file": "project.json"
   },
   "fhirVersion": "4.0.1",
@@ -69,7 +69,7 @@
   "files": [
     {
       "path": "project.json",
-      "sha256": "f26b2efeb6896a01d120ae19c7078162faff46a3f2299c389d1674e326856282",
+      "sha256": "f206bf6c0092a402d21e1438c5e17088cb7b18caf4d463afa3aa17e2e31a6108",
       "mediaType": "application/json"
     },
     {
@@ -94,7 +94,7 @@
     },
     {
       "path": "schemas/mapping-project.schema.json",
-      "sha256": "a7eb1ffd0b93bab58ec83b6f873bde3cd6b3263ec484c5ce7af43b5a44c2e91b",
+      "sha256": "15d2df312f0907fd896e426bee385f6c87fe13fd0ead613ce7db2e7494e5b3a7",
       "mediaType": "application/json"
     },
     {

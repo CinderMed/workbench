@@ -6,11 +6,19 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { User } from "../auth.js";
 import type { Db } from "../db/connect.js";
-import type { EntityKind } from "../db/schema.js";
+import type { RowKind } from "../db/schema.js";
 import { allow } from "../permissions.js";
 import { notFound } from "../problem.js";
 
-const KINDS = ["source", "column", "sourceRelation", "instance", "mapping", "valueMap"] as const;
+const KINDS = [
+  "source",
+  "column",
+  "sourceRelation",
+  "instance",
+  "mapping",
+  "valueMap",
+  "comment",
+] as const;
 const LIMIT = { type: "string", pattern: "^[1-9][0-9]{0,3}$" } as const;
 
 function caller(request: FastifyRequest): User {
@@ -22,7 +30,7 @@ function caller(request: FastifyRequest): User {
 async function history(
   db: Db,
   projectId: string,
-  kind: EntityKind | "project",
+  kind: RowKind | "project",
   id: string,
   limit: number,
 ) {
@@ -61,7 +69,7 @@ async function history(
 }
 
 export function historyRoutes(app: FastifyInstance, db: Db): void {
-  app.get<{ Params: { p: string; kind: EntityKind; id: string }; Querystring: { limit?: string } }>(
+  app.get<{ Params: { p: string; kind: RowKind; id: string }; Querystring: { limit?: string } }>(
     "/api/projects/:p/entities/:kind/:id/history",
     {
       schema: {
