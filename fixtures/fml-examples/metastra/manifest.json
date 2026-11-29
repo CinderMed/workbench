@@ -13,7 +13,7 @@
   "project": {
     "id": "prj_metastra",
     "name": "Metastra",
-    "formatVersion": "1.5.0",
+    "formatVersion": "1.6.0",
     "file": "project.json"
   },
   "fhirVersion": "4.0.1",
@@ -94,7 +94,7 @@
   "files": [
     {
       "path": "project.json",
-      "sha256": "9d82a9cad7e0f5a3ff7ddfe6ac798417d74106fc244ab8d5103d0c0ed7d5cd04",
+      "sha256": "5f9529dd4a6d0cf308464566bcc996614107ed0976ee12b3461fc9a0180e5ea4",
       "mediaType": "application/json"
     },
     {
@@ -144,7 +144,7 @@
     },
     {
       "path": "schemas/mapping-project.schema.json",
-      "sha256": "a7eb1ffd0b93bab58ec83b6f873bde3cd6b3263ec484c5ce7af43b5a44c2e91b",
+      "sha256": "15d2df312f0907fd896e426bee385f6c87fe13fd0ead613ce7db2e7494e5b3a7",
       "mediaType": "application/json"
     },
     {

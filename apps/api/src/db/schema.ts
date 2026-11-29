@@ -17,6 +17,9 @@ export type MemberRole = "owner" | "mapper" | "reviewer" | "engineer" | "viewer"
 export type EntityKind =
   "source" | "column" | "sourceRelation" | "instance" | "mapping" | "valueMap";
 
+/** What `entities` holds: the objects, and the comments on them (A6, each a row of its own). */
+export type RowKind = EntityKind | "comment";
+
 /** What the project file holds besides its objects. */
 export interface ProjectMeta {
   /** The file's `$schema` reference, if it had one. */
@@ -60,7 +63,7 @@ export interface Database {
   };
   entities: {
     project_id: string;
-    kind: EntityKind;
+    kind: RowKind;
     id: string;
     parent_id: string | null;
     position: number;
@@ -71,7 +74,7 @@ export interface Database {
   };
   entity_revisions: {
     project_id: string;
-    kind: EntityKind | "project";
+    kind: RowKind | "project";
     id: string;
     version: Version;
     change: "import" | "create" | "update" | "delete";

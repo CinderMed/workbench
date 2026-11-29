@@ -21,6 +21,7 @@ describe.skipIf(!withDatabase)("migrate", () => {
       "0001_projects_and_entities.sql",
       "0002_invitations.sql",
       "0003_entity_revisions.sql",
+      "0004_comments.sql",
     ]);
   });
 

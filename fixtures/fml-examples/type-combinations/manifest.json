@@ -13,7 +13,7 @@
   "project": {
     "id": "prj_type_combinations",
     "name": "Type combinations",
-    "formatVersion": "1.5.0",
+    "formatVersion": "1.6.0",
     "file": "project.json"
   },
   "fhirVersion": "4.0.1",
@@ -77,7 +77,7 @@
   "files": [
     {
       "path": "project.json",
-      "sha256": "8386a2ebeadd89e76490b6432e8f1c5279ebffe84564536620b5f551cecfd8be",
+      "sha256": "93a663982d5df2c50a5bf034e8228d58da4b538bc829a390d1340554ad499db9",
       "mediaType": "application/json"
     },
     {
@@ -102,7 +102,7 @@
     },
     {
       "path": "schemas/mapping-project.schema.json",
-      "sha256": "a7eb1ffd0b93bab58ec83b6f873bde3cd6b3263ec484c5ce7af43b5a44c2e91b",
+      "sha256": "15d2df312f0907fd896e426bee385f6c87fe13fd0ead613ce7db2e7494e5b3a7",
       "mediaType": "application/json"
     },
     {

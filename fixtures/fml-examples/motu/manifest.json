@@ -13,7 +13,7 @@
   "project": {
     "id": "prj_motu",
     "name": "MOTU",
-    "formatVersion": "1.5.0",
+    "formatVersion": "1.6.0",
     "file": "project.json"
   },
   "fhirVersion": "4.0.1",
@@ -118,7 +118,7 @@
   "files": [
     {
       "path": "project.json",
-      "sha256": "b430f51bed2c5662a46f900c14b3862abafe2b8675240b4f23158ca1425f4b16",
+      "sha256": "eb222078be205cc18e4722e2b529570935f28c59a60879def5052d3dee84a01c",
       "mediaType": "application/json"
     },
     {
@@ -188,7 +188,7 @@
     },
     {
       "path": "schemas/mapping-project.schema.json",
-      "sha256": "a7eb1ffd0b93bab58ec83b6f873bde3cd6b3263ec484c5ce7af43b5a44c2e91b",
+      "sha256": "15d2df312f0907fd896e426bee385f6c87fe13fd0ead613ce7db2e7494e5b3a7",
       "mediaType": "application/json"
     },
     {

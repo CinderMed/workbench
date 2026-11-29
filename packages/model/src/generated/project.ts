@@ -552,6 +552,13 @@ export interface Comment {
   text: string;
   replyTo?: Id;
   resolved?: boolean;
+  /**
+   * Format 1.6.0 (A6, #43): what in the object the comment is about, when not the whole object: a cell of a row (`field`, the property of the row, e.g. path or transform) or an entry of a value map (`entry`, its source value). Exactly one of the two.
+   */
+  on?: {
+    field?: string;
+    entry?: string;
+  };
 }
 /**
  * Link between two tables (e.g. MotuKnee.AnonymousID → MotuPatient.AnonymousID).

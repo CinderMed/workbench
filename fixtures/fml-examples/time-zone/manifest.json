@@ -13,7 +13,7 @@
   "project": {
     "id": "prj_time_zone",
     "name": "Time zone",
-    "formatVersion": "1.5.0",
+    "formatVersion": "1.6.0",
     "file": "project.json"
   },
   "fhirVersion": "4.0.1",
@@ -69,7 +69,7 @@
   "files": [
     {
       "path": "project.json",
-      "sha256": "be4242979d115df713f96c11b2d66393b2d7686072961d8fe442ddb23237c10a",
+      "sha256": "19fc681965f9f74dab4c4383d692c90ea13fd08b90933eb1a50bcdce9d7ab8d2",
       "mediaType": "application/json"
     },
     {
@@ -94,7 +94,7 @@
     },
     {
       "path": "schemas/mapping-project.schema.json",
-      "sha256": "a7eb1ffd0b93bab58ec83b6f873bde3cd6b3263ec484c5ce7af43b5a44c2e91b",
+      "sha256": "15d2df312f0907fd896e426bee385f6c87fe13fd0ead613ce7db2e7494e5b3a7",
       "mediaType": "application/json"
     },
     {

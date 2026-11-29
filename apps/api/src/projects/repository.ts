@@ -16,7 +16,7 @@ import {
 import { type Transaction, sql } from "kysely";
 import type { User } from "../auth.js";
 import type { Db } from "../db/connect.js";
-import type { Database, EntityKind, MemberRole, ProjectMeta } from "../db/schema.js";
+import type { Database, EntityKind, MemberRole, ProjectMeta, RowKind } from "../db/schema.js";
 import type { Action } from "../permissions.js";
 import { reviewDecision } from "./review-rules.js";
 import type { VersionedChange } from "./versioned-change.js";
@@ -53,6 +53,31 @@ const LISTED = {
 
 type Executor = Db | Transaction<Database>;
 
+/** The key of the object a comment is on, in `entities.parent_id` (`mapping/map_x`). */
+export const targetKey = (kind: string, id: string) => `${kind}/${id}`;
+
+/**
+ * An object as stored: without `review.comments`, which are rows of their own (A6). Comments are
+ * changed only through the comment routes, so a change's copy of them is never stored.
+ */
+export function withoutComments(value: unknown): unknown {
+  const object = value as { review?: Record<string, unknown> };
+  if (object.review?.["comments"] === undefined) return value;
+  const review = { ...object.review };
+  delete review["comments"];
+  return { ...object, review };
+}
+
+/** An object with its comments back in `review.comments`, in the order they were made. */
+function withComments(
+  data: Record<string, unknown>,
+  comments: readonly unknown[],
+): Record<string, unknown> {
+  if (comments.length === 0) return data;
+  const review = (data["review"] as Record<string, unknown> | undefined) ?? { status: "todo" };
+  return { ...data, review: { ...review, comments } };
+}
+
 /** The stored project, or undefined when there is none with this id. */
 export async function loadProject(
   db: Executor,
@@ -71,8 +96,19 @@ export async function loadProject(
     .orderBy("position")
     .execute();
   const versions = new Map<string, string>([[objectKey("project", projectId), project.version]]);
-  const of = (kind: EntityKind) => rows.filter((r) => r.kind === kind);
-  for (const row of rows) versions.set(objectKey(row.kind, row.id), row.version);
+  // Comments, by the object they are on (A6).
+  const comments = new Map<string, unknown[]>();
+  for (const row of rows)
+    if (row.kind === "comment" && row.parent_id !== null)
+      comments.set(row.parent_id, [...(comments.get(row.parent_id) ?? []), row.data]);
+  const of = (kind: EntityKind) =>
+    rows
+      .filter((r) => r.kind === kind)
+      .map((r) => ({
+        ...r,
+        data: withComments(r.data, comments.get(targetKey(kind, r.id)) ?? []),
+      }));
+  for (const row of rows) versions.set(`${row.kind}/${row.id}`, row.version);
 
   const columns = of("column");
   const meta = project.meta;
@@ -106,23 +142,29 @@ function withoutColumns(source: ProjectFile["sources"][number]): { id: string } 
 function entityRows(projectId: string, file: ProjectFile, userId: string) {
   const rows: {
     project_id: string;
-    kind: EntityKind;
+    kind: RowKind;
     id: string;
     parent_id: string | null;
     position: number;
     data: string;
     updated_by: string;
   }[] = [];
-  const push = (kind: EntityKind, value: { id: string }, position: number, parent?: string) =>
+  const push = (kind: RowKind, value: { id: string }, position: number, parent?: string) => {
     rows.push({
       project_id: projectId,
       kind,
       id: value.id,
       parent_id: parent ?? null,
       position,
-      data: JSON.stringify(value),
+      data: JSON.stringify(kind === "comment" ? value : withoutComments(value)),
       updated_by: userId,
     });
+    // The object's comments become rows of their own (A6).
+    const listed = (value as { review?: { comments?: { id: string }[] } }).review?.comments ?? [];
+    listed.forEach((comment, i) => {
+      push("comment", comment, i, targetKey(kind, value.id));
+    });
+  };
   file.sources.forEach((source, i) => {
     push("source", withoutColumns(source), i);
     source.columns.forEach((column, j) => {
@@ -277,7 +319,7 @@ export async function writeChanges(
     const now = new Date();
     // History (#220): the state each write leaves an object in, recorded with the write.
     const revisions: {
-      kind: StoredKind;
+      kind: StoredKind | "comment";
       id: string;
       version: string;
       change: "create" | "update" | "delete";
@@ -339,6 +381,26 @@ export async function writeChanges(
             change: "delete",
             data: null,
           });
+        // Their comments go with them (A6).
+        const comments = await trx
+          .deleteFrom("entities")
+          .where("project_id", "=", projectId)
+          .where("kind", "=", "comment")
+          .where(
+            "parent_id",
+            "in",
+            gone.map((g) => targetKey(g.kind, g.id)),
+          )
+          .returning(["id", "version"])
+          .execute();
+        for (const c of comments)
+          revisions.push({
+            kind: "comment",
+            id: c.id,
+            version: c.version,
+            change: "delete",
+            data: null,
+          });
         continue;
       }
       const value = objectValue(applied.project, kind, touched.id);
@@ -347,7 +409,7 @@ export async function writeChanges(
         const row = await trx
           .updateTable("entities")
           .set(() => ({
-            data: JSON.stringify(value.data),
+            data: JSON.stringify(withoutComments(value.data)),
             version: sql<string>`version + 1`,
             updated_by: user.id,
             updated_at: now,
@@ -363,7 +425,7 @@ export async function writeChanges(
           id: touched.id,
           version: row.version,
           change: "update",
-          data: JSON.stringify(value.data),
+          data: JSON.stringify(withoutComments(value.data)),
         });
         continue;
       }
@@ -382,7 +444,7 @@ export async function writeChanges(
           id: touched.id,
           parent_id: value.parent,
           position: (last?.max ?? -1) + 1,
-          data: JSON.stringify(value.data),
+          data: JSON.stringify(withoutComments(value.data)),
           updated_by: user.id,
         })
         .returning("version")
@@ -393,7 +455,7 @@ export async function writeChanges(
         id: touched.id,
         version: row.version,
         change: "create",
-        data: JSON.stringify(value.data),
+        data: JSON.stringify(withoutComments(value.data)),
       });
       // A table created with its first columns: those are rows of their own.
       if (kind === "source")
@@ -408,7 +470,7 @@ export async function writeChanges(
               id: column.id,
               parent_id: touched.id,
               position: i,
-              data: JSON.stringify(column),
+              data: JSON.stringify(withoutComments(column)),
               updated_by: user.id,
             })
             .returning("version")
@@ -419,7 +481,7 @@ export async function writeChanges(
             id: column.id,
             version: created.version,
             change: "create",
-            data: JSON.stringify(column),
+            data: JSON.stringify(withoutComments(column)),
           });
         }
     }

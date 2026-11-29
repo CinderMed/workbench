@@ -19,12 +19,16 @@ type Value = Record<string, unknown> & { review?: { status?: string } & Record<s
 const statusOf = (value: unknown): string | undefined =>
   (value as Value | undefined)?.review?.status;
 
-/** The value without its review status (the rest of `review`, such as comments, stays). */
+/**
+ * The value without its review status and comments: comments are changed through their own
+ * routes (A6), so a stale copy of them in a change is not a content change.
+ */
 function withoutStatus(value: unknown): unknown {
   const copy = { ...(value as Value) };
   if (copy.review !== undefined) {
     const review = { ...copy.review };
     delete review.status;
+    delete review["comments"];
     copy.review = review;
   }
   return copy;

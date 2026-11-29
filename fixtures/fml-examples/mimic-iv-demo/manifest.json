@@ -13,7 +13,7 @@
   "project": {
     "id": "prj_mimic_demo",
     "name": "MimicDemo",
-    "formatVersion": "1.5.0",
+    "formatVersion": "1.6.0",
     "file": "project.json"
   },
   "fhirVersion": "4.0.1",
@@ -126,7 +126,7 @@
   "files": [
     {
       "path": "project.json",
-      "sha256": "b69ac84417d190ca848bad3577f3bded264559cdeef62645d89af5dd917e2324",
+      "sha256": "aef6aa38dd6258153ee1b5c947fe1c007f89c2d3b4e18eeb8d5e6812db55ce2f",
       "mediaType": "application/json"
     },
     {
@@ -206,7 +206,7 @@
     },
     {
       "path": "schemas/mapping-project.schema.json",
-      "sha256": "a7eb1ffd0b93bab58ec83b6f873bde3cd6b3263ec484c5ce7af43b5a44c2e91b",
+      "sha256": "15d2df312f0907fd896e426bee385f6c87fe13fd0ead613ce7db2e7494e5b3a7",
       "mediaType": "application/json"
     },
     {

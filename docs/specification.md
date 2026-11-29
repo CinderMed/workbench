@@ -347,7 +347,7 @@ The most important constraints concern clinical data: the real dataset must neve
 
 ## Project JSON Schema
 
-The project file (H3) is a single JSON document, described by a JSON Schema draft 2020-12 (`mapping-project.schema.json`, format 1.5.0). It is the source of truth: the grid edits it, and the FML generator and the CSV export read it. The schema and an example with 11 Metastra variables were checked with the Ajv validator.
+The project file (H3) is a single JSON document, described by a JSON Schema draft 2020-12 (`mapping-project.schema.json`, format 1.6.0). It is the source of truth: the grid edits it, and the FML generator and the CSV export read it. The schema and an example with 11 Metastra variables were checked with the Ajv validator.
 
 | Key | Content | Features |
 | --- | --- | --- |
@@ -534,7 +534,7 @@ For each table the generator produces artifacts described by their own schemas, 
 
 | Artifact | Format | Produced by | Used by |
 | --- | --- | --- | --- |
-| Project file | `mapping-project.schema.json` 1.5.0 | Workbench | Generator, export |
+| Project file | `mapping-project.schema.json` 1.6.0 | Workbench | Generator, export |
 | Normalization specification | `normalization.schema.json` 1.3.0 | Generator | Conversion module |
 | Logical model of the normalized row | `logical` StructureDefinition | Generator | FML engine |
 | StructureMap | FML, plus JSON compiled by the HL7 engine | Generator (syntax tree → printer) | FML engine |
@@ -768,6 +768,7 @@ All calls are under `/api`, in JSON. Errors follow RFC 9457 (`application/proble
 | `GET` / `PUT` / `DELETE /projects/{p}/entities/{kind}/{id}` | Read and update with `If-Match` |
 | `POST /projects/{p}/entities:batch` | Bulk operations in one transaction |
 | `GET /projects/{p}/entities/{kind}/{id}/history` | History of an object |
+| `GET` / `POST /projects/{p}/comments`, `PATCH` / `DELETE /projects/{p}/comments/{c}` | Comments on an object, a cell (`on.field`) or a value-map entry (`on.entry`), format 1.6.0, ADR-0029: threads, resolution, `@Name` mentions with a "mentions me" filter |
 | `POST /projects/{p}/imports` | Upload a file and get a preview |
 | `PUT /projects/{p}/imports/{i}` | Change the import settings, new preview |
 | `POST /projects/{p}/imports/{i}:commit` | Confirm: creates or updates the table and columns |
