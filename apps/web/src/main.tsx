@@ -7,6 +7,9 @@ import { App } from "./App";
 import { createAuthClient } from "./auth";
 import { readWebConfig } from "./config";
 import { createI18n } from "./i18n";
+import type { BrowserDefinitions } from "./validation/index-fetch";
+import type { Validator } from "./validation/use-validation";
+import { validateAll } from "./validation/validate";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root not found");
@@ -24,13 +27,30 @@ if (import.meta.env.DEV && import.meta.env["VITE_APP_MODE"] !== "api") {
   const replaceUrl = (url: string) => {
     window.history.replaceState(null, "", url);
   };
-  createRoot(root).render(
-    <StrictMode>
-      <I18nextProvider i18n={createI18n()}>
-        <MantineProvider defaultColorScheme="auto">
-          <App auth={auth} location={window.location} replaceUrl={replaceUrl} />
-        </MantineProvider>
-      </I18nextProvider>
-    </StrictMode>,
-  );
+  // The FHIR definitions are served only by the development server (/fhir-index/), so the
+  // production build validates without them, in the page, until the API serves them.
+  const production: { validator: Validator; definitions?: () => Promise<BrowserDefinitions> } = {
+    validator: (project) =>
+      validateAll(project, { message: "the FHIR definitions are not served yet" }),
+  };
+  const validation = import.meta.env.DEV
+    ? import("./dev-validation").then(({ devValidation }) => devValidation())
+    : Promise.resolve(production);
+  void validation.then(({ validator, definitions }) => {
+    createRoot(root).render(
+      <StrictMode>
+        <I18nextProvider i18n={createI18n()}>
+          <MantineProvider defaultColorScheme="auto">
+            <App
+              auth={auth}
+              location={window.location}
+              replaceUrl={replaceUrl}
+              validator={validator}
+              {...(definitions === undefined ? {} : { definitions })}
+            />
+          </MantineProvider>
+        </I18nextProvider>
+      </StrictMode>,
+    );
+  });
 }

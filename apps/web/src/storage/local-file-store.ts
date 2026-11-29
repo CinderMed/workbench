@@ -14,6 +14,7 @@ import {
   serializeProject,
 } from "@cindermed/model";
 import { type FileAccess, FileChangedError } from "./file-access";
+import { PREFIXES, randomSuffix } from "./ids";
 import {
   type IdKind,
   type Loaded,
@@ -32,17 +33,6 @@ export class NotAProjectError extends Error {
     this.results = results;
   }
 }
-
-const PREFIXES: Record<IdKind, string> = {
-  project: "prj",
-  source: "src",
-  column: "col",
-  sourceRelation: "rel",
-  instance: "ins",
-  mapping: "map",
-  valueMap: "vm",
-  slice: "slc",
-};
 
 export class LocalFileStore implements ProjectStore {
   private project: ProjectFile | undefined;
@@ -129,10 +119,4 @@ export class LocalFileStore implements ProjectStore {
     if (this.project === undefined) throw new Error("load the project first");
     return { project: this.project, versions: new Map(this.versions) };
   }
-}
-
-/** Ten random base-36 characters (Web Crypto), for ids of the project format. */
-function randomSuffix(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(10));
-  return Array.from(bytes, (b) => (b % 36).toString(36)).join("");
 }

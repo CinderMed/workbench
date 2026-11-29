@@ -307,4 +307,34 @@ describe.skipIf(!withDatabase)("project routes on PostgreSQL (#219)", () => {
     expect(duplicate.statusCode).toBe(409);
     expect(duplicate.json()).toMatchObject({ code: "already-exists" });
   });
+
+  it("gives the grid the project file with the version of every object", async () => {
+    const base = fixture("motu");
+    const { id: p } = await importAs("ada", {
+      ...base,
+      project: { ...base.project, id: "prj_file001" },
+    });
+    const response = await as("ada", { method: "GET", url: `/api/projects/${p}/file` });
+    expect(response.statusCode).toBe(200);
+    const { project, versions } = response.json<{
+      project: ProjectFile;
+      versions: Record<string, string>;
+    }>();
+    expect(serializeProject(project)).toBe(
+      serializeProject({ ...base, project: { ...base.project, id: p } }),
+    );
+    expect(versions[`project/${p}`]).toBe("1");
+    expect(Object.keys(versions)).toHaveLength(
+      1 +
+        base.sources.length +
+        base.sources.reduce((n, s) => n + s.columns.length, 0) +
+        (base.sourceRelations ?? []).length +
+        base.instances.length +
+        base.mappings.length +
+        base.valueMaps.length,
+    );
+    expect((await as("bob", { method: "GET", url: `/api/projects/${p}/file` })).statusCode).toBe(
+      404,
+    );
+  });
 });

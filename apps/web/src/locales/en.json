@@ -356,7 +356,9 @@
       "notUrl": "Give an http or https URL",
       "packageFormat": "Line {{line}}: write name#version",
       "create": "Create project"
-    }
+    },
+    "open": "Open",
+    "openOne": "Open {{name}}"
   },
   "members": {
     "open": "Members",
@@ -383,5 +385,22 @@
     "invite": "Invite",
     "added": "{{email}} is now a member.",
     "invited": "{{email}} is invited: they join when they sign in with this address."
+  },
+  "conflict": {
+    "title": "Changed by someone else",
+    "explanation": "Someone else saved these objects after you opened them. Compare and choose which version to keep: yours is saved on top of theirs, or theirs stays.",
+    "object": "{{kind}} {{id}}",
+    "deleted": "Deleted by someone else: it can no longer take your change.",
+    "youDelete": "You are deleting it; it was changed meanwhile.",
+    "field": "Field",
+    "mine": "Yours",
+    "theirs": "Theirs (saved)",
+    "keepMine": "Keep mine",
+    "keepTheirs": "Keep theirs"
+  },
+  "project": {
+    "back": "← Projects",
+    "loading": "Opening the project…",
+    "loadFailed": "The project could not be opened: {{message}}"
   }
 }

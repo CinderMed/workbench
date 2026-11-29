@@ -7,6 +7,11 @@ import { App } from "./App";
 import { type ApiClient, createApiClient } from "./api/client";
 import type { AuthClient, SignedInUser } from "./auth";
 import { createI18n } from "./i18n";
+import metastraProject from "../../../fixtures/fml-examples/metastra/project.json";
+import { type ProjectFile } from "@cindermed/model";
+import { mockLayout } from "./test-layout";
+import { fakeServer } from "./test-support/fake-server";
+import { validateAll } from "./validation/validate";
 
 afterEach(cleanup);
 
@@ -33,6 +38,8 @@ const noProjects: ApiClient = {
   setRole: vi.fn(),
   removeMember: vi.fn(),
   withdrawInvitation: vi.fn(),
+  loadProject: vi.fn(),
+  batch: vi.fn(),
 };
 
 function renderApp(auth: AuthClient, href = "http://localhost:8080/", api: ApiClient = noProjects) {
@@ -116,5 +123,43 @@ describe("App", () => {
     for (const [, init] of fetch.mock.calls)
       expect(new Headers(init?.headers).get("authorization")).toBe("Bearer token");
     expect(auth.signIn).toHaveBeenCalled();
+  });
+
+  it("opens a project from the list in the grid, keeps it in the URL, and goes back", async () => {
+    const restore = mockLayout(1600);
+    const server = fakeServer(JSON.parse(JSON.stringify(metastraProject)) as ProjectFile);
+    const api = {
+      ...server.api,
+      me: () =>
+        Promise.resolve({
+          user: { id: "u-ada", name: "Ada", email: "ada@example.org" },
+          projects: [],
+        }),
+      projects: () =>
+        Promise.resolve([
+          { id: "prj_metastra", name: "Metastra", fhirVersion: "4.0.1", role: "owner" as const },
+        ]),
+    };
+    const replaceUrl = vi.fn<(url: string) => void>();
+    render(
+      <I18nextProvider i18n={createI18n()}>
+        <MantineProvider>
+          <App
+            auth={fakeAuth({ getUser: vi.fn().mockResolvedValue({ name: "Ada Mapper" }) })}
+            location={{ href: "http://localhost:8080/" }}
+            replaceUrl={replaceUrl}
+            api={api}
+            validator={(p) => validateAll(p, { message: "no definitions in this test" })}
+          />
+        </MantineProvider>
+      </I18nextProvider>,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Open Metastra" }));
+    expect(await screen.findByRole("grid")).toBeTruthy();
+    expect(replaceUrl).toHaveBeenLastCalledWith("/?project=prj_metastra");
+    await userEvent.click(screen.getByRole("button", { name: "← Projects" }));
+    expect(await screen.findByRole("table", { name: "Projects" })).toBeTruthy();
+    expect(replaceUrl).toHaveBeenLastCalledWith("/");
+    restore();
   });
 });

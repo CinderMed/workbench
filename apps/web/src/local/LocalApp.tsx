@@ -23,7 +23,7 @@ import type { BrowserDefinitions } from "../validation/index-fetch";
 import type { CellAddress } from "../grid/findings";
 import { type Validator, useValidation } from "../validation/use-validation";
 import { LocalFileStore, NotAProjectError } from "../storage/local-file-store";
-import type { Loaded } from "../storage/project-store";
+import type { Loaded, ProjectStore } from "../storage/project-store";
 
 type State =
   | { readonly kind: "empty" }
@@ -255,7 +255,8 @@ export function LocalApp({ pickFile, download, validator, definitions }: LocalAp
 export interface ProjectViewProps {
   readonly project: ProjectFile;
   readonly versions: ReadonlyMap<string, string>;
-  readonly store: LocalFileStore;
+  /** The local file store, or the API store in the signed-in app (module 4). */
+  readonly store: Pick<ProjectStore, "apply" | "newId">;
   readonly onLoaded: (loaded: Loaded) => void;
   readonly validator: Validator;
   readonly definitions?: () => Promise<BrowserDefinitions>;

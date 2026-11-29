@@ -65,6 +65,8 @@ function fakeApi(): {
       state.invitations = state.invitations.filter((i) => i.email !== email);
       return Promise.resolve();
     }),
+    loadProject: vi.fn(),
+    batch: vi.fn(),
   };
   return { api, state };
 }
