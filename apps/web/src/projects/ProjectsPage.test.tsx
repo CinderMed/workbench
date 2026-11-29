@@ -16,7 +16,12 @@ function fakeApi(start: ProjectSummary[] = []) {
   const projects = [...start];
   const imported: unknown[] = [];
   const api: ApiClient = {
-    me: vi.fn(),
+    me: vi.fn(() =>
+      Promise.resolve({
+        user: { id: "u-ada", name: "Ada", email: "ada@example.org" },
+        projects: [],
+      }),
+    ),
     projects: vi.fn(() => Promise.resolve([...projects])),
     importProject: vi.fn((file: unknown) => {
       imported.push(file);
@@ -30,6 +35,16 @@ function fakeApi(start: ProjectSummary[] = []) {
       return Promise.resolve({ id: project.id });
     }),
     exportProject: vi.fn((id: string) => Promise.resolve(`{"id":"${id}"}`)),
+    members: vi.fn(() =>
+      Promise.resolve({
+        members: [{ id: "u-ada", name: "Ada", email: "ada@example.org", role: "owner" as const }],
+        invitations: [],
+      }),
+    ),
+    invite: vi.fn(),
+    setRole: vi.fn(),
+    removeMember: vi.fn(),
+    withdrawInvitation: vi.fn(),
   };
   return { api, imported };
 }
@@ -150,6 +165,17 @@ describe("the projects page (A1, #18)", () => {
     ).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("table", { name: "Projects" })).toBeTruthy();
+    restore();
+  });
+
+  it("opens the members of a project", async () => {
+    const { api } = fakeApi([motu]);
+    const { restore } = renderPage(api);
+    await userEvent.click(await screen.findByRole("button", { name: "Members of MOTU" }));
+    const dialog = await screen.findByRole("dialog", { name: "Members" });
+    expect(await within(dialog).findByText("ada@example.org")).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "Leave" })).toBeTruthy();
+    expect(api.members).toHaveBeenCalledWith("prj_motu");
     restore();
   });
 });
