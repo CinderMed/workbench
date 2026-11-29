@@ -8,7 +8,6 @@
 import { randomBytes } from "node:crypto";
 import {
   type ApplyResult,
-  type Change,
   type ProjectFile,
   type StoredKind,
   applyChanges,
@@ -20,6 +19,7 @@ import type { Db } from "../db/connect.js";
 import type { Database, EntityKind, MemberRole, ProjectMeta } from "../db/schema.js";
 import type { Action } from "../permissions.js";
 import { reviewDecision } from "./review-rules.js";
+import type { VersionedChange } from "./versioned-change.js";
 
 /** A project as stored: the file and the version of every object, by `objectKey(kind, id)`. */
 export interface StoredProject {
@@ -190,11 +190,7 @@ export async function importProject(db: Db, user: User, parsed: ProjectFile): Pr
   });
 }
 
-/**
- * A change with the version of the object it read (A3, #20): an update or a delete applies only
- * when the object still has that version.
- */
-export type VersionedChange = Change & { readonly readVersion?: string };
+export type { VersionedChange } from "./versioned-change.js";
 
 /** An object that changed since it was read: its current version and value (null: deleted). */
 export interface Conflict {

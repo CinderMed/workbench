@@ -10,7 +10,7 @@
 import type { StoredKind } from "@cindermed/model";
 import type { MemberRole } from "../db/schema.js";
 import { type Action, can } from "../permissions.js";
-import type { VersionedChange } from "./repository.js";
+import type { VersionedChange } from "./versioned-change.js";
 
 const REVIEWED: ReadonlySet<StoredKind> = new Set(["column", "instance", "mapping", "valueMap"]);
 

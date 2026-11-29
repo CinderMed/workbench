@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MemberRole } from "../db/schema.js";
 import { reviewDecision } from "./review-rules.js";
-import type { VersionedChange } from "./repository.js";
+import type { VersionedChange } from "./versioned-change.js";
 
 const row = (status?: string, notes = "a") => ({
   id: "map_000001",
