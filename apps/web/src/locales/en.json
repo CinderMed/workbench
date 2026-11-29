@@ -357,5 +357,31 @@
       "packageFormat": "Line {{line}}: write name#version",
       "create": "Create project"
     }
+  },
+  "members": {
+    "open": "Members",
+    "openFor": "Members of {{name}}",
+    "title": "Members of {{name}}",
+    "list": "Members",
+    "loading": "Loading the members…",
+    "loadFailed": "The members could not be loaded: {{message}}",
+    "name": "Name",
+    "email": "Email",
+    "roleOf": "Role of {{name}}",
+    "roleChanged": "The role of {{name}} was changed.",
+    "leave": "Leave",
+    "left": "You left {{name}}.",
+    "remove": "Remove",
+    "removeOne": "Remove {{name}}",
+    "removed": "{{name}} was removed.",
+    "waiting": "Invitations waiting",
+    "withdraw": "Withdraw",
+    "withdrawOne": "Withdraw the invitation of {{email}}",
+    "withdrawn": "The invitation of {{email}} was withdrawn.",
+    "inviteEmail": "Invite by email",
+    "inviteHint": "No email is sent: tell the person to sign in with this address. They join as soon as they do.",
+    "invite": "Invite",
+    "added": "{{email}} is now a member.",
+    "invited": "{{email}} is invited: they join when they sign in with this address."
   }
 }

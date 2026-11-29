@@ -24,6 +24,7 @@ import { FHIR_VERSIONS } from "@cindermed/model";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type ApiClient, ApiError, type ProjectSummary } from "../api/client";
+import { MembersPanel } from "./MembersPanel";
 import {
   type DraftError,
   EMPTY_DRAFT,
@@ -55,6 +56,8 @@ export function ProjectsPage({ api, download }: ProjectsPageProps) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [notice, setNotice] = useState<Notice>();
   const [creating, setCreating] = useState(false);
+  const [membersOf, setMembersOf] = useState<ProjectSummary>();
+  const [me, setMe] = useState<string>();
 
   const refresh = useCallback(async () => {
     try {
@@ -63,6 +66,20 @@ export function ProjectsPage({ api, download }: ProjectsPageProps) {
       setLoad({ kind: "error", message: error instanceof Error ? error.message : String(error) });
     }
   }, [api]);
+  // Who the caller is, for "Leave" in the members panel.
+  useEffect(() => {
+    let current = true;
+    api.me().then(
+      (who) => {
+        if (current) setMe(who.user.id);
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [api]);
+
   // The first load; later loads (after an import or a creation, or a retry) call `refresh`.
   useEffect(() => {
     let current = true;
@@ -198,6 +215,16 @@ export function ProjectsPage({ api, download }: ProjectsPageProps) {
                   <Badge variant="light">{t(`projects.roles.${p.role}`)}</Badge>
                 </Table.Td>
                 <Table.Td>
+                  <Button
+                    size="xs"
+                    variant="subtle"
+                    aria-label={t("members.openFor", { name: p.name })}
+                    onClick={() => {
+                      setMembersOf(p);
+                    }}
+                  >
+                    {t("members.open")}
+                  </Button>
                   {p.role !== "viewer" && (
                     <Button
                       size="xs"
@@ -214,6 +241,28 @@ export function ProjectsPage({ api, download }: ProjectsPageProps) {
           </Table.Tbody>
         </Table>
       )}
+
+      <Modal
+        opened={membersOf !== undefined}
+        onClose={() => {
+          setMembersOf(undefined);
+        }}
+        title={t("members.open")}
+        size="xl"
+      >
+        {membersOf !== undefined && me !== undefined && (
+          <MembersPanel
+            api={api}
+            project={membersOf}
+            me={me}
+            onLeft={() => {
+              setMembersOf(undefined);
+              setNotice({ kind: "ok", text: t("members.left", { name: membersOf.name }) });
+              void refresh();
+            }}
+          />
+        )}
+      </Modal>
 
       <NewProjectModal
         opened={creating}

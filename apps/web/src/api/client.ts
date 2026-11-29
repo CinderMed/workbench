@@ -36,6 +36,18 @@ export interface Me {
   readonly projects: readonly { readonly id: string; readonly name: string; readonly role: Role }[];
 }
 
+export interface Member {
+  readonly id: string;
+  readonly name: string;
+  readonly email: string;
+  readonly role: Role;
+}
+
+export interface Members {
+  readonly members: readonly Member[];
+  readonly invitations: readonly { readonly email: string; readonly role: Role }[];
+}
+
 export interface ApiClient {
   readonly me: () => Promise<Me>;
   readonly projects: () => Promise<ProjectSummary[]>;
@@ -43,6 +55,13 @@ export interface ApiClient {
   readonly importProject: (file: unknown) => Promise<{ id: string }>;
   /** The project file, as text (H3 export). */
   readonly exportProject: (id: string) => Promise<string>;
+  /** The members of a project and the invitations waiting (A2). */
+  readonly members: (project: string) => Promise<Members>;
+  /** Invites by email: `member` when that person already signed in, else `invitation`. */
+  readonly invite: (project: string, email: string, role: Role) => Promise<"member" | "invitation">;
+  readonly setRole: (project: string, user: string, role: Role) => Promise<void>;
+  readonly removeMember: (project: string, user: string) => Promise<void>;
+  readonly withdrawInvitation: (project: string, email: string) => Promise<void>;
 }
 
 /** The access token of the signed-in user, or null to sign in again. */
@@ -101,5 +120,31 @@ export function createApiClient(token: TokenSource, options: ApiOptions = {}): A
       (
         await call("POST", `/projects/${encodeURIComponent(id)}/exports`, { format: "json" })
       ).text(),
+    members: (p) => json<Members>("GET", `/projects/${encodeURIComponent(p)}/members`),
+    invite: async (p, email, role) => {
+      const body = await json<{ member?: unknown; invitation?: unknown }>(
+        "POST",
+        `/projects/${encodeURIComponent(p)}/invitations`,
+        { email, role },
+      );
+      return body.member === undefined ? "invitation" : "member";
+    },
+    setRole: async (p, user, role) => {
+      await call("PUT", `/projects/${encodeURIComponent(p)}/members/${encodeURIComponent(user)}`, {
+        role,
+      });
+    },
+    removeMember: async (p, user) => {
+      await call(
+        "DELETE",
+        `/projects/${encodeURIComponent(p)}/members/${encodeURIComponent(user)}`,
+      );
+    },
+    withdrawInvitation: async (p, email) => {
+      await call(
+        "DELETE",
+        `/projects/${encodeURIComponent(p)}/invitations/${encodeURIComponent(email)}`,
+      );
+    },
   };
 }

@@ -23,10 +23,16 @@ function fakeAuth(overrides: Partial<AuthClient> = {}): AuthClient {
 }
 
 const noProjects: ApiClient = {
-  me: vi.fn(),
+  me: () =>
+    Promise.resolve({ user: { id: "u-ada", name: "Ada", email: "ada@example.org" }, projects: [] }),
   projects: () => Promise.resolve([]),
   importProject: vi.fn(),
   exportProject: vi.fn(),
+  members: vi.fn(),
+  invite: vi.fn(),
+  setRole: vi.fn(),
+  removeMember: vi.fn(),
+  withdrawInvitation: vi.fn(),
 };
 
 function renderApp(auth: AuthClient, href = "http://localhost:8080/", api: ApiClient = noProjects) {
@@ -87,13 +93,17 @@ describe("App", () => {
 
   it("sends the token to the API, and signs in again when the API answers 401", async () => {
     const auth = fakeAuth({ getUser: vi.fn().mockResolvedValue({ name: "Ada Mapper" }) });
-    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
-      new Response(
-        JSON.stringify({ code: "unauthenticated", status: 401, title: "Authentication required" }),
-        {
-          status: 401,
-          headers: { "content-type": "application/problem+json" },
-        },
+    // A fresh response for each call: a body can be read once.
+    const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            code: "unauthenticated",
+            status: 401,
+            title: "Authentication required",
+          }),
+          { status: 401, headers: { "content-type": "application/problem+json" } },
+        ),
       ),
     );
     const api = createApiClient(auth.accessToken, {
@@ -103,8 +113,8 @@ describe("App", () => {
     renderApp(auth, "http://localhost:8080/", api);
     expect(await screen.findByText(/The projects could not be loaded/)).toBeTruthy();
     expect(fetch).toHaveBeenCalledWith("/api/projects", expect.objectContaining({ method: "GET" }));
-    const init = fetch.mock.calls[0]?.[1];
-    expect(new Headers(init?.headers).get("authorization")).toBe("Bearer token");
-    expect(auth.signIn).toHaveBeenCalledOnce();
+    for (const [, init] of fetch.mock.calls)
+      expect(new Headers(init?.headers).get("authorization")).toBe("Bearer token");
+    expect(auth.signIn).toHaveBeenCalled();
   });
 });
