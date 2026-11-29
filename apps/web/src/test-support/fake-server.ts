@@ -78,6 +78,10 @@ export function fakeServer(start: ProjectFile) {
         versions: Object.fromEntries(versions),
       }),
     ),
+    comments: vi.fn(() => Promise.resolve([])),
+    addComment: vi.fn(),
+    resolveComment: vi.fn(),
+    deleteComment: vi.fn(),
     batch: vi.fn((_p: string, changes: readonly BatchChange[]) => {
       try {
         batch(changes);

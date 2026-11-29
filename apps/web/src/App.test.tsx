@@ -40,6 +40,10 @@ const noProjects: ApiClient = {
   withdrawInvitation: vi.fn(),
   loadProject: vi.fn(),
   batch: vi.fn(),
+  comments: vi.fn(),
+  addComment: vi.fn(),
+  resolveComment: vi.fn(),
+  deleteComment: vi.fn(),
 };
 
 function renderApp(auth: AuthClient, href = "http://localhost:8080/", api: ApiClient = noProjects) {

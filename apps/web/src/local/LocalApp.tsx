@@ -13,7 +13,7 @@ import {
   Title,
 } from "@mantine/core";
 import type { ProjectFile, ValidationResult } from "@cindermed/model";
-import { type DragEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type DragEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type FileAccess, blobAccess } from "../storage/file-access";
 import { MappingGrid } from "../grid/MappingGrid";
@@ -260,6 +260,8 @@ export interface ProjectViewProps {
   readonly onLoaded: (loaded: Loaded) => void;
   readonly validator: Validator;
   readonly definitions?: () => Promise<BrowserDefinitions>;
+  /** A comments panel, shown as a third tab (the signed-in app, A6). */
+  readonly comments?: ReactNode;
 }
 
 /** The open project: its validation summary, the grid and the roles. */
@@ -270,6 +272,7 @@ export function ProjectView({
   onLoaded,
   validator,
   definitions,
+  comments,
 }: ProjectViewProps) {
   const { t } = useTranslation();
   const state = useValidation(project, validator);
@@ -347,6 +350,7 @@ export function ProjectView({
           <Tabs.Tab value="roles">
             {t("local.tabRoles", { count: project.instances.length })}
           </Tabs.Tab>
+          {comments !== undefined && <Tabs.Tab value="comments">{t("comments.tab")}</Tabs.Tab>}
         </Tabs.List>
         <Tabs.Panel value="grid" pt="sm">
           <MappingGrid
@@ -359,6 +363,11 @@ export function ProjectView({
             {...(definitions === undefined ? {} : { definitions })}
           />
         </Tabs.Panel>
+        {comments !== undefined && (
+          <Tabs.Panel value="comments" pt="sm">
+            {comments}
+          </Tabs.Panel>
+        )}
         <Tabs.Panel value="roles" pt="sm">
           <RolesPanel project={project} versions={versions} store={store} onLoaded={onLoaded} />
         </Tabs.Panel>

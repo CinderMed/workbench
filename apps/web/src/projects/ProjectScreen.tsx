@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ApiClient } from "../api/client";
 import { ProjectView } from "../local/LocalApp";
+import { CommentsPanel } from "./CommentsPanel";
 import { ApiStore } from "../storage/api-store";
 import { ConflictDialog } from "../storage/ConflictDialog";
 import type { Loaded } from "../storage/project-store";
@@ -105,6 +106,16 @@ export function ProjectScreen({
           onLoaded={onLoaded}
           validator={validator}
           {...(definitions === undefined ? {} : { definitions })}
+          comments={
+            <CommentsPanel
+              api={api}
+              projectId={projectId}
+              project={state.loaded.project}
+              onChanged={() => {
+                void store.base.load().then(onLoaded, () => undefined);
+              }}
+            />
+          }
         />
       )}
       <ConflictDialog

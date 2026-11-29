@@ -67,6 +67,10 @@ function fakeApi(): {
     }),
     loadProject: vi.fn(),
     batch: vi.fn(),
+    comments: vi.fn(),
+    addComment: vi.fn(),
+    resolveComment: vi.fn(),
+    deleteComment: vi.fn(),
   };
   return { api, state };
 }
