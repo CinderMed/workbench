@@ -8,7 +8,6 @@
 import { randomBytes } from "node:crypto";
 import {
   type ApplyResult,
-  type Change,
   type ProjectFile,
   type StoredKind,
   applyChanges,
@@ -17,7 +16,10 @@ import {
 import { type Transaction, sql } from "kysely";
 import type { User } from "../auth.js";
 import type { Db } from "../db/connect.js";
-import type { Database, EntityKind, ProjectMeta } from "../db/schema.js";
+import type { Database, EntityKind, MemberRole, ProjectMeta } from "../db/schema.js";
+import type { Action } from "../permissions.js";
+import { reviewDecision } from "./review-rules.js";
+import type { VersionedChange } from "./versioned-change.js";
 
 /** A project as stored: the file and the version of every object, by `objectKey(kind, id)`. */
 export interface StoredProject {
@@ -188,11 +190,7 @@ export async function importProject(db: Db, user: User, parsed: ProjectFile): Pr
   });
 }
 
-/**
- * A change with the version of the object it read (A3, #20): an update or a delete applies only
- * when the object still has that version.
- */
-export type VersionedChange = Change & { readonly readVersion?: string };
+export type { VersionedChange } from "./versioned-change.js";
 
 /** An object that changed since it was read: its current version and value (null: deleted). */
 export interface Conflict {
@@ -210,7 +208,15 @@ export type WriteResult =
     }
   | Exclude<ApplyResult, { ok: true }>
   | { readonly ok: false; readonly reason: "noProject" }
-  | { readonly ok: false; readonly reason: "conflict"; readonly conflicts: readonly Conflict[] };
+  | { readonly ok: false; readonly reason: "conflict"; readonly conflicts: readonly Conflict[] }
+  | {
+      readonly ok: false;
+      readonly reason: "forbidden";
+      /** The actions any of which the change needs (A5, review-rules.ts). */
+      readonly needs: readonly Action[];
+      readonly kind: StoredKind;
+      readonly id: string;
+    };
 
 /** The objects a batch addresses that no longer have the version it read. */
 function conflictsOf(stored: StoredProject, changes: readonly VersionedChange[]): Conflict[] {
@@ -238,6 +244,7 @@ export async function writeChanges(
   db: Db,
   projectId: string,
   user: User,
+  role: MemberRole,
   changes: readonly VersionedChange[],
 ): Promise<WriteResult> {
   return db.transaction().execute(async (trx) => {
@@ -252,7 +259,18 @@ export async function writeChanges(
     if (stored === undefined) return { ok: false, reason: "noProject" } as const;
     const conflicts = conflictsOf(stored, changes);
     if (conflicts.length > 0) return { ok: false, reason: "conflict", conflicts } as const;
-    const applied = applyChanges(stored.file, changes);
+    // Who may change a review status, and the status reset on approved content (A5).
+    const decided: VersionedChange[] = [];
+    for (const change of changes) {
+      const current =
+        change.op === "create" || change.kind === "project"
+          ? undefined
+          : objectValue(stored.file, change.kind, change.id)?.data;
+      const decision = reviewDecision(role, change, current);
+      if (!decision.ok) return { ...decision, reason: "forbidden" } as const;
+      decided.push(decision.change);
+    }
+    const applied = applyChanges(stored.file, decided);
     if (!applied.ok) return applied;
 
     const versions = new Map<string, string>();

@@ -83,7 +83,9 @@ describe.skipIf(!withDatabase)("history of objects (#220)", () => {
   it("keeps every state a write leaves a row in, newest first, with its author", async () => {
     const p = await project();
     expect((await put("ada", p, { ...row, code: "R-801" }, "1")).statusCode).toBe(200);
-    expect((await put("bob", p, { ...row, code: "R-802" }, "2")).statusCode).toBe(200);
+    // Ada's edit set the approved row back to To review (A5): Bob saves what he read.
+    const read = { ...row, code: "R-801", review: { status: "toReview" } };
+    expect((await put("bob", p, { ...read, code: "R-802" }, "2")).statusCode).toBe(200);
     const history = (await historyOf(p, "mapping", row.id)).json<History>();
     expect(
       history.revisions.map((r) => [r.version, r.change, r.author.name, r.value?.code]),
@@ -92,7 +94,7 @@ describe.skipIf(!withDatabase)("history of objects (#220)", () => {
       ["2", "update", "Ada", "R-801"],
       ["1", "import", "Ada", row.code],
     ]);
-    expect(history.revisions[0]?.value).toEqual({ ...row, code: "R-802" });
+    expect(history.revisions[0]?.value).toEqual({ ...read, code: "R-802" });
     expect(
       (await historyOf(p, "mapping", row.id, "?limit=1")).json<History>().revisions,
     ).toHaveLength(1);
