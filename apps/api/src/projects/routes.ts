@@ -114,6 +114,17 @@ function writeProblem(result: Exclude<WriteResult, { ok: true }>): ProblemError 
         title: "The change is refused",
         detail: result.message,
       });
+    case "forbidden":
+      return new ProblemError({
+        code: "forbidden",
+        status: 403,
+        title: "Not allowed",
+        detail:
+          result.needs.length === 1 && result.needs[0] === "approve"
+            ? `Only owners and reviewers may approve, or change an approved status (${result.kind} ${result.id}).`
+            : `Your role cannot make this change to ${result.kind} ${result.id}.`,
+        needs: result.needs,
+      });
     case "conflict":
       // The specification answers 409, with the current version, so the UI can compare (A3).
       return new ProblemError({
@@ -261,12 +272,12 @@ export function projectRoutes(app: FastifyInstance, db: Db): void {
     async (request) => {
       const { p } = request.params;
       const user = caller(request);
-      await allow(db, p, user, "manage");
+      const role = await allow(db, p, user, "manage");
       const read = readVersion(request);
       const stored = await loadProject(db, p);
       if (stored === undefined) throw notFound(`no project ${p}`);
       const value = { ...stored.file.project, ...request.body, id: p };
-      const result = await writeChanges(db, p, user, [
+      const result = await writeChanges(db, p, user, role, [
         { op: "update", kind: "project", id: p, value, readVersion: read },
       ]);
       if (!result.ok) throw writeProblem(result);
@@ -365,7 +376,8 @@ export function projectRoutes(app: FastifyInstance, db: Db): void {
     async (request, reply) => {
       const { p, kind } = request.params;
       const user = caller(request);
-      await allow(db, p, user, "edit");
+      // The change decides what it needs of the role (A5, review-rules.ts).
+      const role = await allow(db, p, user, "read");
       const id =
         typeof request.body.value["id"] === "string" ? request.body.value["id"] : newId(kind);
       const value = { ...request.body.value, id };
@@ -375,7 +387,7 @@ export function projectRoutes(app: FastifyInstance, db: Db): void {
         value,
         ...(request.body.parentId === undefined ? {} : { parentId: request.body.parentId }),
       } as Change;
-      const result = await writeChanges(db, p, user, [change]);
+      const result = await writeChanges(db, p, user, role, [change]);
       if (!result.ok) throw writeProblem(result);
       return reply
         .status(201)
@@ -399,10 +411,11 @@ export function projectRoutes(app: FastifyInstance, db: Db): void {
     async (request) => {
       const { p, kind, id } = request.params;
       const user = caller(request);
-      await allow(db, p, user, "edit");
+      // The change decides what it needs of the role (A5, review-rules.ts).
+      const role = await allow(db, p, user, "read");
       const read = readVersion(request);
       const value = request.body.value;
-      const result = await writeChanges(db, p, user, [
+      const result = await writeChanges(db, p, user, role, [
         { op: "update", kind, id, value, readVersion: read } as VersionedChange,
       ]);
       if (!result.ok) throw writeProblem(result);
@@ -429,7 +442,8 @@ export function projectRoutes(app: FastifyInstance, db: Db): void {
       const user = caller(request);
       const { changes } = request.body;
       // Settings need `manage`; every other change needs `edit`.
-      await allow(db, p, user, "edit");
+      // The change decides what it needs of the role (A5, review-rules.ts).
+      const role = await allow(db, p, user, "read");
       if (changes.some((c) => c.kind === "project")) await allow(db, p, user, "manage");
       const prepared: VersionedChange[] = changes.map((c) => {
         if (c.op === "create") {
@@ -443,7 +457,7 @@ export function projectRoutes(app: FastifyInstance, db: Db): void {
         }
         return { ...c } as VersionedChange;
       });
-      const result = await writeChanges(db, p, user, prepared);
+      const result = await writeChanges(db, p, user, role, prepared);
       if (!result.ok) throw writeProblem(result);
       return {
         objects: prepared.map((c) => {
@@ -465,9 +479,10 @@ export function projectRoutes(app: FastifyInstance, db: Db): void {
     async (request, reply) => {
       const { p, kind, id } = request.params;
       const user = caller(request);
-      await allow(db, p, user, "edit");
+      // The change decides what it needs of the role (A5, review-rules.ts).
+      const role = await allow(db, p, user, "read");
       const read = readVersion(request);
-      const result = await writeChanges(db, p, user, [
+      const result = await writeChanges(db, p, user, role, [
         { op: "delete", kind, id, readVersion: read },
       ]);
       if (!result.ok) throw writeProblem(result);

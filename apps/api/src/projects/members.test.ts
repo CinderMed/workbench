@@ -101,7 +101,8 @@ describe.skipIf(!withDatabase)("members and roles (#19)", () => {
         method: "PUT",
         url: `/api/projects/${p}/entities/mapping/${row?.id ?? ""}`,
         headers: { "if-match": `"${version ?? ""}"` },
-        payload: { value: row },
+        // A content change: a status-only change has rules of its own (A5).
+        payload: { value: { ...row, notes: `edited by ${role}` } },
       });
       expect([role, edit.statusCode]).toEqual([role, PERMISSIONS.edit.includes(role) ? 200 : 403]);
       const exported = await as(who, {

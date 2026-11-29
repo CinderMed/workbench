@@ -794,6 +794,8 @@ Keycloak manages identity only; roles are per project and live in the database.
 | Verify and export | yes | yes | yes | yes | no |
 | Settings and members | yes | no | no | no | no |
 
+Review statuses (A5, decided on 2026-11-29): setting Approved, or changing a status away from Approved, needs a role that may approve. A change of the status alone, to another status, needs edit or approve, so a reviewer can send a row back. Any change to the content of an approved column, role, row or value map sets its status back to To review, so nothing stays Approved that a reviewer has not seen.
+
 API keys and terminology credentials live in the server's environment variables: never in the database, the UI or exported packages. Uploaded files are limited to CSV, TSV and Excel up to 20 MB.
 
 ### Frontend (`apps/web`)

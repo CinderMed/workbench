@@ -41,6 +41,13 @@ The specification gives identity to Keycloak (OIDC, authorization code with PKCE
   - No email is sent. An unverified email never accepts an invitation, so nobody can claim one by typing someone else's address into their profile.
 - **Rate limit behind the proxy.** In Docker Compose every request reaches the API through the web container, so the per-address rate limit (ADR-0026) would be one limit for everyone. `TRUST_PROXY` lists the proxies whose `X-Forwarded-For` is trusted (`uniquelocal` in Compose).
 
+- **Review statuses** (A5, #42, added 2026-11-29, rules chosen by the user). `review-rules.ts` decides what each change needs, on columns, roles, rows and value maps:
+  - setting Approved, or changing a status away from Approved, needs `approve`;
+  - a change of the status alone needs `edit` or `approve`;
+  - any other change needs `edit`, and if it changes an approved object's content, the API stores the object with status `toReview`.
+
+  Entity writes therefore check membership at the route, and the role per change inside the write's transaction, against the object as stored. A batch with one change the role may not make is refused whole (403, with the actions it needs).
+
 ## Alternatives considered
 
 - **Roles as Keycloak client roles.** Identity and authorization would live in one place, but a role is per project, and projects live in the database. The specification keeps Keycloak to identity.
