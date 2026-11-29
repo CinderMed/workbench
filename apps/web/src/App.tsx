@@ -3,7 +3,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type ApiClient, createApiClient } from "./api/client";
 import type { AuthClient } from "./auth";
+import { ProjectScreen } from "./projects/ProjectScreen";
 import { ProjectsPage } from "./projects/ProjectsPage";
+import type { BrowserDefinitions } from "./validation/index-fetch";
+import type { Validator } from "./validation/use-validation";
 
 type State =
   | { kind: "loading" }
@@ -19,6 +22,15 @@ export interface AppProps {
   api?: ApiClient;
   /** Saves a file on the user's computer. */
   download?: (name: string, text: string) => void;
+  /** Validates the open project (a Web Worker in the browser, ADR-0021). */
+  validator?: Validator;
+  /** The FHIR definitions for the grid's checks and path picker, where they are served. */
+  definitions?: () => Promise<BrowserDefinitions>;
+}
+
+/** The project open in the grid, from the URL (`?project=<id>`), so a reload keeps it. */
+function projectInUrl(href: string): string | undefined {
+  return new URL(href).searchParams.get("project") ?? undefined;
 }
 
 function browserDownload(name: string, text: string): void {
@@ -31,9 +43,18 @@ function browserDownload(name: string, text: string): void {
 }
 
 /** The signed-in app: signs the user in through Keycloak, then shows their projects (A1). */
-export function App({ auth, location, replaceUrl, api, download = browserDownload }: AppProps) {
+export function App({
+  auth,
+  location,
+  replaceUrl,
+  api,
+  download = browserDownload,
+  validator,
+  definitions,
+}: AppProps) {
   const { t } = useTranslation();
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [open, setOpen] = useState<string | undefined>(() => projectInUrl(location.href));
 
   const start = useCallback(async () => {
     setState({ kind: "loading" });
@@ -96,7 +117,31 @@ export function App({ auth, location, replaceUrl, api, download = browserDownloa
           </Group>
         </AppShell.Header>
         <AppShell.Main>
-          <ProjectsPage api={client} download={download} />
+          {open !== undefined && validator !== undefined ? (
+            <ProjectScreen
+              api={client}
+              projectId={open}
+              validator={validator}
+              {...(definitions === undefined ? {} : { definitions })}
+              onBack={() => {
+                setOpen(undefined);
+                replaceUrl("/");
+              }}
+            />
+          ) : (
+            <ProjectsPage
+              api={client}
+              download={download}
+              {...(validator === undefined
+                ? {}
+                : {
+                    onOpen: (project: { id: string }) => {
+                      setOpen(project.id);
+                      replaceUrl(`/?project=${encodeURIComponent(project.id)}`);
+                    },
+                  })}
+            />
+          )}
         </AppShell.Main>
       </AppShell>
     );

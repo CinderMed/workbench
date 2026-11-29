@@ -39,6 +39,8 @@ VITE_APP_MODE=api pnpm --filter @cindermed/web dev
 
 Sign in with one of the realm's test users (`owner`, `mapper`, `reviewer`, `engineer`, `viewer`; password `cindermed-dev` by default). The development server forwards `/api` to the API on `localhost:3000`.
 
+**Open** on a project shows the same grid and roles as the local mode, saved through the API. If someone else saved an object you were changing, a dialog compares your version with theirs, field by field, and you choose which to keep: yours is saved on top of theirs, or theirs stays. The FHIR checks and the path picker use the definitions in `apps/web/.fhir-index` here too; the production build has no definitions yet, so it says the FHIR checks are unavailable.
+
 ## Open and save
 
 - **Open** a project file with the button, or drop it on the page. Only project files (`.json`) are opened. Data files are never opened or read here: a file with another name is refused before it is read.

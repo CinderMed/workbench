@@ -45,6 +45,8 @@ function fakeApi(start: ProjectSummary[] = []) {
     setRole: vi.fn(),
     removeMember: vi.fn(),
     withdrawInvitation: vi.fn(),
+    loadProject: vi.fn(),
+    batch: vi.fn(),
   };
   return { api, imported };
 }

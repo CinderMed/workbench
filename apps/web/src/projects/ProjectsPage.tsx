@@ -34,6 +34,8 @@ import {
 
 export interface ProjectsPageProps {
   readonly api: ApiClient;
+  /** Opens a project in the grid. */
+  readonly onOpen?: (project: ProjectSummary) => void;
   /** Saves a file on the user's computer. */
   readonly download: (name: string, text: string) => void;
 }
@@ -51,7 +53,7 @@ function details(error: unknown): readonly string[] {
   return (error.problem.results ?? []).slice(0, 5).map((r) => r.message);
 }
 
-export function ProjectsPage({ api, download }: ProjectsPageProps) {
+export function ProjectsPage({ api, download, onOpen }: ProjectsPageProps) {
   const { t } = useTranslation();
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [notice, setNotice] = useState<Notice>();
@@ -215,6 +217,17 @@ export function ProjectsPage({ api, download }: ProjectsPageProps) {
                   <Badge variant="light">{t(`projects.roles.${p.role}`)}</Badge>
                 </Table.Td>
                 <Table.Td>
+                  {onOpen !== undefined && (
+                    <Button
+                      size="xs"
+                      aria-label={t("projects.openOne", { name: p.name })}
+                      onClick={() => {
+                        onOpen(p);
+                      }}
+                    >
+                      {t("projects.open")}
+                    </Button>
+                  )}
                   <Button
                     size="xs"
                     variant="subtle"

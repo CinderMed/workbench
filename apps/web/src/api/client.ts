@@ -3,7 +3,7 @@
  * RFC 9457 problem becomes an `ApiError` with its code, so screens can say what went wrong. The
  * API is on the same origin (`/api`, the web proxy in Docker Compose and Vite's in development).
  */
-import type { ValidationResult } from "@cindermed/model";
+import type { ProjectFile, ValidationResult } from "@cindermed/model";
 
 export interface Problem {
   readonly code: string;
@@ -11,6 +11,13 @@ export interface Problem {
   readonly title: string;
   readonly detail?: string;
   readonly results?: readonly ValidationResult[];
+  /** A 409 `conflict`: the objects that changed since they were read (ADR-0028). */
+  readonly conflicts?: readonly {
+    readonly kind: string;
+    readonly id: string;
+    readonly version: string | null;
+    readonly value: unknown;
+  }[];
 }
 
 export class ApiError extends Error {
@@ -48,6 +55,12 @@ export interface Members {
   readonly invitations: readonly { readonly email: string; readonly role: Role }[];
 }
 
+/** One change of a batch, as the API takes it (`POST /projects/{p}/entities:batch`). */
+export type BatchChange =
+  | { op: "create"; kind: string; value: unknown; parentId?: string }
+  | { op: "update"; kind: string; id: string; value: unknown; readVersion: string }
+  | { op: "delete"; kind: string; id: string; readVersion: string };
+
 export interface ApiClient {
   readonly me: () => Promise<Me>;
   readonly projects: () => Promise<ProjectSummary[]>;
@@ -62,6 +75,12 @@ export interface ApiClient {
   readonly setRole: (project: string, user: string, role: Role) => Promise<void>;
   readonly removeMember: (project: string, user: string) => Promise<void>;
   readonly withdrawInvitation: (project: string, email: string) => Promise<void>;
+  /** The project file with every object's version, by `kind/id` (the grid's store). */
+  readonly loadProject: (
+    project: string,
+  ) => Promise<{ project: ProjectFile; versions: Record<string, string> }>;
+  /** Several changes in one transaction, all or nothing (A3, D8). */
+  readonly batch: (project: string, changes: readonly BatchChange[]) => Promise<void>;
 }
 
 /** The access token of the signed-in user, or null to sign in again. */
@@ -77,6 +96,7 @@ async function problemOf(response: Response): Promise<ApiError> {
         title: body.title ?? response.statusText,
         ...(body.detail === undefined ? {} : { detail: body.detail }),
         ...(body.results === undefined ? {} : { results: body.results }),
+        ...(body.conflicts === undefined ? {} : { conflicts: body.conflicts }),
       });
   } catch {
     // Not a problem document: described by its status below.
@@ -139,6 +159,14 @@ export function createApiClient(token: TokenSource, options: ApiOptions = {}): A
         "DELETE",
         `/projects/${encodeURIComponent(p)}/members/${encodeURIComponent(user)}`,
       );
+    },
+    loadProject: (p) =>
+      json<{ project: ProjectFile; versions: Record<string, string> }>(
+        "GET",
+        `/projects/${encodeURIComponent(p)}/file`,
+      ),
+    batch: async (p, changes) => {
+      await call("POST", `/projects/${encodeURIComponent(p)}/entities:batch`, { changes });
     },
     withdrawInvitation: async (p, email) => {
       await call(

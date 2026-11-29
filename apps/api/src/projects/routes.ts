@@ -274,6 +274,23 @@ export function projectRoutes(app: FastifyInstance, db: Db): void {
     },
   );
 
+  app.get<{ Params: { p: string } }>(
+    "/api/projects/:p/file",
+    {
+      schema: {
+        summary:
+          "The project file with the version of every object (the grid's store loads it, ADR-0021)",
+      },
+    },
+    async (request) => {
+      const { p } = request.params;
+      await allow(db, p, caller(request), "read");
+      const stored = await loadProject(db, p);
+      if (stored === undefined) throw notFound(`no project ${p}`);
+      return { project: stored.file, versions: Object.fromEntries(stored.versions) };
+    },
+  );
+
   app.post<{ Params: { p: string }; Body: { format?: string } }>(
     "/api/projects/:p/exports",
     {
