@@ -1,5 +1,42 @@
 # @cindermed/web
 
+## 0.6.0
+
+### Minor Changes
+
+- 734e995: Module 4, the platform: several people now work on the same projects through the API, signed in with Keycloak.
+
+  - **Sign-in and roles (A2):** the API checks Keycloak's access tokens and the specification's permissions for the five project roles. Owners invite members by email, change roles and remove members; anyone can leave.
+  - **Projects (A1, H3):** the signed-in app lists your projects. You can create one (with its first table), import a project file, and export a project as JSON.
+  - **The grid on the API:** a project opens in the same grid and roles as the local mode, and every change is saved through the API.
+  - **Safe concurrent saving (A3):** every write carries the version it read. If someone else saved the same object meanwhile, a dialog compares the two versions and you choose which to keep. Bulk changes are one transaction (D8).
+  - **Statuses (A5):** only owners and reviewers approve. Editing an approved object sets it back to To review.
+  - **Comments (A6):** threads on rows, cells, roles, columns, value maps and their entries, with replies, resolution and `@Name` mentions (project format 1.6.0).
+  - **History:** every write keeps the state it leaves each object in; the history screen and restore are V2.
+
+  The Docker images now hold the whole platform. The API needs `DATABASE_URL`, `OIDC_ISSUER` (and `OIDC_JWKS_URL` when it reaches Keycloak at another address) and, behind a proxy, `TRUST_PROXY`; see `.env.example`. The grid's local mode stays a developer tool on `127.0.0.1`.
+
+  Known limitations:
+
+  - #230: the production build has no FHIR definitions yet, so the grid's FHIR checks and the path picker work only in the development server.
+  - No email is sent: an invited person joins when they sign in with the invited address, and a mention is only text.
+  - FHIR packages are typed as `name#version`; uploading a `.tgz` package comes with module 5.
+  - Viewers and reviewers see the grid's editing controls; the API refuses what their role cannot do, with the reason.
+  - Changing a comment's text is in the API, not yet in the app.
+  - npm publishing is deferred (#216); #204 and #194 are still open.
+
+- c6ae4fc: The signed-in app shows the user's projects (A1, H3, #18): the list with the user's role, a new project, a project file imported, and a project exported as JSON. A new project has a name, a description, a FHIR version (R4 or R5), a canonical base, its IG packages and its first table with the column names, because a project always has at least one table. Every API call carries the user's access token, which is renewed before it expires, and a session that has ended signs the user in again. In development, `VITE_APP_MODE=api` starts the signed-in app instead of the local mode. `checkHeader` and `newProject` (the project of `cindermed init`) move to `@cindermed/model`, as ADR-0022 planned, so the CLI and the web app make new projects the same way.
+- 523c282: The members of a project (A2, #19): each project's Members dialog lists who has which role and the invitations waiting. Owners invite by email with a role, change roles, remove members and withdraw invitations, and anyone can leave a project. No email is sent: an invited person joins when they sign in with that address. What the API refuses, such as removing the last owner, is shown with its reason.
+- 0be01d5: Comments in the signed-in app (A6, #43). A project opened through the API has a Comments tab. It shows the threads on rows (or one of their cells), roles, columns and value maps (or one of their entries), filtered to all, the unresolved ones or those that mention you. You can comment, reply, resolve or reopen, and delete, and `@Name` mentions someone. Refusals from the API are shown with their reason.
+- f86f633: The mapping grid on the API (#221). **Open** on a project shows the grid and roles of the local mode, saved through the API: every change is one batch with the versions it read, and the grid then shows what the server holds. If someone else saved an object meanwhile, a dialog compares the two versions field by field. You keep yours, which is saved on top of theirs, or keep theirs (A3). The open project stays in the URL. The API gives the grid the project file with every object's version (`GET /api/projects/{p}/file`). The local mode is unchanged and stays the default of the development server.
+
+### Patch Changes
+
+- Updated dependencies [c6ae4fc]
+- Updated dependencies [5b71dd7]
+  - @cindermed/model@0.7.0
+  - @cindermed/fhir-defs@0.2.1
+
 ## 0.5.0
 
 ### Minor Changes
