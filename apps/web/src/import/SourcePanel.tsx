@@ -1,6 +1,6 @@
 /**
- * The Source tab of the signed-in app (B1–B6): the project's tables, and the import of a data file
- * as a new table (B1, B2). Only the signed-in app has it: the local mode opens project files only,
+ * The Source tab of the signed-in app (B1–B6): the project's tables, the import of a file (B1–B3),
+ * and the column dictionary of each table (B4, B5). Only the signed-in app has it: the local mode opens project files only,
  * never data files (ADR-0021).
  */
 import { Alert, Button, Group, Modal, Stack, Table, Text } from "@mantine/core";
@@ -8,6 +8,7 @@ import type { ProjectFile } from "@cindermed/model";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Loaded, ProjectStore } from "../storage/project-store";
+import { ColumnDictionary } from "./ColumnDictionary";
 import { ImportWizard } from "./ImportWizard";
 
 export interface SourcePanelProps {
@@ -23,6 +24,22 @@ export function SourcePanel({ project, versions, store, onLoaded, canEdit }: Sou
   const { t } = useTranslation();
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<string>();
+  const [openTable, setOpenTable] = useState<string>();
+  const opened = project.sources.find((s) => s.id === openTable);
+  if (opened !== undefined)
+    return (
+      <ColumnDictionary
+        key={opened.id}
+        source={opened}
+        versions={versions}
+        store={store}
+        onLoaded={onLoaded}
+        canEdit={canEdit}
+        onBack={() => {
+          setOpenTable(undefined);
+        }}
+      />
+    );
 
   return (
     <Stack gap="sm">
@@ -56,6 +73,7 @@ export function SourcePanel({ project, versions, store, onLoaded, canEdit }: Sou
             <Table.Th>{t("source.name")}</Table.Th>
             <Table.Th>{t("source.columns")}</Table.Th>
             <Table.Th>{t("source.importedFrom")}</Table.Th>
+            <Table.Th />
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -69,6 +87,19 @@ export function SourcePanel({ project, versions, store, onLoaded, canEdit }: Sou
                   : s.import.sheet === undefined
                     ? s.import.fileName
                     : t("source.fileAndSheet", { file: s.import.fileName, sheet: s.import.sheet })}
+              </Table.Td>
+              <Table.Td>
+                <Button
+                  size="xs"
+                  variant="subtle"
+                  aria-label={t("source.columnsOf", { name: s.name })}
+                  onClick={() => {
+                    setNotice(undefined);
+                    setOpenTable(s.id);
+                  }}
+                >
+                  {t("source.openColumns")}
+                </Button>
               </Table.Td>
             </Table.Tr>
           ))}

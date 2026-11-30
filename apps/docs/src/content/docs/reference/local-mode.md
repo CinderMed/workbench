@@ -60,6 +60,14 @@ A **code table** has one row per allowed value of a column, such as MIMIC-IV `d_
 
 Only the structure becomes part of the project (names, types, formats, the dictionary's labels, descriptions, sections and allowed values, and the import settings), never a data row.
 
+**Columns** on a table opens its column dictionary: every column with its label, type, section, semantic description and number of allowed values. Columns without a description are counted and flagged: the description explains the clinical meaning of the field, and is what the future AI assistant will read. The table's time zone for date-times is set here too. **Edit** on a column changes:
+
+- its type, with the fields that go with it: the date format of a date or date-time (`dd/MM/yyyy`; empty means ISO), the time zone of a date-time (empty means the table's), the decimal separator of a decimal, and how several values of a multiple choice are written in one cell;
+- its label, section and semantic description, and its missing values (such as `NA` or `-1`);
+- its allowed values: code, label and description of each, added one by one, removed, or pasted as `1, yes | 0, no` (or one value per line, code and label separated by a comma or a tab), added to the values there or replacing them.
+
+A change that would leave the column invalid (a date format without `yyyy`, an unknown time zone, two values with the same code) is shown and cannot be saved. Viewers and reviewers see the dictionary but cannot change it.
+
 **FHIR packages** on a project in the list shows its IG packages and whether its FHIR definitions are ready, or which package could not be used. An owner can add a package from packages.fhir.org (`name#version`), upload one as a `.tgz` file (used by that project only, at most 50 MB), and remove a package.
 
 ## Open and save
