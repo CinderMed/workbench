@@ -29,6 +29,7 @@
   ],
   "users": [
     {
+      "id": "0d6f9a8e-1b2c-4c3d-8e4f-000000000001",
       "username": "owner",
       "email": "owner@cindermed.test",
       "emailVerified": true,
@@ -47,6 +48,7 @@
       }
     },
     {
+      "id": "0d6f9a8e-1b2c-4c3d-8e4f-000000000002",
       "username": "mapper",
       "email": "mapper@cindermed.test",
       "emailVerified": true,
@@ -65,6 +67,7 @@
       }
     },
     {
+      "id": "0d6f9a8e-1b2c-4c3d-8e4f-000000000003",
       "username": "reviewer",
       "email": "reviewer@cindermed.test",
       "emailVerified": true,
@@ -83,6 +86,7 @@
       }
     },
     {
+      "id": "0d6f9a8e-1b2c-4c3d-8e4f-000000000004",
       "username": "engineer",
       "email": "engineer@cindermed.test",
       "emailVerified": true,
@@ -101,6 +105,7 @@
       }
     },
     {
+      "id": "0d6f9a8e-1b2c-4c3d-8e4f-000000000005",
       "username": "viewer",
       "email": "viewer@cindermed.test",
       "emailVerified": true,
