@@ -5,8 +5,7 @@ import { type ApiClient, createApiClient } from "./api/client";
 import type { AuthClient } from "./auth";
 import { ProjectScreen } from "./projects/ProjectScreen";
 import { ProjectsPage } from "./projects/ProjectsPage";
-import type { BrowserDefinitions } from "./validation/index-fetch";
-import type { Validator } from "./validation/use-validation";
+import type { ValidationFor } from "./validation/api-validation";
 
 type State =
   | { kind: "loading" }
@@ -22,10 +21,11 @@ export interface AppProps {
   api?: ApiClient;
   /** Saves a file on the user's computer. */
   download?: (name: string, text: string) => void;
-  /** Validates the open project (a Web Worker in the browser, ADR-0021). */
-  validator?: Validator;
-  /** The FHIR definitions for the grid's checks and path picker, where they are served. */
-  definitions?: () => Promise<BrowserDefinitions>;
+  /**
+   * The validation of the open project (a Web Worker in the browser, ADR-0021) and the FHIR
+   * definitions for its checks and path picker, which the API serves (ADR-0030).
+   */
+  validation?: ValidationFor;
 }
 
 /** The project open in the grid, from the URL (`?project=<id>`), so a reload keeps it. */
@@ -49,8 +49,7 @@ export function App({
   replaceUrl,
   api,
   download = browserDownload,
-  validator,
-  definitions,
+  validation,
 }: AppProps) {
   const { t } = useTranslation();
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -97,6 +96,12 @@ export function App({
     [api, auth],
   );
 
+  // One validation per open project: its definitions follow the project's FHIR packages.
+  const projectValidation = useMemo(
+    () => (open === undefined || validation === undefined ? undefined : validation(client, open)),
+    [validation, client, open],
+  );
+
   if (state.kind === "signedIn")
     return (
       <AppShell header={{ height: 56 }} padding={0}>
@@ -117,12 +122,14 @@ export function App({
           </Group>
         </AppShell.Header>
         <AppShell.Main>
-          {open !== undefined && validator !== undefined ? (
+          {open !== undefined && projectValidation !== undefined ? (
             <ProjectScreen
               api={client}
               projectId={open}
-              validator={validator}
-              {...(definitions === undefined ? {} : { definitions })}
+              validator={projectValidation.validator}
+              {...(projectValidation.definitions === undefined
+                ? {}
+                : { definitions: projectValidation.definitions })}
               onBack={() => {
                 setOpen(undefined);
                 replaceUrl("/");
@@ -132,7 +139,7 @@ export function App({
             <ProjectsPage
               api={client}
               download={download}
-              {...(validator === undefined
+              {...(validation === undefined
                 ? {}
                 : {
                     onOpen: (project: { id: string }) => {

@@ -49,7 +49,7 @@ export function columnNames(text: string): string[] {
   return separator === undefined ? [line] : line.split(separator);
 }
 
-const PACKAGE = /^([a-z0-9][a-z0-9._-]*)#([0-9A-Za-z.+-]+)$/;
+export const PACKAGE = /^([a-z0-9][a-z0-9._-]*)#([0-9A-Za-z.+-]+)$/;
 
 function isUrl(text: string): boolean {
   try {

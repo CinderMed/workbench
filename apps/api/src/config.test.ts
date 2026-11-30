@@ -1,16 +1,39 @@
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readServerConfig } from "./config.js";
 
 describe("readServerConfig", () => {
   it("defaults to 0.0.0.0:3000", () => {
-    expect(readServerConfig({})).toEqual({ host: "0.0.0.0", port: 3000 });
+    expect(readServerConfig({})).toEqual({
+      host: "0.0.0.0",
+      port: 3000,
+      fhir: { dataDir: join(homedir(), ".fhir"), offline: false },
+    });
   });
 
   it("reads HOST and PORT", () => {
-    expect(readServerConfig({ HOST: "127.0.0.1", PORT: "8000" })).toEqual({
+    expect(readServerConfig({ HOST: "127.0.0.1", PORT: "8000" })).toMatchObject({
       host: "127.0.0.1",
       port: 8000,
     });
+  });
+
+  it("reads where the FHIR packages and indexes live, the registry and offline mode (ADR-0030)", () => {
+    expect(
+      readServerConfig({
+        FHIR_DATA_DIR: "/app/.fhir",
+        FHIR_PACKAGE_REGISTRY: "https://registry.example.org",
+        FHIR_OFFLINE: "true",
+      }).fhir,
+    ).toEqual({ dataDir: "/app/.fhir", registry: "https://registry.example.org", offline: true });
+    expect(readServerConfig({ FHIR_OFFLINE: "false", FHIR_PACKAGE_REGISTRY: "" }).fhir).toEqual({
+      dataDir: join(homedir(), ".fhir"),
+      offline: false,
+    });
+    expect(() => readServerConfig({ FHIR_OFFLINE: "yes" })).toThrow(
+      'FHIR_OFFLINE must be true or false, got "yes"',
+    );
   });
 
   it("reads DATABASE_URL when set", () => {

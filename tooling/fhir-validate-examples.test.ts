@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { PROJECT_FORMAT_VERSION, parseProject } from "../packages/model/dist/index.js";
 import { describe, expect, it } from "vitest";
 import { ExitCode, run } from "../apps/cli/src/cli.js";
-import { loadDefinitions } from "../apps/cli/src/fhir-packages.js";
+import { loadDefinitions } from "../packages/fhir-packages/src/fhir-packages.js";
 import { validateFhir } from "../packages/fhir-defs/dist/index.js";
 
 const enabled = process.env["FHIR_CORE_PACKAGES"] === "1";

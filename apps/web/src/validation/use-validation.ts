@@ -1,6 +1,6 @@
 import type { ProjectFile } from "@cindermed/model";
 import { useEffect, useRef, useState } from "react";
-import type { ValidationAnswer } from "./validation-queue";
+import type { IndexChoice, ValidationAnswer } from "./validation-queue";
 import type { Validation } from "./validate";
 
 /** Validates a project; a later call supersedes an earlier one still running. */
@@ -42,13 +42,19 @@ export interface WorkerLike {
   postMessage(message: unknown): void;
 }
 
+/** Run numbers, unique across validators: a worker shared by several projects never mixes them. */
+let lastRun = 0;
+
 /**
  * A validator running in a Web Worker. Answers are matched to their run; the worker skips runs
  * that a newer request replaced, so an answer for run n also ends the runs before it (they stay
- * unresolved and are dropped, as the page would drop them).
+ * unresolved and are dropped, as the page would drop them). With `index`, each request names the
+ * project's definition index, or says why there is none (ADR-0030).
  */
-export function workerValidator(worker: WorkerLike): Validator {
-  let run = 0;
+export function workerValidator(
+  worker: WorkerLike,
+  index?: (project: ProjectFile) => Promise<IndexChoice>,
+): Validator {
   const pending = new Map<
     number,
     { resolve: (v: Validation) => void; reject: (error: Error) => void }
@@ -63,8 +69,13 @@ export function workerValidator(worker: WorkerLike): Validator {
   };
   return (project) =>
     new Promise((resolve, reject) => {
-      run += 1;
-      pending.set(run, { resolve, reject });
-      worker.postMessage({ run, project });
+      lastRun += 1;
+      const current = lastRun;
+      pending.set(current, { resolve, reject });
+      if (index === undefined) worker.postMessage({ run: current, project });
+      else
+        void index(project).then((choice) => {
+          worker.postMessage({ run: current, project, index: choice });
+        });
     });
 }

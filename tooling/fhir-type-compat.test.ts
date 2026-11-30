@@ -4,7 +4,7 @@
 // Runs when FHIR_CORE_PACKAGES=1 (the Unit tests job in CI).
 import type { Column, FhirValue, MappingRow, ValueMap } from "../packages/model/dist/index.js";
 import { beforeAll, describe, expect, it } from "vitest";
-import { loadDefinitions } from "../apps/cli/src/fhir-packages.js";
+import { loadDefinitions } from "../packages/fhir-packages/src/fhir-packages.js";
 import {
   type FhirDefinitions,
   checkRowTypes,

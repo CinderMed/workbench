@@ -1,0 +1,6 @@
+---
+"@cindermed/fhir-packages": minor
+"@cindermed/cli": patch
+---
+
+The FHIR package loader of the CLI is now the package `@cindermed/fhir-packages`, shared with the API (ADR-0030). It can also look for packages in extra folders before the cache (`localDirs`) and install an uploaded package tarball with the same checks as a download (`installPackage`), keeping its SHA-256 for the export manifest. The CLI behaves as before.

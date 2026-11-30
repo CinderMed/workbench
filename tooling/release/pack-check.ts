@@ -11,6 +11,7 @@ export const PUBLISHABLE = [
   "packages/fml",
   "packages/normalizer",
   "packages/export",
+  "packages/fhir-packages",
   "apps/cli",
 ] as const;
 

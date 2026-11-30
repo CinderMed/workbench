@@ -441,5 +441,38 @@
       "repeat": "Repeat",
       "notes": "Notes"
     }
+  },
+  "packages": {
+    "open": "FHIR packages",
+    "openFor": "FHIR packages of {{name}}",
+    "title": "FHIR packages of {{name}}",
+    "fhirVersion": "FHIR version {{version}}: its core package is always used.",
+    "loading": "Loading the FHIR packages…",
+    "loadFailed": "The FHIR packages could not be loaded: {{message}}",
+    "building": "Preparing the FHIR definitions: the first time, the packages are downloaded…",
+    "ready_one": "FHIR definitions ready, from {{count}} package.",
+    "ready_other": "FHIR definitions ready, from {{count}} packages (dependencies included).",
+    "leftOut_one": "{{count}} definition was left out.",
+    "leftOut_other": "{{count}} definitions were left out.",
+    "unavailable": "The FHIR definitions cannot be built, so the FHIR checks do not run",
+    "none": "No IG packages: only the core package.",
+    "list": "IG packages",
+    "package": "Package",
+    "source": "Source",
+    "fromRegistry": "packages.fhir.org",
+    "fromUpload": "Uploaded",
+    "remove": "Remove",
+    "removeOne": "Remove {{name}}",
+    "removed": "{{name}} was removed.",
+    "uploadLabel": "Upload a package (.tgz)",
+    "uploadHint": "An IG package as published (package.tgz). It is used by this project only.",
+    "upload": "Upload",
+    "uploaded": "{{name}} was uploaded and added to the project.",
+    "registryLabel": "Add from packages.fhir.org",
+    "registryHint": "name#version, for example hl7.fhir.uv.ips#1.1.0",
+    "referenceFormat": "Write the package as name#version, for example hl7.fhir.uv.ips#1.1.0.",
+    "alreadyListed": "{{name}} is already in the project: remove it first to change its version.",
+    "add": "Add",
+    "added": "{{name}} was added to the project."
   }
 }

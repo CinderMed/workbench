@@ -10,7 +10,7 @@ import { FhirDefinitions, loadProjectDefinitions } from "../packages/fhir-defs/d
 import { parseProject } from "../packages/model/dist/index.js";
 import { writtenPaths } from "../packages/export/src/written-paths.js";
 import { describe, expect, it } from "vitest";
-import { loadDefinitions } from "../apps/cli/src/fhir-packages.js";
+import { loadDefinitions } from "../packages/fhir-packages/src/fhir-packages.js";
 
 const enabled = process.env["FHIR_CORE_PACKAGES"] === "1";
 const root = resolve(import.meta.dirname, "..");

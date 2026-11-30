@@ -119,3 +119,7 @@ A package comes from the network and is written to disk, so the loader trusts ne
 ## Addendum (2026-11-19): index format 1.1.0
 
 Format 1.1.0 adds the ValueSet expansions of bindings: `manifest.valueSets` and one document per expandable ValueSet, `valueSets/<package>/<id>.json` (ADR-0016). It is a compatible minor version: a 1.0.0 index has no `valueSets`, and a reader of 1.x accepts both.
+
+## Addendum (2026-11-30): where the loader lives, and the API routes (ADR-0030)
+
+The Node package loader has moved to the workspace package `@cindermed/fhir-packages`, used by the CLI and the API. It can also read packages from extra folders (`localDirs`) and install uploaded tarballs (`installPackage`). The API serves each project's index under `/api/projects/{p}/fhir-defs/{indexId}/…`, to the project's members only (ADR-0030).

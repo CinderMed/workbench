@@ -38,9 +38,9 @@
   "dependencies": {
     "@cindermed/export": "workspace:*",
     "@cindermed/fhir-defs": "workspace:*",
+    "@cindermed/fhir-packages": "workspace:*",
     "@cindermed/model": "workspace:*",
-    "@cindermed/normalizer": "workspace:*",
-    "tar": "7.5.22"
+    "@cindermed/normalizer": "workspace:*"
   },
   "devDependencies": {
     "fflate": "0.8.3"

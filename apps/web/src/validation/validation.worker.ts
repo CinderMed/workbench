@@ -9,7 +9,7 @@ import { openDefinitions, validateAll } from "./validate";
 const take = validationQueue({
   open: () => openDefinitions(fetchIndex),
   validate: validateAll,
-  fetch: fetchIndex,
+  fetch: () => fetchIndex,
   post: (answer) => {
     self.postMessage(answer);
   },

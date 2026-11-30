@@ -1,3 +1,6 @@
+import { homedir } from "node:os";
+import { join } from "node:path";
+
 export interface ServerConfig {
   host: string;
   port: number;
@@ -12,6 +15,20 @@ export interface ServerConfig {
    * Absent: the TCP peer is the client.
    */
   trustProxy?: string[];
+  /** The projects' FHIR definitions (ADR-0030). */
+  fhir: FhirConfig;
+}
+
+export interface FhirConfig {
+  /**
+   * The data folder (FHIR_DATA_DIR): the FHIR package cache, uploaded packages and built
+   * indexes. Docker Compose mounts the `fhir-packages` volume there. Default: `~/.fhir`.
+   */
+  readonly dataDir: string;
+  /** The package registry (FHIR_PACKAGE_REGISTRY). Default: packages.fhir.org. */
+  readonly registry?: string;
+  /** Never download packages (FHIR_OFFLINE=true): they must be in the cache or uploaded. */
+  readonly offline: boolean;
 }
 
 export interface OidcConfig {
@@ -52,9 +69,19 @@ export function readServerConfig(env: Readonly<Record<string, string | undefined
     ?.split(",")
     .map((p) => p.trim())
     .filter((p) => p !== "");
+  const offline = set("FHIR_OFFLINE");
+  if (offline !== undefined && offline !== "true" && offline !== "false")
+    throw new Error(`FHIR_OFFLINE must be true or false, got "${offline}"`);
+  const registry = set("FHIR_PACKAGE_REGISTRY");
+  const fhir: FhirConfig = {
+    dataDir: set("FHIR_DATA_DIR") ?? join(homedir(), ".fhir"),
+    ...(registry === undefined ? {} : { registry }),
+    offline: offline === "true",
+  };
   return {
     host: env["HOST"] ?? "0.0.0.0",
     port,
+    fhir,
     ...(databaseUrl === undefined ? {} : { databaseUrl }),
     ...(oidc === undefined ? {} : { oidc }),
     ...(trustProxy === undefined ? {} : { trustProxy }),

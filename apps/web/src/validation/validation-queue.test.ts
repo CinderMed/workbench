@@ -8,7 +8,9 @@ const ok: Validation = { results: [], fhir: { kind: "notRun" } };
 const settle = () => new Promise((done) => setTimeout(done, 0));
 
 /** A queue whose validations finish only when the test says so. */
-function controlled(open: QueueDependencies["open"] = () => Promise.resolve({ message: "none" })) {
+function controlled(
+  open: () => ReturnType<QueueDependencies["open"]> = () => Promise.resolve({ message: "none" }),
+) {
   const answers: ValidationAnswer[] = [];
   const started: number[] = [];
   const finish: (() => void)[] = [];
@@ -26,7 +28,7 @@ function controlled(open: QueueDependencies["open"] = () => Promise.resolve({ me
         });
       });
     },
-    fetch: () => Promise.reject(new Error("not used")),
+    fetch: () => () => Promise.reject(new Error("not used")),
     post: (answer) => {
       answers.push(answer);
     },
@@ -64,7 +66,7 @@ describe("validationQueue", () => {
         calls += 1;
         return calls === 1 ? Promise.reject(new Error("boom")) : Promise.resolve(ok);
       },
-      fetch: () => Promise.reject(new Error("not used")),
+      fetch: () => () => Promise.reject(new Error("not used")),
       post: (answer) => {
         answers.push(answer);
       },
@@ -100,7 +102,7 @@ describe("validationQueue", () => {
               ? { kind: "checked", fhirVersion: "4.0.1" }
               : { kind: "unavailable", message: found.message },
         }),
-      fetch: definitions.fetch,
+      fetch: () => definitions.fetch,
       post: (answer) => {
         answers.push(answer);
       },
@@ -116,5 +118,61 @@ describe("validationQueue", () => {
       "checked",
     ]);
     expect(opened).toEqual([1, 2, 3]); // Opened once it worked, then kept.
+  });
+
+  it("opens the index each request names, keeps it, and passes on why there is none (ADR-0030)", async () => {
+    const definitions = syntheticDefinitions();
+    const answers: ValidationAnswer[] = [];
+    const opened: (string | undefined)[] = [];
+    const fetched: (string | undefined)[] = [];
+    const take = validationQueue({
+      open: (indexId) => {
+        opened.push(indexId);
+        return Promise.resolve({ defs: definitions.defs });
+      },
+      validate: (_project, found) =>
+        Promise.resolve<Validation>({
+          results: [],
+          fhir:
+            "defs" in found
+              ? { kind: "checked", fhirVersion: "4.0.1" }
+              : { kind: "unavailable", message: found.message },
+        }),
+      fetch: (indexId) => {
+        fetched.push(indexId);
+        return definitions.fetch;
+      },
+      post: (answer) => {
+        answers.push(answer);
+      },
+    });
+    const requests = [
+      { indexId: "a" },
+      { indexId: "a" },
+      { message: "example.ig#1.0.0 is not on the registry" },
+      { indexId: "b" },
+      { indexId: "a" },
+    ];
+    for (const [i, index] of requests.entries()) {
+      take({ run: i + 1, project: projectWith(0), index });
+      await settle();
+    }
+    expect(opened).toEqual(["a", "b", "a"]);
+    expect(fetched).toEqual(["a", "a", "b", "a"]);
+    expect(
+      answers.map((a) =>
+        "error" in a
+          ? a.error
+          : a.validation.fhir.kind === "unavailable"
+            ? a.validation.fhir.message
+            : a.validation.fhir.kind,
+      ),
+    ).toEqual([
+      "checked",
+      "checked",
+      "example.ig#1.0.0 is not on the registry",
+      "checked",
+      "checked",
+    ]);
   });
 });

@@ -3,6 +3,8 @@ import swagger from "@fastify/swagger";
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
 import { type Authenticate, refuseAll, userOf } from "./auth.js";
 import type { Db } from "./db/connect.js";
+import { fhirRoutes } from "./fhir/routes.js";
+import type { FhirStore } from "./fhir/store.js";
 import { ProblemError, sendProblem } from "./problem.js";
 import { commentRoutes } from "./projects/comments.js";
 import { historyRoutes } from "./projects/history.js";
@@ -29,6 +31,8 @@ export interface AppOptions {
   rateLimit?: number;
   /** Trusted proxies (Fastify `trustProxy`), so the rate limit counts real client addresses. */
   trustProxy?: string[];
+  /** The projects' FHIR definitions and uploaded packages (ADR-0030). Without it, no FHIR routes. */
+  fhir?: FhirStore;
 }
 
 /** Routes that answer without a caller. */
@@ -126,6 +130,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     memberRoutes(app, db);
     historyRoutes(app, db);
     commentRoutes(app, db);
+    if (options.fhir !== undefined) fhirRoutes(app, db, options.fhir);
   }
 
   return app;

@@ -25,6 +25,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type ApiClient, ApiError, type ProjectSummary } from "../api/client";
 import { MembersPanel } from "./MembersPanel";
+import { PackagesPanel } from "./PackagesPanel";
 import {
   type DraftError,
   EMPTY_DRAFT,
@@ -59,6 +60,7 @@ export function ProjectsPage({ api, download, onOpen }: ProjectsPageProps) {
   const [notice, setNotice] = useState<Notice>();
   const [creating, setCreating] = useState(false);
   const [membersOf, setMembersOf] = useState<ProjectSummary>();
+  const [packagesOf, setPackagesOf] = useState<ProjectSummary>();
   const [me, setMe] = useState<string>();
 
   const refresh = useCallback(async () => {
@@ -238,6 +240,16 @@ export function ProjectsPage({ api, download, onOpen }: ProjectsPageProps) {
                   >
                     {t("members.open")}
                   </Button>
+                  <Button
+                    size="xs"
+                    variant="subtle"
+                    aria-label={t("packages.openFor", { name: p.name })}
+                    onClick={() => {
+                      setPackagesOf(p);
+                    }}
+                  >
+                    {t("packages.open")}
+                  </Button>
                   {p.role !== "viewer" && (
                     <Button
                       size="xs"
@@ -275,6 +287,17 @@ export function ProjectsPage({ api, download, onOpen }: ProjectsPageProps) {
             }}
           />
         )}
+      </Modal>
+
+      <Modal
+        opened={packagesOf !== undefined}
+        onClose={() => {
+          setPackagesOf(undefined);
+        }}
+        title={t("packages.open")}
+        size="xl"
+      >
+        {packagesOf !== undefined && <PackagesPanel api={api} project={packagesOf} />}
       </Modal>
 
       <NewProjectModal
