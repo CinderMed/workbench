@@ -9,6 +9,8 @@
  *    earlier import can be reused (the import profile).
  * 3. Data file: review each column's name and type.
  *    Dictionary (B3): a role for each column of the file, then the result and its fixable warnings.
+ *    Code table (B3, #111): the code, label and system columns, and the column of the project whose
+ *    allowed values they become, optionally with a draft value map.
  */
 import {
   Alert,
@@ -27,11 +29,29 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import { type ColumnType, type ProjectFile, type Source, isKnownTimeZone } from "@cindermed/model";
+import {
+  type ColumnType,
+  type ProjectFile,
+  type Source,
+  isKnownTimeZone,
+  objectKey,
+} from "@cindermed/model";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { Loaded, ProjectStore, StoreResult } from "../storage/project-store";
+import type { Loaded, ProjectStore, StoreChange, StoreResult } from "../storage/project-store";
+import { CodeTableStep } from "./CodeTableStep";
 import { DictionaryReview, DictionaryRoles } from "./DictionarySteps";
+import {
+  type CodeChoices,
+  type CodeColumns,
+  codeTableIssues,
+  draftValueMap,
+  mergedValues,
+  proposeCodeColumns,
+  proposedValueMapName,
+  readCodeTable,
+  updatedColumn,
+} from "./code-table";
 import {
   type Continuation,
   type DictionaryChoices,
@@ -93,10 +113,12 @@ interface Settings {
 
 export interface ImportWizardProps {
   readonly project: ProjectFile;
+  /** The version of every object, for the column a code table updates. */
+  readonly versions: ReadonlyMap<string, string>;
   readonly store: Pick<ProjectStore, "apply" | "newId">;
   readonly onLoaded: (loaded: Loaded) => void;
-  /** After the table was created, with its name. */
-  readonly onImported: (tableName: string) => void;
+  /** After the import, with the notice that says what was created or changed. */
+  readonly onImported: (notice: string) => void;
   readonly onCancel: () => void;
 }
 
@@ -105,6 +127,7 @@ const baseName = (fileName: string) => fileName.replace(/\.[^.]*$/, "");
 
 export function ImportWizard({
   project,
+  versions,
   store,
   onLoaded,
   onImported,
@@ -125,7 +148,17 @@ export function ImportWizard({
   const [tableName, setTableName] = useState("");
   const [timeZone, setTimeZone] = useState("");
   const [drafts, setDrafts] = useState<ColumnDraft[]>([]);
-  const [fileKind, setFileKind] = useState<"data" | "dictionary">("data");
+  const [fileKind, setFileKind] = useState<"data" | "dictionary" | "codeTable">("data");
+  const [codeColumns, setCodeColumns] = useState<CodeColumns>({});
+  const [codeChoices, setCodeChoices] = useState<CodeChoices>({
+    sourceId: "",
+    columnId: "",
+    mode: "merge",
+    valueMap: false,
+    valueMapName: "",
+    valueMapTarget: "CodeableConcept",
+    system: "",
+  });
   const [roles, setRoles] = useState<Record<string, Role>>({});
   const [continuation, setContinuation] = useState<Continuation>("allowedValuesOfPrevious");
   const [dictChoices, setDictChoices] = useState<Omit<DictionaryChoices, "tableName" | "timeZone">>(
@@ -227,6 +260,46 @@ export function ImportWizard({
   );
   const dictErrors = dictIssues.filter((i) => i.severity === "error");
 
+  // The code-table path (B3, #111).
+  const codeRead = useMemo(
+    () => readCodeTable(rows, settings, codeColumns),
+    [rows, settings, codeColumns],
+  );
+  const codeTarget = project.sources
+    .find((s) => s.id === codeChoices.sourceId)
+    ?.columns.find((c) => c.id === codeChoices.columnId);
+  const codeIssues = codeTableIssues(
+    codeRead,
+    codeColumns,
+    codeChoices,
+    codeTarget,
+    project.valueMaps.map((v) => v.name),
+  );
+  const codeErrors = codeIssues.filter((i) => i.severity === "error");
+  const codeMerge =
+    codeTarget === undefined ? undefined : mergedValues(codeTarget, codeRead, codeChoices.mode);
+  const toCodes = () => {
+    const proposed = codeColumns.code === undefined ? proposeCodeColumns(dictColumns) : codeColumns;
+    setCodeColumns(proposed);
+    // A column of the project named like the code column is the likely target (itemid).
+    const header = dictColumns.find((c) => c.index === proposed.code)?.header ?? "";
+    if (codeChoices.columnId === "" && header !== "")
+      for (const source of project.sources) {
+        const column = source.columns.find((c) => c.name === header || c.originalName === header);
+        if (column !== undefined) {
+          setCodeChoices((c) => ({
+            ...c,
+            sourceId: source.id,
+            columnId: column.id,
+            valueMapName: proposedValueMapName(column.name),
+          }));
+          break;
+        }
+      }
+    setSaveError(undefined);
+    setStep(2);
+  };
+
   /** Earlier imports whose settings can be reused (the import profile, B3). */
   const profiles = project.sources.filter((s) => s.import?.headerRow !== undefined);
   const reuse = (source: Source) => {
@@ -268,9 +341,68 @@ export function ImportWizard({
     setDrafts((current) => current.map((d) => (d.letter === letter ? { ...d, ...change } : d)));
   };
 
+  /** Saves a batch and reports how it went; `done` says what was imported. */
+  const save = async (changes: StoreChange[], done: string) => {
+    setSaving(true);
+    let result: StoreResult;
+    try {
+      result = await store.apply(changes);
+    } catch (error) {
+      setSaving(false);
+      setSaveError(message(error));
+      return;
+    }
+    setSaving(false);
+    if (result.ok) {
+      onLoaded(result);
+      onImported(done);
+      return;
+    }
+    if (result.reason === "conflict") onLoaded(result.current);
+    setSaveError(
+      result.reason === "invalid"
+        ? result.results.map((r) => r.message).join("; ")
+        : result.reason === "conflict"
+          ? t("grid.conflict")
+          : t("grid.notSaved", { message: result.message }),
+    );
+  };
+
+  const confirmCodes = async () => {
+    if (codeTarget === undefined || codeMerge === undefined) return;
+    const version = versions.get(objectKey("column", codeTarget.id));
+    const changes: StoreChange[] = [
+      {
+        op: "update",
+        kind: "column",
+        id: codeTarget.id,
+        value: updatedColumn(codeTarget, codeMerge.values),
+        ...(version === undefined ? {} : { readVersion: version }),
+      },
+    ];
+    if (codeChoices.valueMap)
+      changes.push({
+        op: "create",
+        kind: "valueMap",
+        value: draftValueMap(codeRead, codeChoices, store.newId("valueMap"), codeTarget),
+      });
+    await save(
+      changes,
+      codeChoices.valueMap
+        ? t("source.codesImportedWithMap", {
+            name: codeTarget.name,
+            map: codeChoices.valueMapName.trim(),
+          })
+        : t("source.codesImported", { name: codeTarget.name }),
+    );
+  };
+
   const confirm = async () => {
     if (opened === undefined) return;
-    setSaving(true);
+    if (fileKind === "codeTable") {
+      await confirmCodes();
+      return;
+    }
     const importSettings: ImportSettings = {
       fileName: opened.name,
       headerRow: settings.headerRow,
@@ -289,27 +421,9 @@ export function ImportWizard({
             new Date(),
           )
         : buildSource(draft, importSettings, (kind) => store.newId(kind), new Date());
-    let result: StoreResult;
-    try {
-      result = await store.apply([{ op: "create", kind: "source", value: source }]);
-    } catch (error) {
-      setSaving(false);
-      setSaveError(message(error));
-      return;
-    }
-    setSaving(false);
-    if (result.ok) {
-      onLoaded(result);
-      onImported(source.name);
-      return;
-    }
-    if (result.reason === "conflict") onLoaded(result.current);
-    setSaveError(
-      result.reason === "invalid"
-        ? result.results.map((r) => r.message).join("; ")
-        : result.reason === "conflict"
-          ? t("grid.conflict")
-          : t("grid.notSaved", { message: result.message }),
+    await save(
+      [{ op: "create", kind: "source", value: source }],
+      t("source.imported", { name: source.name }),
     );
   };
 
@@ -351,11 +465,12 @@ export function ImportWizard({
           <SegmentedControl
             value={fileKind}
             onChange={(value) => {
-              setFileKind(value === "dictionary" ? "dictionary" : "data");
+              setFileKind(value === "dictionary" || value === "codeTable" ? value : "data");
             }}
             data={[
               { value: "data", label: t("import.fileKinds.data") },
               { value: "dictionary", label: t("import.fileKinds.dictionary") },
+              { value: "codeTable", label: t("import.fileKinds.codeTable") },
             ]}
           />
         </Stack>
@@ -589,6 +704,7 @@ export function ImportWizard({
   );
 
   const lastStep = fileKind === "dictionary" ? 3 : 2;
+  const confirmLabel = fileKind === "codeTable" ? t("import.codes.confirm") : t("import.confirm");
   const dictionaryReviewStep = (
     <Stack gap="sm">
       <TextInput
@@ -649,9 +765,31 @@ export function ImportWizard({
             />
           </Stepper.Step>
         )}
-        <Stepper.Step label={t("import.stepReview")}>
-          {fileKind === "dictionary" ? dictionaryReviewStep : reviewStep}
-        </Stepper.Step>
+        {fileKind === "codeTable" ? (
+          <Stepper.Step label={t("import.stepCodes")}>
+            <CodeTableStep
+              project={project}
+              fileColumns={dictColumns}
+              columns={codeColumns}
+              onColumns={setCodeColumns}
+              choices={codeChoices}
+              onChoices={(change) => {
+                setCodeChoices((c) => ({ ...c, ...change }));
+              }}
+              read={codeRead}
+              target={codeTarget}
+              changes={codeMerge?.changes}
+              issues={codeIssues}
+            />
+            {saveError !== undefined && (
+              <Alert mt="sm" color="red" title={t("import.saveFailed", { message: saveError })} />
+            )}
+          </Stepper.Step>
+        ) : (
+          <Stepper.Step label={t("import.stepReview")}>
+            {fileKind === "dictionary" ? dictionaryReviewStep : reviewStep}
+          </Stepper.Step>
+        )}
       </Stepper>
       <Group justify="space-between">
         <Button variant="subtle" onClick={onCancel}>
@@ -681,7 +819,9 @@ export function ImportWizard({
           {step === 1 && (
             <Button
               disabled={rows.length < settings.headerRow}
-              onClick={fileKind === "dictionary" ? toRoles : toReview}
+              onClick={
+                fileKind === "dictionary" ? toRoles : fileKind === "codeTable" ? toCodes : toReview
+              }
             >
               {t("import.next")}
             </Button>
@@ -693,11 +833,18 @@ export function ImportWizard({
           )}
           {step === lastStep && (
             <Button
-              disabled={(fileKind === "dictionary" ? dictErrors : errors).length > 0}
+              disabled={
+                (fileKind === "dictionary"
+                  ? dictErrors
+                  : fileKind === "codeTable"
+                    ? codeErrors
+                    : errors
+                ).length > 0
+              }
               loading={saving}
               onClick={() => void confirm()}
             >
-              {t("import.confirm")}
+              {confirmLabel}
             </Button>
           )}
         </Group>

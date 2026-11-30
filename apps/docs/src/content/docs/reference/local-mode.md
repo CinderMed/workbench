@@ -56,6 +56,8 @@ For a **dictionary**, a step before the review gives each column of the file a r
 
 Errors must be fixed before the table is created; warnings are for you to read. The roles, type rules and other settings are saved with the table as its import profile.
 
+A **code table** has one row per allowed value of a column, such as MIMIC-IV `d_labitems` (`itemid`, `label`, …). It does not create a table: the **Codes** step takes the column of the codes, the column of the labels and, optionally, a column of code systems, and the column of the project that gets them as allowed values (proposed when one has the code column's name, such as `itemid`). Values the column already has are kept and updated, or replaced. A column that is not categorical becomes categorical. **Also create a draft value map** adds a value map from each code to the same code in a code system (a system column, or one URL for all), with the label as the display, ready to review. The codes are listed in a scrolling list that stays fast with thousands of rows.
+
 Only the structure becomes part of the project (names, types, formats, the dictionary's labels, descriptions, sections and allowed values, and the import settings), never a data row.
 
 **FHIR packages** on a project in the list shows its IG packages and whether its FHIR definitions are ready, or which package could not be used. An owner can add a package from packages.fhir.org (`name#version`), upload one as a `.tgz` file (used by that project only, at most 50 MB), and remove a package.

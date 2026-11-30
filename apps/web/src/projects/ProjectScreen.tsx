@@ -131,6 +131,7 @@ export function ProjectScreen({
           source={
             <SourcePanel
               project={state.loaded.project}
+              versions={state.loaded.versions}
               store={store.resolving}
               onLoaded={onLoaded}
               canEdit={role !== undefined && EDITORS.includes(role)}
