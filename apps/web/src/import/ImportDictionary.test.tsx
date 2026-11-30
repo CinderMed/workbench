@@ -14,6 +14,9 @@ import { SourcePanel } from "./SourcePanel";
 
 afterEach(cleanup);
 
+/** Whole flows through the UI: slower than the default under the parallel suite. */
+const SLOW = 60_000;
+
 const workbook = readFileSync(
   resolve(import.meta.dirname, "../../../../fixtures/excel/Dictionary_METASTRA_FHIR_Last.xlsx"),
 );
@@ -73,117 +76,127 @@ async function fixAll(dialog: HTMLElement) {
 }
 
 describe("the dictionary import (B3, module 5 done-when)", () => {
-  it("imports the Metastra FirstOverview: 100 variables, 11 sections, fixable warnings", async () => {
-    const apply = renderPanel(motu as unknown as ProjectFile);
-    const dialog = await openWorkbook();
-    await userEvent.click(within(dialog).getByRole("button", { name: "Next" }));
+  it(
+    "imports the Metastra FirstOverview: 100 variables, 11 sections, fixable warnings",
+    async () => {
+      const apply = renderPanel(motu as unknown as ProjectFile);
+      const dialog = await openWorkbook();
+      await userEvent.click(within(dialog).getByRole("button", { name: "Next" }));
 
-    await userEvent.click(within(dialog).getByText("Dictionary (one row per variable)"));
-    const headerRow = within(dialog).getByLabelText("Header row");
-    await userEvent.clear(headerRow);
-    await userEvent.type(headerRow, "2");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Next" }));
+      await userEvent.click(within(dialog).getByText("Dictionary (one row per variable)"));
+      const headerRow = within(dialog).getByLabelText("Header row");
+      await userEvent.clear(headerRow);
+      await userEvent.type(headerRow, "2");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Next" }));
 
-    // Column roles, proposed from the headers.
-    expect(
-      within(dialog).getByLabelText<HTMLSelectElement>("Role of column C · Variable").value,
-    ).toBe("name");
-    expect(
-      within(dialog).getByLabelText<HTMLSelectElement>("Role of column F · REDCap code").value,
-    ).toBe("valueCode");
-    expect(
-      within(dialog).getByLabelText<HTMLSelectElement>("Role of column G · Resource").value,
-    ).toBe("ignore");
-    const rolesTable = within(dialog).getByRole("table", {
-      name: "Column roles and rows of the dictionary",
-    });
-    expect(rolesTable.querySelector('[data-kind="section"]')?.textContent).toContain(
-      "Demographic data",
-    );
-    await userEvent.click(within(dialog).getByRole("button", { name: "Next" }));
+      // Column roles, proposed from the headers.
+      expect(
+        within(dialog).getByLabelText<HTMLSelectElement>("Role of column C · Variable").value,
+      ).toBe("name");
+      expect(
+        within(dialog).getByLabelText<HTMLSelectElement>("Role of column F · REDCap code").value,
+      ).toBe("valueCode");
+      expect(
+        within(dialog).getByLabelText<HTMLSelectElement>("Role of column G · Resource").value,
+      ).toBe("ignore");
+      const rolesTable = within(dialog).getByRole("table", {
+        name: "Column roles and rows of the dictionary",
+      });
+      expect(rolesTable.querySelector('[data-kind="section"]')?.textContent).toContain(
+        "Demographic data",
+      );
+      await userEvent.click(within(dialog).getByRole("button", { name: "Next" }));
 
-    // The result and its warnings.
-    expect(within(dialog).getByText("100 variables")).toBeTruthy();
-    expect(within(dialog).getByText("11 sections")).toBeTruthy();
-    expect(
-      within(dialog).getByText(
-        "quest_kps (row 157): spaces removed from the name; the original stays as its alias in the data.",
-      ),
-    ).toBeTruthy();
-    expect(
-      within(dialog).getByText(
-        "patient_gender: some values have no code. Use the label as the code?",
-      ),
-    ).toBeTruthy();
-    expect(within(dialog).getByText(/^5 multiple-choice variables/)).toBeTruthy();
-    expect(
-      within(dialog).getByLabelText<HTMLSelectElement>("Type for list, single choice").value,
-    ).toBe("categorical");
-    const confirm = within(dialog).getByRole<HTMLButtonElement>("button", {
-      name: "Create the table",
-    });
-    expect(confirm.disabled).toBe(true);
+      // The result and its warnings.
+      expect(within(dialog).getByText("100 variables")).toBeTruthy();
+      expect(within(dialog).getByText("11 sections")).toBeTruthy();
+      expect(
+        within(dialog).getByText(
+          "quest_kps (row 157): spaces removed from the name; the original stays as its alias in the data.",
+        ),
+      ).toBeTruthy();
+      expect(
+        within(dialog).getByText(
+          "patient_gender: some values have no code. Use the label as the code?",
+        ),
+      ).toBeTruthy();
+      expect(within(dialog).getByText(/^5 multiple-choice variables/)).toBeTruthy();
+      expect(
+        within(dialog).getByLabelText<HTMLSelectElement>("Type for list, single choice").value,
+      ).toBe("categorical");
+      const confirm = within(dialog).getByRole<HTMLButtonElement>("button", {
+        name: "Create the table",
+      });
+      expect(confirm.disabled).toBe(true);
 
-    await fixAll(dialog);
-    await waitFor(() => {
-      expect(confirm.disabled).toBe(false);
-    });
-    await userEvent.click(confirm);
-    expect(await screen.findByText("Table FirstOverview was created from the file.")).toBeTruthy();
-    const source = created(apply);
-    expect(source.columns).toHaveLength(100);
-    expect(source.sections).toHaveLength(11);
-    expect(source.import).toMatchObject({
-      fileKind: "dictionary",
-      sheet: "FirstOverview",
-      headerRow: 2,
-    });
-    expect(source.columns.find((c) => c.name === "patient_gender")).toMatchObject({
-      allowedValues: [
-        { code: "Female", label: "Female" },
-        { code: "Male", label: "Male" },
-      ],
-    });
-  });
+      await fixAll(dialog);
+      await waitFor(() => {
+        expect(confirm.disabled).toBe(false);
+      });
+      await userEvent.click(confirm);
+      expect(
+        await screen.findByText("Table FirstOverview was created from the file."),
+      ).toBeTruthy();
+      const source = created(apply);
+      expect(source.columns).toHaveLength(100);
+      expect(source.sections).toHaveLength(11);
+      expect(source.import).toMatchObject({
+        fileKind: "dictionary",
+        sheet: "FirstOverview",
+        headerRow: 2,
+      });
+      expect(source.columns.find((c) => c.name === "patient_gender")).toMatchObject({
+        allowedValues: [
+          { code: "Female", label: "Female" },
+          { code: "Male", label: "Male" },
+        ],
+      });
+    },
+    SLOW,
+  );
 
-  it("reuses the import profile of another sheet", async () => {
-    const apply = renderPanel(metastra as unknown as ProjectFile);
-    const dialog = await openWorkbook();
-    await userEvent.selectOptions(within(dialog).getByLabelText("Sheet"), "LastOverview");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Next" }));
-    await userEvent.selectOptions(
-      within(dialog).getByLabelText("Reuse the settings of"),
-      "FirstOverview",
-    );
-    // The profile's header row is FirstOverview's; this sheet has its header on row 1.
-    const headerRow = within(dialog).getByLabelText<HTMLInputElement>("Header row");
-    expect(headerRow.value).toBe("2");
-    await userEvent.clear(headerRow);
-    await userEvent.type(headerRow, "1");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Next" }));
-    // The roles follow the headers, not the letters.
-    expect(
-      within(dialog).getByLabelText<HTMLSelectElement>("Role of column B · Variable").value,
-    ).toBe("name");
-    expect(
-      within(dialog).getByLabelText<HTMLSelectElement>("Role of column E · REDCap code").value,
-    ).toBe("valueCode");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Next" }));
-    await fixAll(dialog);
-    const confirm = within(dialog).getByRole<HTMLButtonElement>("button", {
-      name: "Create the table",
-    });
-    await waitFor(() => {
-      expect(confirm.disabled).toBe(false);
-    });
-    await userEvent.click(confirm);
-    expect(await screen.findByText("Table LastOverview was created from the file.")).toBeTruthy();
-    const source = created(apply);
-    expect(source.import).toMatchObject({
-      fileKind: "dictionary",
-      sheet: "LastOverview",
-      typeRules: { "list, single choice": "categorical" },
-    });
-    expect(source.columns.length).toBeGreaterThan(10);
-  });
+  it(
+    "reuses the import profile of another sheet",
+    async () => {
+      const apply = renderPanel(metastra as unknown as ProjectFile);
+      const dialog = await openWorkbook();
+      await userEvent.selectOptions(within(dialog).getByLabelText("Sheet"), "LastOverview");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Next" }));
+      await userEvent.selectOptions(
+        within(dialog).getByLabelText("Reuse the settings of"),
+        "FirstOverview",
+      );
+      // The profile's header row is FirstOverview's; this sheet has its header on row 1.
+      const headerRow = within(dialog).getByLabelText<HTMLInputElement>("Header row");
+      expect(headerRow.value).toBe("2");
+      await userEvent.clear(headerRow);
+      await userEvent.type(headerRow, "1");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Next" }));
+      // The roles follow the headers, not the letters.
+      expect(
+        within(dialog).getByLabelText<HTMLSelectElement>("Role of column B · Variable").value,
+      ).toBe("name");
+      expect(
+        within(dialog).getByLabelText<HTMLSelectElement>("Role of column E · REDCap code").value,
+      ).toBe("valueCode");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Next" }));
+      await fixAll(dialog);
+      const confirm = within(dialog).getByRole<HTMLButtonElement>("button", {
+        name: "Create the table",
+      });
+      await waitFor(() => {
+        expect(confirm.disabled).toBe(false);
+      });
+      await userEvent.click(confirm);
+      expect(await screen.findByText("Table LastOverview was created from the file.")).toBeTruthy();
+      const source = created(apply);
+      expect(source.import).toMatchObject({
+        fileKind: "dictionary",
+        sheet: "LastOverview",
+        typeRules: { "list, single choice": "categorical" },
+      });
+      expect(source.columns.length).toBeGreaterThan(10);
+    },
+    SLOW,
+  );
 });

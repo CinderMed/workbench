@@ -68,6 +68,14 @@ Only the structure becomes part of the project (names, types, formats, the dicti
 
 A change that would leave the column invalid (a date format without `yyyy`, an unknown time zone, two values with the same code) is shown and cannot be saved. Viewers and reviewers see the dictionary but cannot change it.
 
+The same page is the table's **source editor** (B6): variables are grouped by section, with their allowed values, their origin (imported or created by hand) and how many mapping rows or roles use them, and **Search variables** filters them by name or label. **+ Variable** creates a variable from scratch, **+ Section** adds a section, and **Rename** on a section header renames it. The **⋯** menu of a variable:
+
+- **Rename**: the name the data file uses stays as the variable's alias, which the exported FML reads; the dialog says how many mapping rows or roles use the variable (they keep working, because they refer to it by id).
+- **Move to section**, and **Duplicate** (a copy created by hand).
+- **Merge with the variable above / below**: for two entries that describe the same column of the data. One is kept, with the allowed values of both, its empty label or description filled from the other; every mapping row, role, relation and row key that used the other now uses it, and the other is deleted.
+- **Split into several variables**: for an entry that is really several columns of the data. Each new column, named in the dialog, gets the entry's type, allowed values, section and description; the entry stays, with its mapping rows.
+- **Delete**: the dialog says what uses the variable; those mapping rows or roles report an error until you fix them.
+
 **FHIR packages** on a project in the list shows its IG packages and whether its FHIR definitions are ready, or which package could not be used. An owner can add a package from packages.fhir.org (`name#version`), upload one as a `.tgz` file (used by that project only, at most 50 MB), and remove a package.
 
 ## Open and save

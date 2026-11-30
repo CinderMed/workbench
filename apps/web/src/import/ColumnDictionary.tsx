@@ -1,8 +1,10 @@
 /**
- * The column dictionary of a table (B4, B5): every column with its type, label, section and
- * semantic description, the columns without a description flagged, and an editor for one column:
- * type and its formats, label, section, description, missing values and allowed values (edited,
- * added one by one or pasted as `1, yes | 0, no`). The table's time zone is edited here too.
+ * The source editor of a table (B4–B6; mock-up screen 2): its variables grouped by section, each
+ * with its label, type, allowed values, description flag, origin and uses; variables added,
+ * renamed (the data's name kept as the alias), moved, duplicated, merged, split and deleted, with
+ * what uses them shown first; sections added and renamed; and an editor for one variable: type and
+ * formats, label, section, description, missing values and allowed values (B4, B5). The table's
+ * time zone is edited here too.
  */
 import {
   ActionIcon,
@@ -11,6 +13,8 @@ import {
   Button,
   Drawer,
   Group,
+  Menu,
+  Modal,
   NativeSelect,
   Stack,
   Table,
@@ -23,11 +27,12 @@ import {
 import {
   type Column,
   type ColumnType,
+  type ProjectFile,
   type Source,
   isKnownTimeZone,
   objectKey,
 } from "@cindermed/model";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Loaded, ProjectStore, StoreChange, StoreResult } from "../storage/project-store";
 import {
@@ -38,6 +43,20 @@ import {
   parsePastedValues,
   withType,
 } from "./column-edit";
+import {
+  addColumn,
+  addSection,
+  deleteColumn,
+  duplicateColumn,
+  mergeColumns,
+  moveColumn,
+  nameIssue,
+  renameColumn,
+  renameSection,
+  splitColumn,
+  splitNames,
+  countUses,
+} from "./source-edit";
 
 const TYPES: readonly ColumnType[] = [
   "string",
@@ -51,9 +70,10 @@ const TYPES: readonly ColumnType[] = [
 ];
 
 export interface ColumnDictionaryProps {
+  readonly project: ProjectFile;
   readonly source: Source;
   readonly versions: ReadonlyMap<string, string>;
-  readonly store: Pick<ProjectStore, "apply">;
+  readonly store: Pick<ProjectStore, "apply" | "newId">;
   readonly onLoaded: (loaded: Loaded) => void;
   readonly canEdit: boolean;
   readonly onBack: () => void;
@@ -62,7 +82,24 @@ export interface ColumnDictionaryProps {
 /** Whether a column lacks its semantic description (B4 flags them). */
 const undescribed = (column: Column) => (column.description ?? "").trim() === "";
 
+/** The allowed values in a few words: `1 yes · 0 no`. */
+const valuesSummary = (column: Column) =>
+  (column.allowedValues ?? [])
+    .map((v) => (v.label === undefined ? v.code : `${v.code} ${v.label}`))
+    .join(" · ");
+
+/** The action dialog open, if any. */
+type Action =
+  | { kind: "add" }
+  | { kind: "section"; sectionId?: string }
+  | { kind: "rename"; column: Column }
+  | { kind: "move"; column: Column }
+  | { kind: "merge"; column: Column; other: Column }
+  | { kind: "split"; column: Column }
+  | { kind: "delete"; column: Column };
+
 export function ColumnDictionary({
+  project,
   source,
   versions,
   store,
@@ -72,10 +109,12 @@ export function ColumnDictionary({
 }: ColumnDictionaryProps) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState<Column>();
+  const [action, setAction] = useState<Action>();
   const [zone, setZone] = useState(source.timeZone ?? "");
+  const [search, setSearch] = useState("");
   const [notice, setNotice] = useState<{ ok: boolean; text: string }>();
   const missing = source.columns.filter(undescribed).length;
-  const section = (id: string | undefined) => source.sections?.find((s) => s.id === id)?.name ?? "";
+  const sections = source.sections ?? [];
 
   /** Saves changes and says how it went. */
   const save = async (changes: StoreChange[], done: string): Promise<boolean> => {
@@ -103,6 +142,10 @@ export function ColumnDictionary({
     });
     return false;
   };
+  /** Runs an action's changes and closes its dialog when they are saved. */
+  const run = async (changes: StoreChange[], done: string) => {
+    if (await save(changes, done)) setAction(undefined);
+  };
 
   const saveZone = () => {
     const value: Source = { ...source };
@@ -124,6 +167,33 @@ export function ColumnDictionary({
   };
   const zoneChanged = zone.trim() !== (source.timeZone ?? "");
   const zoneValid = zone.trim() === "" || isKnownTimeZone(zone.trim());
+
+  // Variables by section, in the table's order; those without a section last.
+  const needle = search.trim().toLowerCase();
+  const shown = source.columns.filter(
+    (c) =>
+      needle === "" ||
+      c.name.toLowerCase().includes(needle) ||
+      (c.label ?? "").toLowerCase().includes(needle),
+  );
+  const groups = [
+    ...sections.map((s) => ({
+      id: s.id,
+      name: s.name,
+      columns: shown.filter((c) => c.sectionId === s.id),
+    })),
+    {
+      id: "",
+      name: t("columns.noSection"),
+      columns: shown.filter(
+        (c) => c.sectionId === undefined || !sections.some((s) => s.id === c.sectionId),
+      ),
+    },
+  ].filter((g) => g.columns.length > 0 || (g.id !== "" && needle === ""));
+  const neighbours = (column: Column) => {
+    const i = source.columns.findIndex((c) => c.id === column.id);
+    return { above: source.columns[i - 1], below: source.columns[i + 1] };
+  };
 
   return (
     <Stack gap="sm">
@@ -148,6 +218,39 @@ export function ColumnDictionary({
           title={notice.text}
         />
       )}
+      <Group gap="xs">
+        {canEdit && (
+          <>
+            <Button
+              size="xs"
+              onClick={() => {
+                setAction({ kind: "add" });
+              }}
+            >
+              {t("editor.addVariable")}
+            </Button>
+            <Button
+              size="xs"
+              variant="default"
+              onClick={() => {
+                setAction({ kind: "section" });
+              }}
+            >
+              {t("editor.addSection")}
+            </Button>
+          </>
+        )}
+        <TextInput
+          size="xs"
+          placeholder={t("editor.search")}
+          aria-label={t("editor.search")}
+          value={search}
+          onChange={(e) => {
+            setSearch(e.currentTarget.value);
+          }}
+          w={260}
+        />
+      </Group>
       <Group align="flex-end" gap="xs">
         <TextInput
           label={t("columns.tableZone")}
@@ -173,48 +276,207 @@ export function ColumnDictionary({
             <Table.Th>{t("columns.name")}</Table.Th>
             <Table.Th>{t("columns.label")}</Table.Th>
             <Table.Th>{t("columns.type")}</Table.Th>
-            <Table.Th>{t("columns.section")}</Table.Th>
+            <Table.Th>{t("editor.allowedValues")}</Table.Th>
             <Table.Th>{t("columns.description")}</Table.Th>
-            <Table.Th>{t("columns.values")}</Table.Th>
+            <Table.Th>{t("editor.origin")}</Table.Th>
             <Table.Th />
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
-          {source.columns.map((c) => (
-            <Table.Tr key={c.id}>
-              <Table.Td ff="monospace">{c.name}</Table.Td>
-              <Table.Td>{c.label}</Table.Td>
-              <Table.Td>{t(`grid.dataType.${c.dataType}`)}</Table.Td>
-              <Table.Td>{section(c.sectionId)}</Table.Td>
-              <Table.Td>
-                {undescribed(c) ? (
-                  <Badge color="yellow" variant="light">
-                    {t("columns.noDescription")}
-                  </Badge>
-                ) : (
-                  <Text size="sm" lineClamp={2}>
-                    {c.description}
-                  </Text>
-                )}
-              </Table.Td>
-              <Table.Td>{c.allowedValues?.length ?? ""}</Table.Td>
-              <Table.Td>
-                <Button
-                  size="xs"
-                  variant="subtle"
-                  aria-label={t(canEdit ? "columns.editOne" : "columns.viewOne", { name: c.name })}
-                  onClick={() => {
-                    setNotice(undefined);
-                    setEditing(c);
-                  }}
-                >
-                  {canEdit ? t("columns.edit") : t("columns.view")}
-                </Button>
-              </Table.Td>
-            </Table.Tr>
+          {groups.map((group) => (
+            <Fragment key={group.id}>
+              <Table.Tr bg="var(--mantine-color-default-hover)">
+                <Table.Td colSpan={7}>
+                  <Group gap="xs">
+                    <Text fw={600} size="sm">
+                      {group.name}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {t("editor.variables", { count: group.columns.length })}
+                    </Text>
+                    {canEdit && group.id !== "" && (
+                      <Button
+                        size="compact-xs"
+                        variant="subtle"
+                        aria-label={t("editor.renameSectionOf", { name: group.name })}
+                        onClick={() => {
+                          setAction({ kind: "section", sectionId: group.id });
+                        }}
+                      >
+                        {t("editor.renameSection")}
+                      </Button>
+                    )}
+                  </Group>
+                </Table.Td>
+              </Table.Tr>
+              {group.columns.map((c) => {
+                const uses = countUses(project, c.id);
+                const { above, below } = neighbours(c);
+                return (
+                  <Table.Tr key={c.id}>
+                    <Table.Td ff="monospace">
+                      {c.name}
+                      {c.originalName !== undefined && (
+                        <Text size="xs" c="dimmed" ff="monospace">
+                          {t("editor.alias", { name: c.originalName })}
+                        </Text>
+                      )}
+                    </Table.Td>
+                    <Table.Td>{c.label}</Table.Td>
+                    <Table.Td>{t(`grid.dataType.${c.dataType}`)}</Table.Td>
+                    <Table.Td>
+                      <Text size="sm" lineClamp={1} maw={260}>
+                        {valuesSummary(c) || "—"}
+                      </Text>
+                    </Table.Td>
+                    <Table.Td>
+                      {undescribed(c) ? (
+                        <Badge color="yellow" variant="light">
+                          {t("columns.noDescription")}
+                        </Badge>
+                      ) : (
+                        <Text size="sm" lineClamp={2}>
+                          {c.description}
+                        </Text>
+                      )}
+                    </Table.Td>
+                    <Table.Td>
+                      <Badge
+                        variant="light"
+                        color={c.provenance?.kind === "user" ? "violet" : "gray"}
+                      >
+                        {c.provenance?.kind === "user" ? t("editor.byHand") : t("editor.imported")}
+                      </Badge>
+                      {uses > 0 && (
+                        <Text size="xs" c="dimmed">
+                          {t("editor.uses", { count: uses })}
+                        </Text>
+                      )}
+                    </Table.Td>
+                    <Table.Td>
+                      <Group gap={4} wrap="nowrap">
+                        <Button
+                          size="xs"
+                          variant="subtle"
+                          aria-label={t(canEdit ? "columns.editOne" : "columns.viewOne", {
+                            name: c.name,
+                          })}
+                          onClick={() => {
+                            setNotice(undefined);
+                            setEditing(c);
+                          }}
+                        >
+                          {canEdit ? t("columns.edit") : t("columns.view")}
+                        </Button>
+                        {canEdit && (
+                          /* The menu opens from a click on a visible row, so it never needs to
+                              hide when its button leaves the screen; and in tests (jsdom, no layout)
+                              floating-ui would take the button for hidden and hide the menu. */
+                          <Menu position="bottom-end" withinPortal hideDetached={false}>
+                            <Menu.Target>
+                              <ActionIcon
+                                variant="subtle"
+                                aria-label={t("editor.actionsOf", { name: c.name })}
+                              >
+                                ⋯
+                              </ActionIcon>
+                            </Menu.Target>
+                            <Menu.Dropdown>
+                              <Menu.Item
+                                onClick={() => {
+                                  setAction({ kind: "rename", column: c });
+                                }}
+                              >
+                                {t("editor.rename")}
+                              </Menu.Item>
+                              <Menu.Item
+                                onClick={() => {
+                                  setAction({ kind: "move", column: c });
+                                }}
+                              >
+                                {t("editor.move")}
+                              </Menu.Item>
+                              <Menu.Item
+                                disabled={above === undefined}
+                                onClick={() => {
+                                  if (above !== undefined)
+                                    setAction({ kind: "merge", column: c, other: above });
+                                }}
+                              >
+                                {t("editor.mergeAbove")}
+                              </Menu.Item>
+                              <Menu.Item
+                                disabled={below === undefined}
+                                onClick={() => {
+                                  if (below !== undefined)
+                                    setAction({ kind: "merge", column: c, other: below });
+                                }}
+                              >
+                                {t("editor.mergeBelow")}
+                              </Menu.Item>
+                              <Menu.Item
+                                onClick={() => {
+                                  setAction({ kind: "split", column: c });
+                                }}
+                              >
+                                {t("editor.split")}
+                              </Menu.Item>
+                              <Menu.Item
+                                onClick={() => {
+                                  void save(
+                                    [duplicateColumn(source, c, store.newId("column"))],
+                                    t("editor.duplicated", { name: c.name }),
+                                  );
+                                }}
+                              >
+                                {t("editor.duplicate")}
+                              </Menu.Item>
+                              <Menu.Divider />
+                              <Menu.Item
+                                color="red"
+                                disabled={source.columns.length < 2}
+                                onClick={() => {
+                                  setAction({ kind: "delete", column: c });
+                                }}
+                              >
+                                {uses > 0
+                                  ? t("editor.deleteUsed", { count: uses })
+                                  : t("editor.delete")}
+                              </Menu.Item>
+                            </Menu.Dropdown>
+                          </Menu>
+                        )}
+                      </Group>
+                    </Table.Td>
+                  </Table.Tr>
+                );
+              })}
+            </Fragment>
           ))}
         </Table.Tbody>
       </Table>
+      <Modal
+        opened={action !== undefined}
+        onClose={() => {
+          setAction(undefined);
+        }}
+        title={action === undefined ? "" : t(`editor.titles.${action.kind}`)}
+      >
+        {action !== undefined && (
+          <ActionForm
+            key={JSON.stringify([action.kind, "column" in action ? action.column.id : ""])}
+            action={action}
+            project={project}
+            source={source}
+            versions={versions}
+            newId={(kind) => store.newId(kind)}
+            onRun={run}
+            onCancel={() => {
+              setAction(undefined);
+            }}
+          />
+        )}
+      </Modal>
       <Drawer
         opened={editing !== undefined}
         onClose={() => {
@@ -254,6 +516,266 @@ export function ColumnDictionary({
       </Drawer>
     </Stack>
   );
+}
+
+interface ActionFormProps {
+  readonly action: Action;
+  readonly project: ProjectFile;
+  readonly source: Source;
+  readonly versions: ReadonlyMap<string, string>;
+  readonly newId: (kind: "column" | "section") => string;
+  readonly onRun: (changes: StoreChange[], done: string) => Promise<void>;
+  readonly onCancel: () => void;
+}
+
+/** The dialog of one source action: its fields, what it will change, and its button. */
+function ActionForm({
+  action,
+  project,
+  source,
+  versions,
+  newId,
+  onRun,
+  onCancel,
+}: ActionFormProps) {
+  const { t } = useTranslation();
+  const column = "column" in action ? action.column : undefined;
+  const section =
+    action.kind === "section" ? source.sections?.find((s) => s.id === action.sectionId) : undefined;
+  const [name, setName] = useState(
+    action.kind === "rename"
+      ? action.column.name
+      : action.kind === "section"
+        ? (section?.name ?? "")
+        : "",
+  );
+  const [dataType, setDataType] = useState<ColumnType>("string");
+  const [sectionId, setSectionId] = useState(column?.sectionId ?? "");
+  const [keepFirst, setKeepFirst] = useState(true);
+  const [names, setNames] = useState("");
+  const [busy, setBusy] = useState(false);
+  const uses = column === undefined ? 0 : countUses(project, column.id);
+  const go = (changes: StoreChange[], done: string) => {
+    setBusy(true);
+    void onRun(changes, done).finally(() => {
+      setBusy(false);
+    });
+  };
+  const sectionOptions = [
+    { value: "", label: t("columns.noSection") },
+    ...(source.sections ?? []).map((s) => ({ value: s.id, label: s.name })),
+  ];
+  const buttons = (label: string, disabled: boolean, onClick: () => void, danger = false) => (
+    <Group justify="flex-end" gap="xs" mt="sm">
+      <Button variant="default" onClick={onCancel}>
+        {t("columns.cancel")}
+      </Button>
+      <Button
+        {...(danger ? { color: "red" } : {})}
+        loading={busy}
+        disabled={disabled}
+        onClick={onClick}
+      >
+        {label}
+      </Button>
+    </Group>
+  );
+  const nameError = (issue: string | undefined) =>
+    issue === undefined ? undefined : t(`editor.issues.${issue}`);
+
+  switch (action.kind) {
+    case "add": {
+      const issue = nameIssue(source, name);
+      return (
+        <Stack gap="sm">
+          <TextInput
+            label={t("columns.name")}
+            value={name}
+            error={name === "" ? undefined : nameError(issue)}
+            onChange={(e) => {
+              setName(e.currentTarget.value);
+            }}
+          />
+          <NativeSelect
+            label={t("columns.type")}
+            value={dataType}
+            data={TYPES.map((type) => ({ value: type, label: t(`grid.dataType.${type}`) }))}
+            onChange={(e) => {
+              setDataType(e.currentTarget.value as ColumnType);
+            }}
+          />
+          <NativeSelect
+            label={t("columns.section")}
+            value={sectionId}
+            data={sectionOptions}
+            onChange={(e) => {
+              setSectionId(e.currentTarget.value);
+            }}
+          />
+          {buttons(t("editor.create"), issue !== undefined, () => {
+            go(
+              [addColumn(source, { name, dataType, sectionId }, newId("column"))],
+              t("editor.added", { name }),
+            );
+          })}
+        </Stack>
+      );
+    }
+    case "section": {
+      const trimmed = name.trim();
+      const taken = (source.sections ?? []).some((s) => s.name === trimmed && s.id !== section?.id);
+      return (
+        <Stack gap="sm">
+          <TextInput
+            label={t("editor.sectionName")}
+            value={name}
+            error={taken ? t("editor.issues.sectionTaken") : undefined}
+            onChange={(e) => {
+              setName(e.currentTarget.value);
+            }}
+          />
+          {buttons(t("columns.save"), trimmed === "" || taken, () => {
+            go(
+              [
+                section === undefined
+                  ? addSection(source, trimmed, newId("section"), versions)
+                  : renameSection(source, section.id, trimmed, versions),
+              ],
+              t("editor.sectionSaved", { name: trimmed }),
+            );
+          })}
+        </Stack>
+      );
+    }
+    case "rename": {
+      const issue =
+        name === action.column.name ? "unchanged" : nameIssue(source, name, action.column.id);
+      const keepsAlias =
+        action.column.originalName ??
+        (action.column.provenance?.kind === "user" ? undefined : action.column.name);
+      return (
+        <Stack gap="sm">
+          <TextInput
+            label={t("editor.newName")}
+            value={name}
+            error={issue === "unchanged" ? undefined : nameError(issue)}
+            onChange={(e) => {
+              setName(e.currentTarget.value);
+            }}
+          />
+          {uses > 0 && <Alert color="blue" title={t("editor.renameUses", { count: uses })} />}
+          {keepsAlias !== undefined && keepsAlias !== name && (
+            <Alert color="yellow" title={t("editor.aliasNote", { name: keepsAlias })} />
+          )}
+          {buttons(t("editor.rename"), issue !== undefined, () => {
+            go([renameColumn(action.column, name, versions)], t("editor.renamed", { name }));
+          })}
+        </Stack>
+      );
+    }
+    case "move":
+      return (
+        <Stack gap="sm">
+          <NativeSelect
+            label={t("columns.section")}
+            value={sectionId}
+            data={sectionOptions}
+            onChange={(e) => {
+              setSectionId(e.currentTarget.value);
+            }}
+          />
+          {buttons(t("editor.move"), sectionId === (action.column.sectionId ?? ""), () => {
+            go(
+              [moveColumn(action.column, sectionId, versions)],
+              t("editor.moved", { name: action.column.name }),
+            );
+          })}
+        </Stack>
+      );
+    case "merge": {
+      const [keep, other] = keepFirst
+        ? [action.column, action.other]
+        : [action.other, action.column];
+      const moved = countUses(project, other.id);
+      return (
+        <Stack gap="sm">
+          <Text size="sm">{t("editor.mergeExplain")}</Text>
+          <NativeSelect
+            label={t("editor.keep")}
+            value={keepFirst ? "first" : "second"}
+            data={[
+              { value: "first", label: action.column.name },
+              { value: "second", label: action.other.name },
+            ]}
+            onChange={(e) => {
+              setKeepFirst(e.currentTarget.value === "first");
+            }}
+          />
+          <Alert
+            color="yellow"
+            title={t("editor.mergeEffect", { keep: keep.name, other: other.name, count: moved })}
+          />
+          {buttons(t("editor.merge"), false, () => {
+            go(
+              mergeColumns(project, keep, other, versions),
+              t("editor.merged", { keep: keep.name, other: other.name }),
+            );
+          })}
+        </Stack>
+      );
+    }
+    case "split": {
+      const list = splitNames(names);
+      const repeated = new Set(list).size < list.length;
+      const issues = list.map((n) => nameIssue(source, n)).filter((i) => i !== undefined);
+      const blocked = list.length === 0 || repeated || issues.length > 0;
+      return (
+        <Stack gap="sm">
+          <Text size="sm">{t("editor.splitExplain", { name: action.column.name })}</Text>
+          <Textarea
+            label={t("editor.splitNames")}
+            description={t("editor.splitHint")}
+            rows={4}
+            value={names}
+            error={
+              repeated
+                ? t("editor.issues.namesRepeated")
+                : issues[0] === undefined
+                  ? undefined
+                  : nameError(issues[0])
+            }
+            onChange={(e) => {
+              setNames(e.currentTarget.value);
+            }}
+          />
+          {buttons(t("editor.split"), blocked, () => {
+            go(
+              splitColumn(source, action.column, list, () => newId("column")),
+              t("editor.splitDone", { name: action.column.name, count: list.length }),
+            );
+          })}
+        </Stack>
+      );
+    }
+    case "delete":
+      return (
+        <Stack gap="sm">
+          <Text size="sm">{t("editor.deleteConfirm", { name: action.column.name })}</Text>
+          {uses > 0 && <Alert color="red" title={t("editor.deleteUses", { count: uses })} />}
+          {buttons(
+            t("editor.delete"),
+            false,
+            () => {
+              go(
+                [deleteColumn(action.column, versions)],
+                t("editor.deleted", { name: action.column.name }),
+              );
+            },
+            true,
+          )}
+        </Stack>
+      );
+  }
 }
 
 interface ColumnEditorProps {

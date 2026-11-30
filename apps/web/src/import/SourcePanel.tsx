@@ -30,6 +30,7 @@ export function SourcePanel({ project, versions, store, onLoaded, canEdit }: Sou
     return (
       <ColumnDictionary
         key={opened.id}
+        project={project}
         source={opened}
         versions={versions}
         store={store}
