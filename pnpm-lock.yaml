@@ -313,6 +313,9 @@ importers:
       '@cindermed/model':
         specifier: workspace:*
         version: link:../../packages/model
+      '@cindermed/normalizer':
+        specifier: workspace:*
+        version: link:../../packages/normalizer
       '@mantine/core':
         specifier: 9.8.0
         version: 9.8.0(@mantine/hooks@9.8.0(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -325,6 +328,9 @@ importers:
       '@tanstack/react-virtual':
         specifier: 3.14.26
         version: 3.14.26(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      fflate:
+        specifier: 0.8.3
+        version: 0.8.3
       i18next:
         specifier: 27.0.1
         version: 27.0.1(typescript@6.0.3)

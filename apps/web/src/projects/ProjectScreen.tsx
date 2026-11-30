@@ -6,7 +6,8 @@
 import { Alert, Button, Group, Loader, Stack, Text, Title } from "@mantine/core";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ApiClient } from "../api/client";
+import type { ApiClient, Role } from "../api/client";
+import { SourcePanel } from "../import/SourcePanel";
 import { ProjectView } from "../local/LocalApp";
 import { CommentsPanel } from "./CommentsPanel";
 import { ApiStore } from "../storage/api-store";
@@ -23,6 +24,9 @@ export interface ProjectScreenProps {
   readonly definitions?: () => Promise<BrowserDefinitions>;
   readonly onBack: () => void;
 }
+
+/** The roles that may edit the source (specification, "Permissions"). */
+const EDITORS: readonly Role[] = ["owner", "mapper", "engineer"];
 
 type State =
   { kind: "loading" } | { kind: "open"; loaded: Loaded } | { kind: "error"; message: string };
@@ -53,6 +57,24 @@ export function ProjectScreen({
             setPending({ conflict: found, answer: resolve });
           }),
       ),
+    };
+  }, [api, projectId]);
+
+  // The caller's role in the project, to offer only what it may do (the API checks it anyway).
+  const [role, setRole] = useState<Role>();
+  useEffect(() => {
+    let current = true;
+    Promise.resolve()
+      .then(() => api.me())
+      .then((me) => me.projects.find((p) => p.id === projectId)?.role)
+      .then(
+        (found) => {
+          if (current) setRole(found);
+        },
+        () => undefined,
+      );
+    return () => {
+      current = false;
     };
   }, [api, projectId]);
 
@@ -106,6 +128,14 @@ export function ProjectScreen({
           onLoaded={onLoaded}
           validator={validator}
           {...(definitions === undefined ? {} : { definitions })}
+          source={
+            <SourcePanel
+              project={state.loaded.project}
+              store={store.resolving}
+              onLoaded={onLoaded}
+              canEdit={role !== undefined && EDITORS.includes(role)}
+            />
+          }
           comments={
             <CommentsPanel
               api={api}

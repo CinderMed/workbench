@@ -262,6 +262,8 @@ export interface ProjectViewProps {
   readonly definitions?: () => Promise<BrowserDefinitions>;
   /** A comments panel, shown as a third tab (the signed-in app, A6). */
   readonly comments?: ReactNode;
+  /** The source tables and their import, shown as a first tab (the signed-in app, B1–B6). */
+  readonly source?: ReactNode;
 }
 
 /** The open project: its validation summary, the grid and the roles. */
@@ -273,6 +275,7 @@ export function ProjectView({
   validator,
   definitions,
   comments,
+  source,
 }: ProjectViewProps) {
   const { t } = useTranslation();
   const state = useValidation(project, validator);
@@ -346,6 +349,7 @@ export function ProjectView({
       </Modal>
       <Tabs value={tab} onChange={setTab} keepMounted={false}>
         <Tabs.List>
+          {source !== undefined && <Tabs.Tab value="source">{t("source.tab")}</Tabs.Tab>}
           <Tabs.Tab value="grid">{t("local.tabGrid")}</Tabs.Tab>
           <Tabs.Tab value="roles">
             {t("local.tabRoles", { count: project.instances.length })}
@@ -363,6 +367,11 @@ export function ProjectView({
             {...(definitions === undefined ? {} : { definitions })}
           />
         </Tabs.Panel>
+        {source !== undefined && (
+          <Tabs.Panel value="source" pt="sm">
+            {source}
+          </Tabs.Panel>
+        )}
         {comments !== undefined && (
           <Tabs.Panel value="comments" pt="sm">
             {comments}

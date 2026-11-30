@@ -330,7 +330,7 @@ The most important constraints concern clinical data: the real dataset must neve
 
 | ID | Area | Requirement |
 | --- | --- | --- |
-| N1 | Data protection | Only headers, the dictionary and pseudonymised sample rows are loaded into the workbench; a notice at import reminds users. No data is sent to external services except text searches on the terminology server |
+| N1 | Data protection | Only headers, the dictionary and pseudonymised sample rows are loaded into the workbench; a notice at import reminds users. Import files are read in the browser and never uploaded: only the table's structure reaches the API (ADR-0031). No data is sent to external services except text searches on the terminology server |
 | N2 | Installation | Distributed with Docker Compose (application, database, authentication; Matchbox only in V2 with the conversion module), installable on-premise in a hospital or university |
 | N3 | Authentication | Login with OpenID Connect (e.g. Keycloak or the institution's identity provider); local accounts only for development |
 | N4 | Authorisation | Role permissions checked on the server for every operation |
@@ -747,7 +747,6 @@ Every object of the project file is a database row. The project file is reassemb
 | `project_members` | project, user, role |
 | `entities` | project, kind (`source`, `column`, `sourceRelation`, `instance`, `mapping`, `valueMap`, `template`, `comment`), id, version, JSONB data, author, date |
 | `entity_revisions` | every previous version of every object, with author, date and kind of change |
-| `import_sessions` | uploaded file, import settings, preview, expiry (24 hours) |
 | `exports` | generated packages: version, manifest, files, author, date |
 
 Optimistic concurrency (A3): every write carries the version that was read (`If-Match`); if it changed in the meantime the API answers 409 with the current version, and the UI shows the comparison. Bulk actions (D8) run in one transaction. Restoring a version (A7) is a new write with the old data. The database holds no patient data: only dictionaries, mappings and, in V2, pseudonymised sample rows.
@@ -769,9 +768,6 @@ All calls are under `/api`, in JSON. Errors follow RFC 9457 (`application/proble
 | `POST /projects/{p}/entities:batch` | Bulk operations in one transaction |
 | `GET /projects/{p}/entities/{kind}/{id}/history` | History of an object |
 | `GET` / `POST /projects/{p}/comments`, `PATCH` / `DELETE /projects/{p}/comments/{c}` | Comments on an object, a cell (`on.field`) or a value-map entry (`on.entry`), format 1.6.0, ADR-0029: threads, resolution, `@Name` mentions with a "mentions me" filter |
-| `POST /projects/{p}/imports` | Upload a file and get a preview |
-| `PUT /projects/{p}/imports/{i}` | Change the import settings, new preview |
-| `POST /projects/{p}/imports/{i}:commit` | Confirm: creates or updates the table and columns |
 | `GET /projects/{p}/issues` | Full validation |
 | `POST /projects/{p}/verify` | FML generation and verification without exporting (G10) |
 | `POST /projects/{p}/exports` | Export: `fml`, `csv`, `xlsx` or `json` |
