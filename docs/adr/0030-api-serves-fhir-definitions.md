@@ -1,6 +1,6 @@
 # ADR-0030: The API builds and serves each project's FHIR definitions, and takes uploaded IG packages
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-11-30
 - Module: 5 (Source), branch `feature/api-fhir-packages`
 - Issues: #230; the `.tgz` package upload of A1 (moved to module 5 on 2026-11-27)
@@ -11,7 +11,7 @@ The browser runs the FHIR checks (D7) and the path picker (D3) on the compact de
 
 The specification lists `GET /fhir/{version}/types` and `/elements?type=…&profile=…`. ADR-0013 planned instead that the API serves the index files under the index id, with the exact routes fixed later. A1 also asks for IG packages "from packages.fhir.org or from a .tgz file", and only the registry was supported.
 
-On 2026-11-30 the user added #230 and the `.tgz` upload to module 5, as its first branch.
+On 2026-11-30 the user added #230 and the `.tgz` upload to module 5, as its first branch, and accepted this ADR after reviewing #240.
 
 ## Decision
 
