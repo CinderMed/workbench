@@ -10,6 +10,8 @@ const port = process.env["E2E_PORT"] ?? "5173";
 
 export default defineConfig({
   testDir: "e2e",
+  // The platform test runs on the Docker Compose stack, with its own config.
+  testIgnore: "platform/**",
   outputDir: "../../.tmp/e2e/results",
   reporter: [["list"], ["html", { outputFolder: "../../.tmp/e2e/report", open: "never" }]],
   timeout: 120_000,

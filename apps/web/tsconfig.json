@@ -16,6 +16,7 @@
     "vite-localhost.ts",
     "vite-fhir-index.ts",
     "vitest.config.ts",
-    "playwright.config.ts"
+    "playwright.config.ts",
+    "playwright.platform.config.ts"
   ]
 }

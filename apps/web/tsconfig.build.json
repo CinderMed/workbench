@@ -5,6 +5,7 @@
     "src/**/*.test.tsx",
     "src/test-setup.ts",
     "vitest.config.ts",
-    "playwright.config.ts"
+    "playwright.config.ts",
+    "playwright.platform.config.ts"
   ]
 }
