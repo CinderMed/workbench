@@ -2,7 +2,7 @@
 // vital signs and blood pressure slices can be written in a project path. Runs when
 // FHIR_CORE_PACKAGES=1 (the Unit tests job in CI).
 import { beforeAll, describe, expect, it } from "vitest";
-import { loadDefinitions } from "../apps/cli/src/fhir-packages.js";
+import { loadDefinitions } from "../packages/fhir-packages/src/fhir-packages.js";
 import { type FhirDefinitions, validateFhir } from "../packages/fhir-defs/dist/index.js";
 import {
   type MappingRow,

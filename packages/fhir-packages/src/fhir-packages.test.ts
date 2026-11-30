@@ -7,7 +7,9 @@ import { c as create } from "tar";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   type PackageOptions,
+  PackageConflictError,
   PackageError,
+  installPackage,
   loadDefinitions,
   packageFolder,
   packageDigest,
@@ -568,5 +570,115 @@ describe("registry requests have size and time limits", () => {
     await expect(packageFolder(ig, { cacheDir: cache, fetch: html })).rejects.toThrow(
       "example.ig#1.0.0: https://packages.fhir.org/example.ig did not answer with JSON",
     );
+  });
+});
+
+describe("uploaded packages (ADR-0030)", () => {
+  const igFiles = (extra: Record<string, unknown> = {}) =>
+    packageFiles(
+      "example.ig",
+      "1.0.0",
+      { "StructureDefinition-MyPatient.json": sd("MyPatient", "resource"), ...extra },
+      { dependencies: { "hl7.fhir.r4.core": "4.0.1" } },
+    );
+
+  it("installs a checked tarball into its own folder, with its digest, and loads it from there", async () => {
+    const uploads = join(work, "uploads");
+    const tgz = await tarball(igFiles());
+    const installed = await installPackage(tgz, uploads);
+    expect(installed).toEqual({
+      id: "example.ig",
+      version: "1.0.0",
+      fhirVersions: ["4.0.1"],
+      tarballSha256: createHash("sha256").update(tgz).digest("hex"),
+      created: true,
+    });
+    // Only package/ is extracted, and no temporary folder is left.
+    expect((await readdir(uploads)).sort()).toEqual(["example.ig#1.0.0"]);
+    expect((await readdir(join(uploads, "example.ig#1.0.0"))).sort()).toEqual([
+      "cindermed.json",
+      "package",
+    ]);
+
+    // Found before the cache, never downloaded; its digest goes into the index.
+    await cached("hl7.fhir.r4.core", "4.0.1", core());
+    const { fetch, asked } = registry({});
+    const options = { cacheDir: cache, fetch, localDirs: [uploads] };
+    expect(await packageFolder(ig, options)).toBe(join(uploads, "example.ig#1.0.0", "package"));
+    expect(await packageDigest(ig, options)).toBe(installed.tarballSha256);
+    const { index } = await loadDefinitions("4.0.1", [ig], options);
+    expect(index.manifest.packages).toContainEqual({
+      id: "example.ig",
+      version: "1.0.0",
+      tarballSha256: installed.tarballSha256,
+    });
+    expect(asked).toEqual([]);
+    // The shared cache is untouched.
+    expect(await readdir(cache)).toEqual(["hl7.fhir.r4.core#4.0.1"]);
+  });
+
+  it("accepts the same tarball again and refuses another one with the same id and version", async () => {
+    const uploads = join(work, "uploads");
+    const tgz = await tarball(igFiles());
+    await installPackage(tgz, uploads);
+    expect((await installPackage(tgz, uploads)).created).toBe(false);
+    const other = await tarball(
+      igFiles({ "StructureDefinition-Other.json": sd("Other", "resource") }),
+    );
+    await expect(installPackage(other, uploads)).rejects.toThrow(PackageConflictError);
+    await expect(installPackage(other, uploads)).rejects.toThrow(
+      "example.ig#1.0.0 was already uploaded from another tarball: remove it first",
+    );
+    expect(await readdir(uploads)).toEqual(["example.ig#1.0.0"]);
+  });
+
+  it("refuses a core package, a package.json without a valid name or version, and unsafe tarballs", async () => {
+    const uploads = join(work, "uploads");
+    await expect(installPackage(await tarball(core()), uploads)).rejects.toThrow(
+      "hl7.fhir.r4.core#4.0.1 is a FHIR core package: it is downloaded and checked against its pinned digest, never uploaded",
+    );
+    await expect(
+      installPackage(
+        await tarball({ "package.json": JSON.stringify({ name: "../x", version: "1.0.0" }) }),
+        uploads,
+      ),
+    ).rejects.toThrow("the uploaded package: package.json has no valid name");
+    await expect(
+      installPackage(
+        await tarball({ "package.json": JSON.stringify({ name: "example.ig", version: "1/0" }) }),
+        uploads,
+      ),
+    ).rejects.toThrow("the uploaded package: package.json has no valid version");
+    await expect(installPackage(await tarball({ "x.json": "{}" }), uploads)).rejects.toThrow(
+      "the uploaded package has no readable package/package.json",
+    );
+    await expect(installPackage(new Uint8Array([1, 2, 3]), uploads)).rejects.toThrow(
+      "the uploaded package is not a readable package tarball (.tgz)",
+    );
+    const source = join(work, "with-symlink");
+    await writeFiles(join(source, "package"), { "package.json": PACKAGE_JSON });
+    await symlink("/etc/passwd", join(source, "package", "passwd.json"));
+    const file = join(work, "symlink.tgz");
+    await create({ gzip: true, cwd: source, file, portable: true }, ["package"]);
+    await expect(installPackage(new Uint8Array(await readFile(file)), uploads)).rejects.toThrow(
+      "the uploaded package: the tarball contains package/passwd.json, a SymbolicLink entry",
+    );
+    await expect(
+      installPackage(await tarball(igFiles()), uploads, { limits: { maxDownloadBytes: 10 } }),
+    ).rejects.toThrow("the uploaded package is larger than the upload limit");
+    await expect(
+      installPackage(await tarball(igFiles()), uploads, { fhirVersion: "5.0.0" }),
+    ).rejects.toThrow("example.ig#1.0.0 is for FHIR 4.0.1, not 5.0.0");
+    await expect(
+      installPackage(
+        await tarball({ "package.json": JSON.stringify({ name: "a.b", version: "1.0.0" }) }),
+        uploads,
+        {
+          fhirVersion: "4.0.1",
+        },
+      ),
+    ).rejects.toThrow("a.b#1.0.0 is for FHIR (no version declared), not 4.0.1");
+    // Nothing is left behind.
+    expect(await readdir(uploads)).toEqual([]);
   });
 });

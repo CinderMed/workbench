@@ -5,6 +5,8 @@ import { tokenAuthenticate } from "./auth.js";
 import { readServerConfig } from "./config.js";
 import { connect } from "./db/connect.js";
 import { migrate } from "./db/migrate.js";
+import { MAX_UPLOAD_BYTES } from "./fhir/routes.js";
+import { fhirStore } from "./fhir/store.js";
 
 const { version } = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf8"),
@@ -23,6 +25,12 @@ const app = await buildApp({
   logger: { level: process.env["LOG_LEVEL"] ?? "info" },
   ...(db === undefined ? {} : { db }),
   ...(config.trustProxy === undefined ? {} : { trustProxy: config.trustProxy }),
+  fhir: fhirStore({
+    dataDir: config.fhir.dataDir,
+    offline: config.fhir.offline,
+    maxUploadBytes: MAX_UPLOAD_BYTES,
+    ...(config.fhir.registry === undefined ? {} : { registry: config.fhir.registry }),
+  }),
   ...(oidc === undefined
     ? {}
     : {

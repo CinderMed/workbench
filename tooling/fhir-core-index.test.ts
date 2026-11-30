@@ -11,7 +11,7 @@ import {
   withDefinitions,
 } from "../packages/fhir-defs/dist/index.js";
 import { beforeAll, describe, expect, it } from "vitest";
-import { loadDefinitions } from "../apps/cli/src/fhir-packages.js";
+import { loadDefinitions } from "../packages/fhir-packages/src/fhir-packages.js";
 
 const enabled = process.env["FHIR_CORE_PACKAGES"] === "1";
 const SD = "http://hl7.org/fhir/StructureDefinition/";

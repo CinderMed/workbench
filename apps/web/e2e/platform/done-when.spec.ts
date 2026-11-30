@@ -4,38 +4,11 @@
  * realm's test users (owner and mapper; password CINDERMED_DEV_PASSWORD, default cindermed-dev).
  * Names are unique per run, so the test also runs on a stack that already has data.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { type Browser, type Page, expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { type Page, expect, test } from "@playwright/test";
+import { metastraFile, signIn } from "./helpers";
 
-const password = process.env["CINDERMED_DEV_PASSWORD"] ?? "cindermed-dev";
 const run = Date.now().toString(36);
-const root = resolve(import.meta.dirname, "../../../..");
-
-/** Signs in through Keycloak's login page and waits for the projects. */
-async function signIn(browser: Browser, user: string): Promise<Page> {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await page.goto("/");
-  await page.locator("#username").fill(user);
-  await page.locator("#password").fill(password);
-  await page.locator("#kc-login").click();
-  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible({ timeout: 60_000 });
-  return page;
-}
-
-/** Metastra with a name and id of its own for this run. */
-function metastraFile(name: string): string {
-  const project = JSON.parse(
-    readFileSync(join(root, "fixtures/fml-examples/metastra/project.json"), "utf8"),
-  ) as { project: { id: string; name: string } };
-  project.project = { ...project.project, id: `prj_e2e_${run}`, name };
-  const dir = join(root, ".tmp/e2e-platform");
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, `metastra-${run}.json`);
-  writeFileSync(file, JSON.stringify(project));
-  return file;
-}
 
 /** Edits the Element of the grid's first row (line 2 is its group's header) and saves it. */
 async function editFirstElement(page: Page, path: string) {
@@ -66,7 +39,7 @@ test("sign-in, a new project, import and export, members with roles, and a confl
 
   // JSON import and export from the UI (H3).
   const imported = `Metastra ${run}`;
-  await owner.locator('input[type="file"]').setInputFiles(metastraFile(imported));
+  await owner.locator('input[type="file"]').setInputFiles(metastraFile(imported, run));
   await expect(owner.getByText(`metastra-${run}.json was imported.`)).toBeVisible();
   const [download] = await Promise.all([
     owner.waitForEvent("download"),

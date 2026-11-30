@@ -51,6 +51,13 @@ function fakeApi(start: ProjectSummary[] = []) {
     addComment: vi.fn(),
     resolveComment: vi.fn(),
     deleteComment: vi.fn(),
+    settings: vi.fn(),
+    updateSettings: vi.fn(),
+    fhirIndex: vi.fn(),
+    fhirIndexFile: vi.fn(),
+    fhirPackages: vi.fn(),
+    uploadFhirPackage: vi.fn(),
+    removeFhirPackage: vi.fn(),
   };
   return { api, imported };
 }

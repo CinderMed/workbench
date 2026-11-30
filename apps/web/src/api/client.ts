@@ -84,6 +84,34 @@ export interface NewComment {
   readonly on?: { readonly field: string } | { readonly entry: string };
 }
 
+/** The settings of a project (`GET /projects/{p}`), at their version. */
+export interface ProjectSettings {
+  readonly version: string;
+  readonly settings: {
+    readonly fhirVersion: string;
+    readonly packages?: readonly { readonly name: string; readonly version: string }[];
+  } & Record<string, unknown>;
+}
+
+/** A project's FHIR definition index (ADR-0030): its id, packages and left-out definitions. */
+export interface FhirIndexInfo {
+  readonly indexId: string;
+  readonly fhirVersion: string;
+  readonly packages: readonly {
+    readonly id: string;
+    readonly version: string;
+    readonly tarballSha256?: string;
+  }[];
+  readonly issues: readonly { readonly code: string; readonly message: string }[];
+}
+
+/** A FHIR package uploaded to a project as a `.tgz` (A1, ADR-0030). */
+export interface UploadedPackage {
+  readonly id: string;
+  readonly version: string;
+  readonly tarballSha256: string;
+}
+
 export interface ApiClient {
   readonly me: () => Promise<Me>;
   readonly projects: () => Promise<ProjectSummary[]>;
@@ -115,6 +143,24 @@ export interface ApiClient {
   ) => Promise<void>;
   /** Deletes a comment and its replies, at the version read. */
   readonly deleteComment: (project: string, comment: ApiComment) => Promise<void>;
+  /** The project settings with their version. */
+  readonly settings: (project: string) => Promise<ProjectSettings>;
+  /** Changes some settings, at the version read (owners only). */
+  readonly updateSettings: (
+    project: string,
+    change: Record<string, unknown>,
+    readVersion: string,
+  ) => Promise<void>;
+  /** The project's FHIR definition index, built by the API on first use (ADR-0030). */
+  readonly fhirIndex: (project: string) => Promise<FhirIndexInfo>;
+  /** A file of the project's index (`index.json`, `types/Patient.json`, …). */
+  readonly fhirIndexFile: (project: string, indexId: string, file: string) => Promise<string>;
+  /** The FHIR packages uploaded to the project. */
+  readonly fhirPackages: (project: string) => Promise<UploadedPackage[]>;
+  /** Uploads a FHIR package tarball (`.tgz`) for the project (owners only). */
+  readonly uploadFhirPackage: (project: string, tarball: Blob) => Promise<UploadedPackage>;
+  /** Removes an uploaded FHIR package (owners only). */
+  readonly removeFhirPackage: (project: string, id: string, version: string) => Promise<void>;
 }
 
 /** The access token of the signed-in user, or null to sign in again. */
@@ -152,6 +198,8 @@ export function createApiClient(token: TokenSource, options: ApiOptions = {}): A
     body?: unknown,
     ifMatch?: string,
   ): Promise<Response> => {
+    // A Blob is sent as it is (an uploaded package); anything else as JSON.
+    const raw = body instanceof Blob;
     const access = await token();
     if (access === null) {
       options.onUnauthenticated?.();
@@ -162,9 +210,11 @@ export function createApiClient(token: TokenSource, options: ApiOptions = {}): A
       headers: {
         authorization: `Bearer ${access}`,
         ...(ifMatch === undefined ? {} : { "if-match": `"${ifMatch}"` }),
-        ...(body === undefined ? {} : { "content-type": "application/json" }),
+        ...(body === undefined
+          ? {}
+          : { "content-type": raw ? "application/octet-stream" : "application/json" }),
       },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      ...(body === undefined ? {} : { body: raw ? body : JSON.stringify(body) }),
     });
     if (response.status === 401) options.onUnauthenticated?.();
     if (!response.ok) throw await problemOf(response);
@@ -231,6 +281,36 @@ export function createApiClient(token: TokenSource, options: ApiOptions = {}): A
         `/projects/${encodeURIComponent(p)}/comments/${encodeURIComponent(comment.id)}`,
         undefined,
         comment.version,
+      );
+    },
+    settings: (p) => json<ProjectSettings>("GET", `/projects/${encodeURIComponent(p)}`),
+    updateSettings: async (p, change, readVersion) => {
+      await call("PATCH", `/projects/${encodeURIComponent(p)}`, change, readVersion);
+    },
+    fhirIndex: (p) => json<FhirIndexInfo>("GET", `/projects/${encodeURIComponent(p)}/fhir-defs`),
+    fhirIndexFile: async (p, indexId, file) =>
+      (
+        await call(
+          "GET",
+          `/projects/${encodeURIComponent(p)}/fhir-defs/${encodeURIComponent(indexId)}/${file
+            .split("/")
+            .map(encodeURIComponent)
+            .join("/")}`,
+        )
+      ).text(),
+    fhirPackages: async (p) =>
+      (
+        await json<{ packages: UploadedPackage[] }>(
+          "GET",
+          `/projects/${encodeURIComponent(p)}/fhir-packages`,
+        )
+      ).packages,
+    uploadFhirPackage: (p, tarball) =>
+      json<UploadedPackage>("POST", `/projects/${encodeURIComponent(p)}/fhir-packages`, tarball),
+    removeFhirPackage: async (p, id, version) => {
+      await call(
+        "DELETE",
+        `/projects/${encodeURIComponent(p)}/fhir-packages/${encodeURIComponent(id)}/${encodeURIComponent(version)}`,
       );
     },
     withdrawInvitation: async (p, email) => {

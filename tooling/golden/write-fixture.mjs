@@ -15,7 +15,7 @@ const [example, flag] = process.argv.slice(2);
 if (example === undefined)
   throw new Error("usage: write-fixture.mjs <example> [--keep-structuremap]");
 const { exportPackage } = await import(join(root, "packages/export/dist/index.js"));
-const { loadDefinitions } = await import(join(root, "apps/cli/dist/fhir-packages.js"));
+const { loadDefinitions } = await import(join(root, "packages/fhir-packages/dist/index.js"));
 const dir = join(root, "fixtures/fml-examples", example);
 const projectText = readFileSync(join(dir, "project.json"), "utf8");
 const { project: settings } = JSON.parse(projectText);

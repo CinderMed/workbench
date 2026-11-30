@@ -12,7 +12,7 @@ import {
   isValid,
   parseProject,
 } from "@cindermed/model";
-import type { LoadedDefinitions, PackageOptions } from "./fhir-packages.js";
+import type { LoadedDefinitions, PackageOptions } from "@cindermed/fhir-packages";
 import {
   ENCODINGS,
   type Encoding,

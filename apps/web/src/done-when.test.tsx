@@ -34,7 +34,7 @@ import { useState } from "react";
 import { I18nextProvider } from "react-i18next";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { run } from "../../cli/src/cli";
-import { loadDefinitions } from "../../cli/src/fhir-packages";
+import { loadDefinitions } from "../../../packages/fhir-packages/src/fhir-packages";
 import motuProject from "../../../fixtures/fml-examples/motu/project.json";
 import { createI18n } from "./i18n";
 import { LocalApp, ProjectView } from "./local/LocalApp";

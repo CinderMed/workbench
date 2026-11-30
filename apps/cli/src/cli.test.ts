@@ -7,7 +7,7 @@ import { exportPackage, mappingTables, toCsv, toXlsx } from "@cindermed/export";
 import { parseProject } from "@cindermed/model";
 import { unzipSync } from "fflate";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { loadDefinitions } from "./fhir-packages.js";
+import { loadDefinitions } from "@cindermed/fhir-packages";
 import { type CliIo, ExitCode, USAGE, packageName, run } from "./index.js";
 import { FhirDefinitions, parseManifest } from "@cindermed/fhir-defs";
 

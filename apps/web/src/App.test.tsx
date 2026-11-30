@@ -44,6 +44,13 @@ const noProjects: ApiClient = {
   addComment: vi.fn(),
   resolveComment: vi.fn(),
   deleteComment: vi.fn(),
+  settings: vi.fn(),
+  updateSettings: vi.fn(),
+  fhirIndex: vi.fn(),
+  fhirIndexFile: vi.fn(),
+  fhirPackages: vi.fn(),
+  uploadFhirPackage: vi.fn(),
+  removeFhirPackage: vi.fn(),
 };
 
 function renderApp(auth: AuthClient, href = "http://localhost:8080/", api: ApiClient = noProjects) {
@@ -153,7 +160,9 @@ describe("App", () => {
             location={{ href: "http://localhost:8080/" }}
             replaceUrl={replaceUrl}
             api={api}
-            validator={(p) => validateAll(p, { message: "no definitions in this test" })}
+            validation={() => ({
+              validator: (p) => validateAll(p, { message: "no definitions in this test" }),
+            })}
           />
         </MantineProvider>
       </I18nextProvider>,

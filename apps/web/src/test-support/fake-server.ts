@@ -82,6 +82,13 @@ export function fakeServer(start: ProjectFile) {
     addComment: vi.fn(),
     resolveComment: vi.fn(),
     deleteComment: vi.fn(),
+    settings: vi.fn(),
+    updateSettings: vi.fn(),
+    fhirIndex: vi.fn(),
+    fhirIndexFile: vi.fn(),
+    fhirPackages: vi.fn(),
+    uploadFhirPackage: vi.fn(),
+    removeFhirPackage: vi.fn(),
     batch: vi.fn((_p: string, changes: readonly BatchChange[]) => {
       try {
         batch(changes);

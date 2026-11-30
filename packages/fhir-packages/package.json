@@ -1,0 +1,39 @@
+{
+  "name": "@cindermed/fhir-packages",
+  "version": "0.0.0",
+  "private": true,
+  "description": "FHIR packages on disk and from the registry: the Node loader of the definition index",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CinderMed/workbench.git",
+    "directory": "packages/fhir-packages"
+  },
+  "homepage": "https://github.com/CinderMed/workbench/tree/main/packages/fhir-packages#readme",
+  "bugs": {
+    "url": "https://github.com/CinderMed/workbench/issues"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map"
+  ],
+  "dependencies": {
+    "@cindermed/fhir-defs": "workspace:*",
+    "tar": "7.5.22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  }
+}

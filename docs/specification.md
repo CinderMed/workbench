@@ -776,7 +776,8 @@ All calls are under `/api`, in JSON. Errors follow RFC 9457 (`application/proble
 | `POST /projects/{p}/verify` | FML generation and verification without exporting (G10) |
 | `POST /projects/{p}/exports` | Export: `fml`, `csv`, `xlsx` or `json` |
 | `POST /projects:import` | New project from a JSON file (H3) |
-| `GET /fhir/{version}/types` and `/elements?type=…&profile=…` | Types and element tree |
+| `GET /projects/{p}/fhir-defs` and `/fhir-defs/{indexId}/{file}` | The project's FHIR definition index (ADR-0013): its id, then its manifest and documents, cacheable under the id (ADR-0030) |
+| `GET` / `POST /projects/{p}/fhir-packages`, `DELETE /projects/{p}/fhir-packages/{id}/{version}` | IG packages uploaded to the project as `.tgz` files (A1, ADR-0030) |
 | `GET /terminology/search?q=…&system=…` and `/lookup` | Code search and verification |
 
 In V2 a Server-Sent Events channel (`/projects/{p}/events`) will carry presence and real-time updates (A4).

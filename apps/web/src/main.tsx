@@ -7,9 +7,7 @@ import { App } from "./App";
 import { createAuthClient } from "./auth";
 import { readWebConfig } from "./config";
 import { createI18n } from "./i18n";
-import type { BrowserDefinitions } from "./validation/index-fetch";
-import type { Validator } from "./validation/use-validation";
-import { validateAll } from "./validation/validate";
+import { type ValidationFor, apiValidation } from "./validation/api-validation";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root not found");
@@ -27,30 +25,27 @@ if (import.meta.env.DEV && import.meta.env["VITE_APP_MODE"] !== "api") {
   const replaceUrl = (url: string) => {
     window.history.replaceState(null, "", url);
   };
-  // The FHIR definitions are served only by the development server (/fhir-index/), so the
-  // production build validates without them, in the page, until the API serves them.
-  const production: { validator: Validator; definitions?: () => Promise<BrowserDefinitions> } = {
-    validator: (project) =>
-      validateAll(project, { message: "the FHIR definitions are not served yet" }),
+  // The project's FHIR definitions come from the API (ADR-0030), read by one validation worker.
+  // The project open last takes the worker's answers; run numbers are unique across projects.
+  let worker: Worker | undefined;
+  const validation: ValidationFor = (api, projectId) => {
+    worker ??= new Worker(new URL("./validation/api-validation.worker.ts", import.meta.url), {
+      type: "module",
+    });
+    return apiValidation(worker, api, projectId);
   };
-  const validation = import.meta.env.DEV
-    ? import("./dev-validation").then(({ devValidation }) => devValidation())
-    : Promise.resolve(production);
-  void validation.then(({ validator, definitions }) => {
-    createRoot(root).render(
-      <StrictMode>
-        <I18nextProvider i18n={createI18n()}>
-          <MantineProvider defaultColorScheme="auto">
-            <App
-              auth={auth}
-              location={window.location}
-              replaceUrl={replaceUrl}
-              validator={validator}
-              {...(definitions === undefined ? {} : { definitions })}
-            />
-          </MantineProvider>
-        </I18nextProvider>
-      </StrictMode>,
-    );
-  });
+  createRoot(root).render(
+    <StrictMode>
+      <I18nextProvider i18n={createI18n()}>
+        <MantineProvider defaultColorScheme="auto">
+          <App
+            auth={auth}
+            location={window.location}
+            replaceUrl={replaceUrl}
+            validation={validation}
+          />
+        </MantineProvider>
+      </I18nextProvider>
+    </StrictMode>,
+  );
 }

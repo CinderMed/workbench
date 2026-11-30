@@ -39,7 +39,9 @@ VITE_APP_MODE=api pnpm --filter @cindermed/web dev
 
 Sign in with one of the realm's test users (`owner`, `mapper`, `reviewer`, `engineer`, `viewer`; password `cindermed-dev` by default). The development server forwards `/api` to the API on `localhost:3000`.
 
-**Open** on a project shows the same grid and roles as the local mode, saved through the API, and a **Comments** tab: threads on a row (or one of its cells), a role, a column or a value map (or one of its entries), with replies, resolution and `@Name` mentions, filtered to the unresolved ones or to those that mention you. No email is sent. If someone else saved an object you were changing, a dialog compares your version with theirs, field by field, and you choose which to keep: yours is saved on top of theirs, or theirs stays. The FHIR checks and the path picker use the definitions in `apps/web/.fhir-index` here too; the production build has no definitions yet, so it says the FHIR checks are unavailable.
+**Open** on a project shows the same grid and roles as the local mode, saved through the API, and a **Comments** tab: threads on a row (or one of its cells), a role, a column or a value map (or one of its entries), with replies, resolution and `@Name` mentions, filtered to the unresolved ones or to those that mention you. No email is sent. If someone else saved an object you were changing, a dialog compares your version with theirs, field by field, and you choose which to keep: yours is saved on top of theirs, or theirs stays. The FHIR checks and the path picker use the project's FHIR definitions, which the API builds from the project's FHIR version and IG packages and serves to its members (the first time, it downloads the core package from packages.fhir.org). The production build works the same way.
+
+**FHIR packages** on a project in the list shows its IG packages and whether its FHIR definitions are ready, or which package could not be used. An owner can add a package from packages.fhir.org (`name#version`), upload one as a `.tgz` file (used by that project only, at most 50 MB), and remove a package.
 
 ## Open and save
 

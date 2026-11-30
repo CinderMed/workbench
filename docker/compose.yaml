@@ -57,6 +57,9 @@ services:
       LOINC_PASSWORD: ${LOINC_PASSWORD:-}
       MATCHBOX_URL: ${MATCHBOX_URL:-}
       FHIR_PACKAGE_REGISTRY: ${FHIR_PACKAGE_REGISTRY:-https://packages.fhir.org}
+      # The FHIR package cache, uploaded packages and built definition indexes (ADR-0030).
+      FHIR_DATA_DIR: /app/.fhir
+      FHIR_OFFLINE: ${FHIR_OFFLINE:-false}
     volumes:
       - fhir-packages:/app/.fhir
     ports:

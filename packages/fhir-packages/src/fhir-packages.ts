@@ -1,6 +1,6 @@
 /**
  * FHIR packages on disk and from the registry (ADR-0013): the Node side of @cindermed/fhir-defs,
- * used by the CLI now and by the API later.
+ * used by the CLI and the API (ADR-0030).
  *
  * Packages live in the FHIR package cache (`~/.fhir/packages/<id>#<version>/package/`), the
  * folder the HL7 validator and other FHIR tools share. A missing package is downloaded from
@@ -12,6 +12,9 @@
  * ADR-0025): pinned for the core packages; for the others computed at download and kept next to
  * the package in the cache (`<id>#<version>/cindermed.json`). A package another tool put in the
  * cache has no such file: its tarball is downloaded again, checked and digested, not re-extracted.
+ *
+ * Packages uploaded as a `.tgz` (A1, ADR-0030) are installed into a folder of their own laid out
+ * like the cache (`installPackage`), and found there before the cache (`localDirs`).
  */
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
@@ -25,6 +28,7 @@ import {
   type IndexIssue,
   type PackageContents,
   type PackageRef,
+  CORE_PACKAGES,
   buildIndex,
   corePackage,
   findCorePackage,
@@ -44,6 +48,11 @@ export interface PackageOptions {
   readonly fetch?: typeof globalThis.fetch;
   /** Limits on downloads and extraction. Default: {@link DEFAULT_LIMITS}. */
   readonly limits?: Partial<PackageLimits>;
+  /**
+   * Folders searched before the cache, laid out like it (`<id>#<version>/package/`), never
+   * downloaded into: the packages a project uploaded (`installPackage`, ADR-0030).
+   */
+  readonly localDirs?: readonly string[];
 }
 
 export interface PackageLimits {
@@ -77,7 +86,7 @@ const megabytes = (bytes: number) => `${String(Math.round((bytes / 1024 / 1024) 
 
 /** A package could not be found, downloaded, checked or read. */
 export class PackageError extends Error {
-  override readonly name = "PackageError";
+  override readonly name: string = "PackageError";
 }
 
 export function defaultCacheDir(): string {
@@ -85,6 +94,9 @@ export function defaultCacheDir(): string {
 }
 
 const label = (ref: PackageRef) => `${ref.id}#${ref.version}`;
+
+/** The ids of the core packages, in any version. */
+const corePackageIds: ReadonlySet<string> = new Set(CORE_PACKAGES.map((core) => core.id));
 
 async function exists(path: string): Promise<boolean> {
   try {
@@ -95,11 +107,25 @@ async function exists(path: string): Promise<boolean> {
   }
 }
 
-/** The `package/` folder of a package in the cache, downloading the package if it is missing. */
+/** The folder of a package in one of the local folders (`localDirs`), if it is there. */
+async function localFolder(ref: PackageRef, options: PackageOptions): Promise<string | undefined> {
+  for (const dir of options.localDirs ?? []) {
+    const folder = join(dir, label(ref));
+    if (await exists(join(folder, "package", "package.json"))) return folder;
+  }
+  return undefined;
+}
+
+/**
+ * The `package/` folder of a package: in a local folder (`localDirs`) or the cache, downloading
+ * the package into the cache if it is in neither.
+ */
 export async function packageFolder(
   ref: PackageRef,
   options: PackageOptions = {},
 ): Promise<string> {
+  const local = await localFolder(ref, options);
+  if (local !== undefined) return join(local, "package");
   const cacheDir = options.cacheDir ?? defaultCacheDir();
   const folder = join(cacheDir, label(ref));
   if (await exists(join(folder, "package", "package.json"))) return join(folder, "package");
@@ -120,8 +146,26 @@ const SHA256 = /^[0-9a-f]{64}$/;
 
 async function keepDigest(folder: string, tarball: Uint8Array, ref: PackageRef): Promise<void> {
   if (findCorePackage(ref.id, ref.version) !== undefined) return;
-  const tarballSha256 = createHash("sha256").update(tarball).digest("hex");
+  await writeDigest(folder, createHash("sha256").update(tarball).digest("hex"));
+}
+
+async function writeDigest(folder: string, tarballSha256: string): Promise<void> {
   await writeFile(join(folder, DIGEST_FILE), `${JSON.stringify({ tarballSha256 }, null, 2)}\n`);
+}
+
+/** The digest kept next to a package, if it is there and well formed. */
+async function keptDigest(folder: string): Promise<string | undefined> {
+  try {
+    const kept = (
+      JSON.parse(await readFile(join(folder, DIGEST_FILE), "utf8")) as {
+        tarballSha256?: unknown;
+      }
+    ).tarballSha256;
+    if (typeof kept === "string" && SHA256.test(kept)) return kept;
+  } catch {
+    // Not kept, or unreadable.
+  }
+  return undefined;
 }
 
 /**
@@ -135,17 +179,12 @@ export async function packageDigest(
 ): Promise<string | undefined> {
   const core = findCorePackage(ref.id, ref.version);
   if (core !== undefined) return core.tarballSha256;
+  // An uploaded package always has its digest: it was computed from the uploaded tarball.
+  const local = await localFolder(ref, options);
+  if (local !== undefined) return keptDigest(local);
   const folder = join(options.cacheDir ?? defaultCacheDir(), label(ref));
-  try {
-    const kept = (
-      JSON.parse(await readFile(join(folder, DIGEST_FILE), "utf8")) as {
-        tarballSha256?: unknown;
-      }
-    ).tarballSha256;
-    if (typeof kept === "string" && SHA256.test(kept)) return kept;
-  } catch {
-    // Not kept (or unreadable): computed below.
-  }
+  const kept = await keptDigest(folder);
+  if (kept !== undefined) return kept;
   if (options.offline === true) return undefined;
   const tarball = await download(ref, options, { ...DEFAULT_LIMITS, ...options.limits });
   await keepDigest(folder, tarball, ref);
@@ -341,6 +380,115 @@ async function install(
     // Another process may have installed it meanwhile: keep theirs.
     if (await exists(folder)) return;
     await rename(temporary, folder);
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
+}
+
+/** A package id and a version as packages.fhir.org accepts them: no path separators, no spaces. */
+const PACKAGE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+const PACKAGE_VERSION = /^[A-Za-z0-9][A-Za-z0-9.+-]{0,63}$/;
+
+/** A package installed from an uploaded tarball. */
+export interface InstalledPackage {
+  readonly id: string;
+  readonly version: string;
+  /** The FHIR versions its `package.json` declares. */
+  readonly fhirVersions: readonly string[];
+  /** The SHA-256 of the uploaded tarball. */
+  readonly tarballSha256: string;
+  /** False when the same tarball was already installed. */
+  readonly created: boolean;
+}
+
+/** The folder already holds the same package id and version, from a different tarball. */
+export class PackageConflictError extends PackageError {
+  override readonly name: string = "PackageConflictError";
+}
+
+/**
+ * Installs an uploaded package tarball (A1, ADR-0030) into `dir`, laid out like the cache
+ * (`<id>#<version>/package/` and the digest file), so `localDirs: [dir]` finds it. The tarball
+ * is checked as a download is (entry types, paths, extracted size) and its `package/package.json`
+ * must name the package and its version. A core package cannot be uploaded: its content is pinned.
+ * With `fhirVersion`, the package must declare that FHIR version. The same tarball again is
+ * accepted and changes nothing; another tarball with the same id and
+ * version is a `PackageConflictError`.
+ */
+export async function installPackage(
+  tarball: Uint8Array,
+  dir: string,
+  options: Pick<PackageOptions, "limits"> & {
+    /** The FHIR version the package must declare (the project's), checked before installing. */
+    readonly fhirVersion?: string;
+  } = {},
+): Promise<InstalledPackage> {
+  const limits = { ...DEFAULT_LIMITS, ...options.limits };
+  const what = "the uploaded package";
+  if (tarball.byteLength > limits.maxDownloadBytes)
+    throw new PackageError(
+      `${what} is larger than the upload limit (${megabytes(limits.maxDownloadBytes)})`,
+    );
+  await inspect(tarball, what, limits);
+  const tarballSha256 = createHash("sha256").update(tarball).digest("hex");
+  await mkdir(dir, { recursive: true });
+  const temporary = join(dir, `.cindermed-${randomUUID()}`);
+  await mkdir(temporary, { recursive: true });
+  try {
+    try {
+      await pipeline(
+        Readable.from([tarball]),
+        extract({
+          cwd: temporary,
+          filter: (path, entry) =>
+            path.startsWith("package/") && "type" in entry && ALLOWED_ENTRY_TYPES.has(entry.type),
+        }),
+      );
+    } catch {
+      throw new PackageError(`${what} is not a readable package tarball (.tgz)`);
+    }
+    let manifest: {
+      name?: unknown;
+      version?: unknown;
+      fhirVersions?: unknown;
+      "fhir-version-list"?: unknown;
+    };
+    try {
+      manifest = JSON.parse(
+        await readFile(join(temporary, "package", "package.json"), "utf8"),
+      ) as typeof manifest;
+    } catch {
+      throw new PackageError(`${what} has no readable package/package.json`);
+    }
+    const { name: id, version } = manifest;
+    if (typeof id !== "string" || !PACKAGE_ID.test(id))
+      throw new PackageError(`${what}: package.json has no valid name`);
+    if (typeof version !== "string" || !PACKAGE_VERSION.test(version))
+      throw new PackageError(`${what}: package.json has no valid version`);
+    const ref = { id, version };
+    if (corePackageIds.has(id))
+      throw new PackageError(
+        `${label(ref)} is a FHIR core package: it is downloaded and checked against its pinned digest, never uploaded`,
+      );
+    const versions = manifest.fhirVersions ?? manifest["fhir-version-list"];
+    const fhirVersions = Array.isArray(versions)
+      ? versions.filter((v): v is string => typeof v === "string")
+      : [];
+    if (options.fhirVersion !== undefined && !fhirVersions.includes(options.fhirVersion))
+      throw new PackageError(
+        `${label(ref)} is for FHIR ${fhirVersions.join(", ") || "(no version declared)"}, not ${options.fhirVersion}`,
+      );
+    const folder = join(dir, label(ref));
+    if (await exists(join(folder, "package", "package.json"))) {
+      if ((await keptDigest(folder)) === tarballSha256)
+        return { id, version, fhirVersions, tarballSha256, created: false };
+      throw new PackageConflictError(
+        `${label(ref)} was already uploaded from another tarball: remove it first`,
+      );
+    }
+    await writeDigest(temporary, tarballSha256);
+    await rename(temporary, folder);
+    return { id, version, fhirVersions, tarballSha256, created: true };
   } finally {
     await rm(temporary, { recursive: true, force: true });
   }
