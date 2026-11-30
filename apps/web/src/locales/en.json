@@ -496,7 +496,7 @@
     "privacyTitle": "The data stays on this computer",
     "privacy": "The file is read in your browser and never uploaded. Only the column names, types and formats become part of the project, never a value. Use a file of headers or a few pseudonymised sample rows.",
     "fileLabel": "Data file",
-    "fileHint": "CSV, TSV or an Excel workbook (.xlsx): one column per variable, the variable names in a header row.",
+    "fileHint": "CSV, TSV or an Excel workbook (.xlsx): a data file with the variable names in a header row, or a dictionary with one row per variable.",
     "noSheets": "The workbook has no sheets.",
     "tooLarge": "The file is larger than 50 MB: use the headers or a sample of the rows.",
     "sheet": "Sheet",
@@ -544,6 +544,72 @@
     "cancel": "Cancel",
     "back": "Back",
     "next": "Next",
-    "confirm": "Create the table"
+    "confirm": "Create the table",
+    "stepRoles": "Column roles",
+    "fileKind": "File type",
+    "fileKinds": {
+      "data": "Data file (variables = headers)",
+      "dictionary": "Dictionary (one row per variable)"
+    },
+    "reuse": "Reuse the settings of",
+    "reuseNone": "Choose a table",
+    "dictionary": {
+      "continuation": "Rows without a variable name",
+      "continuationValues": "Allowed values of the variable above",
+      "continuationIgnore": "Ignore them",
+      "rolesTable": "Column roles and rows of the dictionary",
+      "role": "Role",
+      "roleOf": "Role of column {{column}}",
+      "roles": {
+        "name": "Variable name",
+        "label": "Label",
+        "description": "Description",
+        "dataType": "Type",
+        "valueLabel": "Value label",
+        "valueCode": "Value code",
+        "section": "Section",
+        "ignore": "Ignore"
+      },
+      "rowsHint": "Row {{header}} is the header. Rows with only a label become sections (bold); blue rows are allowed values of the variable above; grey rows are left out.",
+      "variables_one": "{{count}} variable",
+      "variables_other": "{{count}} variables",
+      "sections_one": "{{count}} section",
+      "sections_other": "{{count}} sections",
+      "values_one": "{{count}} allowed value",
+      "values_other": "{{count}} allowed values",
+      "warnings_one": "{{count}} warning",
+      "warnings_other": "{{count}} warnings",
+      "typeRules": "Type rules: the file's types as workbench types",
+      "ruleFor": "Type for {{fileType}}",
+      "chooseType": "Choose a type",
+      "typeOfVariable": "Type of {{name}}",
+      "useLabel": "Use the label as the code",
+      "leaveOut": "Leave these values out",
+      "separator": "Separator of multiple choices",
+      "chooseSeparator": "Choose the separator",
+      "separators": {
+        "comma": "Comma (1,3,5)",
+        "semicolon": "Semicolon (1;3;5)",
+        "pipe": "Pipe (1|3|5)",
+        "space": "Space (1 3 5)"
+      },
+      "issues": {
+        "nameRoleMissing": "Give one column the role Variable name.",
+        "noVariables": "No row has a variable name: check the header row and the roles.",
+        "typeRuleMissing": "The file's type \"{{fileType}}\" has no rule: choose its type in the type rules.",
+        "separatorMissing_one": "{{count}} multiple-choice variable: how are several values written in one cell of the data?",
+        "separatorMissing_other": "{{count}} multiple-choice variables: how are several values written in one cell of the data?",
+        "typeMissing": "{{name}} (row {{row}}) has no type: choose it.",
+        "nameInvalid": "The name of row {{row}} has a line break: fix it in the file.",
+        "nameDuplicate": "{{name}} (row {{row}}) appears more than once: fix it in the file.",
+        "valuesWithoutCode": "{{name}}: some values have no code. Use the label as the code?",
+        "nameChanged": "{{name}} (row {{row}}): spaces removed from the name; the original stays as its alias in the data.",
+        "valuesLeftOut": "{{name}} (row {{row}}) is not categorical: its default values are left out (you can add them in the source).",
+        "duplicateCodes": "{{name}} (row {{row}}): a code appears twice; the first is kept.",
+        "noAllowedValues": "{{name}} (row {{row}}) is categorical but has no values: add them in the source.",
+        "orphanValues_one": "{{count}} value row comes before any variable: it is left out.",
+        "orphanValues_other": "{{count}} value rows come before any variable: they are left out."
+      }
+    }
   }
 }

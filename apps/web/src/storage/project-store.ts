@@ -44,13 +44,16 @@ export interface ProjectStore {
   apply(changes: readonly StoreChange[]): Promise<StoreResult>;
   /**
    * A new id for an object of this kind (the server assigns them in module 4). A slice is part of
-   * its role, not an object of its own, but has an id like one.
+   * its role, and a section part of its table, not objects of their own, but have ids like one.
    */
   newId(kind: IdKind): string;
 }
 
-/** The kinds of object that get an id: the stored kinds, and the slices inside a role. */
-export type IdKind = StoredKind | "slice";
+/**
+ * The kinds of object that get an id: the stored kinds, the slices inside a role and the sections
+ * inside a table.
+ */
+export type IdKind = StoredKind | "slice" | "section";
 
 /** Every object of a project with its key, for the initial versions. */
 export function objectKeys(project: ProjectFile): string[] {
