@@ -85,3 +85,7 @@ The grid runs the same checks as the CLI (`validateProject` from `@cindermed/mod
 - The local mode has one user, so local conflicts happen only through the file changing on disk.
 - Browsers without the File System Access API need an explicit download to save. This is accepted for a developer tool.
 - The local mode remains a developer tool after module 4: it is available only in `vite dev`.
+
+## Addendum (2026-11-30): import files in the signed-in app (ADR-0031)
+
+"Project files only" stays the rule of the local mode. The signed-in app's Source tab reads data files in the browser to import a table's structure (B1, B2). The file is never uploaded, and no cell value enters the project (ADR-0031).
