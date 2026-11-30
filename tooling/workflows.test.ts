@@ -64,6 +64,15 @@ describe("GitHub Actions", () => {
     );
   });
 
+  it("runs the platform end to end on the Docker Compose stack (module 4 done-when)", () => {
+    const ci = readFileSync(join(workflowsDir, "ci.yml"), "utf8");
+    const compose = ci.slice(ci.indexOf("  compose:"));
+    expect(compose).toContain("pnpm --filter @cindermed/web e2e:platform");
+    expect(compose.indexOf("e2e:platform")).toBeGreaterThan(
+      compose.indexOf("tooling/compose/smoke.sh"),
+    );
+  });
+
   it("runs the local-mode smoke test in a browser, with the FHIR core packages cached (#187)", () => {
     const ci = readFileSync(join(workflowsDir, "ci.yml"), "utf8");
     expect(ci).toContain("name: E2E (local mode)");
