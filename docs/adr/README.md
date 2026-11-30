@@ -35,4 +35,4 @@ An accepted ADR is not rewritten: a later decision adds an addendum to it or sup
 | [0027](0027-sign-in-and-project-roles.md)                    | Sign-in with Keycloak tokens, and project roles in the database                           | accepted |
 | [0028](0028-optimistic-concurrency.md)                       | Optimistic concurrency with If-Match, and batches in one transaction                      | accepted |
 | [0029](0029-comments.md)                                     | Comments on objects, cells and value-map entries                                          | proposed |
-| [0030](0030-api-serves-fhir-definitions.md)                  | The API builds and serves each project's FHIR definitions, and takes uploaded IG packages | proposed |
+| [0030](0030-api-serves-fhir-definitions.md)                  | The API builds and serves each project's FHIR definitions, and takes uploaded IG packages | accepted |
