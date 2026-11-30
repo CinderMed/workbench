@@ -1,5 +1,52 @@
 # @cindermed/api
 
+## 0.6.0
+
+### Minor Changes
+
+- 734e995: Module 4, the platform: several people now work on the same projects through the API, signed in with Keycloak.
+
+  - **Sign-in and roles (A2):** the API checks Keycloak's access tokens and the specification's permissions for the five project roles. Owners invite members by email, change roles and remove members; anyone can leave.
+  - **Projects (A1, H3):** the signed-in app lists your projects. You can create one (with its first table), import a project file, and export a project as JSON.
+  - **The grid on the API:** a project opens in the same grid and roles as the local mode, and every change is saved through the API.
+  - **Safe concurrent saving (A3):** every write carries the version it read. If someone else saved the same object meanwhile, a dialog compares the two versions and you choose which to keep. Bulk changes are one transaction (D8).
+  - **Statuses (A5):** only owners and reviewers approve. Editing an approved object sets it back to To review.
+  - **Comments (A6):** threads on rows, cells, roles, columns, value maps and their entries, with replies, resolution and `@Name` mentions (project format 1.6.0).
+  - **History:** every write keeps the state it leaves each object in; the history screen and restore are V2.
+
+  The Docker images now hold the whole platform. The API needs `DATABASE_URL`, `OIDC_ISSUER` (and `OIDC_JWKS_URL` when it reaches Keycloak at another address) and, behind a proxy, `TRUST_PROXY`; see `.env.example`. The grid's local mode stays a developer tool on `127.0.0.1`.
+
+  Known limitations:
+
+  - #230: the production build has no FHIR definitions yet, so the grid's FHIR checks and the path picker work only in the development server.
+  - No email is sent: an invited person joins when they sign in with the invited address, and a mention is only text.
+  - FHIR packages are typed as `name#version`; uploading a `.tgz` package comes with module 5.
+  - Viewers and reviewers see the grid's editing controls; the API refuses what their role cannot do, with the reason.
+  - Changing a comment's text is in the API, not yet in the app.
+  - npm publishing is deferred (#216); #204 and #194 are still open.
+
+- 60599f7: Sign-in and project roles (A2, #19, ADR-0027). The API checks each request's Keycloak access token: signature with the realm's keys, issuer, expiry and the web client. Every project route enforces the specification's permissions for the five roles. Non-members get 404 and members without the permission get 403. New routes: `GET /api/me`; the members of a project, with role changes, removal (always one owner left) and leaving; invitations by email, accepted when a user with that verified email signs in (no email is sent); and project deletion by owners. New settings: `OIDC_JWKS_URL`, where the realm's keys are fetched, and `TRUST_PROXY`, the proxies whose forwarded address the rate limit counts.
+- 8aaa396: Safe concurrent saving (A3, #20, ADR-0028). Every update, delete and settings change carries the version it read in `If-Match`, and reads give it as an `ETag`. A write without the header gets 428. A write on a version that changed meanwhile gets 409, with each object's current version and value, so the UI can compare and choose. `POST /api/projects/{p}/entities:batch` applies up to 2000 changes in one transaction, all or nothing (D8). Request bodies are validated strictly: an unknown field or a wrong type is a 400, never dropped or converted.
+- ffc0e26: Row statuses (A5, #42). Only owners and reviewers may set a status to Approved, or change a status away from Approved. A change of the status alone, to another status, needs edit or approve, so a reviewer can send a row back without editing it. Editing the content of an approved column, role, row or value map sets its status back to To review. A refused change gets 403, with the actions it needs, and refuses its whole batch.
+- 5b71dd7: Comments on objects, cells and value-map entries (A6, #43, ADR-0029). Project format 1.6.0 gives a comment an optional `on`: the cell of a row (`field`) or the entry of a value map (`entry`) it is about. 1.5.0 files are read as they are. The API keeps each comment as a row of its own and folds them into `review.comments` in the project file. Routes:
+
+  - list, with filters for one object, the unresolved comments and the ones that mention me (`@Name`);
+  - comment, reply, resolve and reopen;
+  - change a comment's text (its author) and delete a thread (its author or an owner).
+
+  Comments have a history, are deleted with their object, and give an object without a review the status To do.
+
+- b8a3f81: History as infrastructure (#220). Every write keeps the state it leaves each object in, project settings included, with its version, author, date and kind of change (import, create, update or delete), in the same transaction as the write. `GET /api/projects/{p}/entities/{kind}/{id}/history` and `GET /api/projects/{p}/history` list an object's revisions, newest first. A deleted object keeps its history. The history UI and restore (A7) come in V2.
+- 524a299: The API stores projects in PostgreSQL, one row per object of the project file (#219, ADR-0026). It imports a project file (`POST /api/projects:import`) and exports it back byte for byte (`POST /api/projects/{p}/exports`, format `json`). It reads and changes the settings and each object, giving new objects an id, and keeps only changes that leave the project schema-valid. Each client address gets 600 requests a minute (429 past that). Errors are RFC 9457 problem details, and the OpenAPI document is at `/api/docs`. Every project route needs an authenticated member; until sign-in arrives (#19) no caller is accepted.
+- f86f633: The mapping grid on the API (#221). **Open** on a project shows the grid and roles of the local mode, saved through the API: every change is one batch with the versions it read, and the grid then shows what the server holds. If someone else saved an object meanwhile, a dialog compares the two versions field by field. You keep yours, which is saved on top of theirs, or keep theirs (A3). The open project stays in the URL. The API gives the grid the project file with every object's version (`GET /api/projects/{p}/file`). The local mode is unchanged and stays the default of the development server.
+
+### Patch Changes
+
+- 7168a32: An invitation by email now goes to the user who signed in last with that verified email. Before, when the identity provider had given the same person a new subject, for example after Keycloak's development realm was imported again, the membership could go to the old user, who would never see the project. Users now record when they last signed in.
+- Updated dependencies [c6ae4fc]
+- Updated dependencies [5b71dd7]
+  - @cindermed/model@0.7.0
+
 ## 0.5.0
 
 ### Minor Changes

@@ -1,5 +1,25 @@
 # @cindermed/cli
 
+## 0.5.1
+
+### Patch Changes
+
+- c6ae4fc: The signed-in app shows the user's projects (A1, H3, #18): the list with the user's role, a new project, a project file imported, and a project exported as JSON. A new project has a name, a description, a FHIR version (R4 or R5), a canonical base, its IG packages and its first table with the column names, because a project always has at least one table. Every API call carries the user's access token, which is renewed before it expires, and a session that has ended signs the user in again. In development, `VITE_APP_MODE=api` starts the signed-in app instead of the local mode. `checkHeader` and `newProject` (the project of `cindermed init`) move to `@cindermed/model`, as ADR-0022 planned, so the CLI and the web app make new projects the same way.
+- 5b71dd7: Comments on objects, cells and value-map entries (A6, #43, ADR-0029). Project format 1.6.0 gives a comment an optional `on`: the cell of a row (`field`) or the entry of a value map (`entry`) it is about. 1.5.0 files are read as they are. The API keeps each comment as a row of its own and folds them into `review.comments` in the project file. Routes:
+
+  - list, with filters for one object, the unresolved comments and the ones that mention me (`@Name`);
+  - comment, reply, resolve and reopen;
+  - change a comment's text (its author) and delete a thread (its author or an owner).
+
+  Comments have a history, are deleted with their object, and give an object without a review the status To do.
+
+- Updated dependencies [c6ae4fc]
+- Updated dependencies [5b71dd7]
+  - @cindermed/model@0.7.0
+  - @cindermed/export@0.3.1
+  - @cindermed/fhir-defs@0.2.1
+  - @cindermed/normalizer@0.2.1
+
 ## 0.5.0
 
 ### Minor Changes
