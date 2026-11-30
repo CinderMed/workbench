@@ -175,6 +175,22 @@ describe.skipIf(!withDatabase)("members and roles (#19)", () => {
     );
   });
 
+  it("adds the user who signed in last when several share a verified email", async () => {
+    // fay signed in once; the identity provider then gave her a new subject (a realm import).
+    await me("fay");
+    const latest = (await me("fayAgain")).user.id;
+    const p = await project("ada");
+    const added = await as("ada", {
+      method: "POST",
+      url: `/api/projects/${p}/invitations`,
+      payload: { email: "fay@example.org", role: "mapper" },
+    });
+    expect(added.json()).toEqual({ member: { id: latest, role: "mapper" } });
+    expect((await me("fayAgain")).projects).toContainEqual(
+      expect.objectContaining({ id: p, role: "mapper" }),
+    );
+  });
+
   it("accepts the waiting invitation at sign-in", async () => {
     const p = await project("ada");
     await as("ada", {

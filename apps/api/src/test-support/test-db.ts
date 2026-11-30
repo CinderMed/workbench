@@ -39,6 +39,9 @@ export const PEOPLE: Readonly<Record<string, Identity>> = {
   bob: { sub: "sub-bob", name: "Bob", email: "bob@example.org", emailVerified: true },
   cy: { sub: "sub-cy", name: "Cy", email: "cy@example.org", emailVerified: true },
   dee: { sub: "sub-dee", name: "Dee", email: "dee@example.org", emailVerified: true },
+  /** The same person as fay, with a new subject from the identity provider (a realm import). */
+  fayAgain: { sub: "sub-fay-new", name: "Fay", email: "fay@example.org", emailVerified: true },
+  fay: { sub: "sub-fay", name: "Fay", email: "fay@example.org", emailVerified: true },
   /** Email not verified by the identity provider: invitations are not accepted. */
   eve: { sub: "sub-eve", name: "Eve", email: "eve@example.org", emailVerified: false },
 };

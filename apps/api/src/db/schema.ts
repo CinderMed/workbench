@@ -39,6 +39,7 @@ export interface Database {
     email: string;
     email_verified: ColumnType<boolean, boolean | undefined, boolean>;
     created_at: CreatedAt;
+    seen_at: ColumnType<Date, Date | undefined, Date>;
   };
   invitations: {
     project_id: string;

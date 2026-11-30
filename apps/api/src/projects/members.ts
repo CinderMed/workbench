@@ -113,12 +113,16 @@ export function memberRoutes(app: FastifyInstance, db: Db): void {
           detail: "Give the email address the person signs in with.",
         });
       const { role } = request.body;
-      // Someone who has already signed in with that verified email becomes a member at once.
+      // Someone who has already signed in with that verified email becomes a member at once. When
+      // several users share it (the identity provider gave the person a new subject), the one who
+      // signed in last.
       const known = await db
         .selectFrom("users")
         .select("id")
         .where((eb) => eb(eb.fn("lower", ["email"]), "=", email))
         .where("email_verified", "=", true)
+        .orderBy("seen_at", "desc")
+        .limit(1)
         .executeTakeFirst();
       if (known !== undefined) {
         const added = await db
