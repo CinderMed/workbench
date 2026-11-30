@@ -10,6 +10,7 @@ export const PREFIXES: Record<IdKind, string> = {
   mapping: "map",
   valueMap: "vm",
   slice: "slc",
+  section: "sec",
 };
 
 /** Ten random base-36 characters (Web Crypto), for ids of the project format. */

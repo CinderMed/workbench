@@ -41,13 +41,22 @@ Sign in with one of the realm's test users (`owner`, `mapper`, `reviewer`, `engi
 
 **Open** on a project shows the same grid and roles as the local mode, saved through the API, and a **Comments** tab: threads on a row (or one of its cells), a role, a column or a value map (or one of its entries), with replies, resolution and `@Name` mentions, filtered to the unresolved ones or to those that mention you. No email is sent. If someone else saved an object you were changing, a dialog compares your version with theirs, field by field, and you choose which to keep: yours is saved on top of theirs, or theirs stays. The FHIR checks and the path picker use the project's FHIR definitions, which the API builds from the project's FHIR version and IG packages and serves to its members (the first time, it downloads the core package from packages.fhir.org). The production build works the same way.
 
-**Source** on an open project lists its tables. **Import a data file** creates a new table from a CSV, TSV or Excel file with one column per variable and the names in a header row:
+**Source** on an open project lists its tables. **Import a data file** creates a new table from a CSV, TSV or Excel file, either a data file (one column per variable, the names in a header row) or a dictionary (one row per variable):
 
 1. **File.** Choose the file, and the sheet of a workbook. The file is read in your browser and never uploaded.
-2. **Structure.** Check the encoding and the delimiter of a text file, the header row and the rows to skip after it (a row of units, for example), with a preview of the file.
-3. **Review.** Name the table and, for each column, check its name and type. The type is inferred only when every value fits it: integer, decimal (with a point or a comma), date and date-time (with their format), boolean (`true`/`false`, `yes`/`no`), or string. A header with outer spaces or line breaks becomes a tidier name, and the header stays as the original name the data file uses. Duplicate or missing names, and date-times with a time but no time zone for the table, must be fixed before the table is created. A column without a header is left out.
+2. **Structure.** Choose the file type, and check the encoding and the delimiter of a text file, the header row and the rows to skip after it (a row of units, for example), with a preview of the file. **Reuse the settings of** an earlier table to start from its import settings, for example for another sheet of the same workbook.
+3. **Review** (data file). Name the table and, for each column, check its name and type. The type is inferred only when every value fits it: integer, decimal (with a point or a comma), date and date-time (with their format), boolean (`true`/`false`, `yes`/`no`), or string. A header with outer spaces or line breaks becomes a tidier name, and the header stays as the original name the data file uses. Duplicate or missing names, and date-times with a time but no time zone for the table, must be fixed before the table is created. A column without a header is left out.
 
-Only the structure becomes part of the project (names, types, formats and the import settings), never a value from the file.
+For a **dictionary**, a step before the review gives each column of the file a role: variable name, label, description, type, value label, value code, section, or ignore. The roles are proposed from the headers. Rows without a variable name are the allowed values of the variable above (or are ignored, if you choose so), and rows with only a label are sections; a section column works too. The preview shows what each row becomes. The review then shows the result (variables, sections, allowed values) and the warnings, each with its fix:
+
+- **Type rules** translate the file's types into workbench types (`list, single choice` → categorical, `yes/no` → categorical, `number` → decimal, …). A type the workbench does not know needs a rule, and a variable without a type needs one chosen.
+- **Values without a code**, such as `Female` and `Male`: use the label as the code, or leave them out.
+- **Multiple choices**: choose how several values are written in one cell of the data (`1,3,5`).
+- Names with outer spaces are tidied, and the original stays as the alias of the data. Default values of a variable that is not categorical (`kg (if unknown write NA)`) are left out, and a code repeated within a variable is kept once.
+
+Errors must be fixed before the table is created; warnings are for you to read. The roles, type rules and other settings are saved with the table as its import profile.
+
+Only the structure becomes part of the project (names, types, formats, the dictionary's labels, descriptions, sections and allowed values, and the import settings), never a data row.
 
 **FHIR packages** on a project in the list shows its IG packages and whether its FHIR definitions are ready, or which package could not be used. An owner can add a package from packages.fhir.org (`name#version`), upload one as a `.tgz` file (used by that project only, at most 50 MB), and remove a package.
 

@@ -4,8 +4,11 @@
  * table keeps the column names, types and formats, and the import settings (N1, ADR-0031).
  *
  * 1. File: choose it, and the sheet of a workbook.
- * 2. Structure: encoding and delimiter of a text file, header row and rows to skip, with a preview.
- * 3. Review: the table's name, each column's name and type, and what blocks the import.
+ * 2. Structure: a data file (variables = headers) or a dictionary (one row per variable); encoding
+ *    and delimiter of a text file, header row and rows to skip, with a preview. The settings of an
+ *    earlier import can be reused (the import profile).
+ * 3. Data file: review each column's name and type.
+ *    Dictionary (B3): a role for each column of the file, then the result and its fixable warnings.
  */
 import {
   Alert,
@@ -17,16 +20,29 @@ import {
   NativeSelect,
   NumberInput,
   ScrollArea,
+  SegmentedControl,
   Stack,
   Stepper,
   Table,
   Text,
   TextInput,
 } from "@mantine/core";
-import type { ColumnType, ProjectFile } from "@cindermed/model";
+import { type ColumnType, type ProjectFile, type Source, isKnownTimeZone } from "@cindermed/model";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Loaded, ProjectStore, StoreResult } from "../storage/project-store";
+import { DictionaryReview, DictionaryRoles } from "./DictionarySteps";
+import {
+  type Continuation,
+  type DictionaryChoices,
+  type Role,
+  buildDictionarySource,
+  defaultTypeRule,
+  dictionaryColumns,
+  dictionaryIssues,
+  proposeRoles,
+  readDictionary,
+} from "./dictionary";
 import {
   type ColumnDraft,
   type DraftIssue,
@@ -109,6 +125,12 @@ export function ImportWizard({
   const [tableName, setTableName] = useState("");
   const [timeZone, setTimeZone] = useState("");
   const [drafts, setDrafts] = useState<ColumnDraft[]>([]);
+  const [fileKind, setFileKind] = useState<"data" | "dictionary">("data");
+  const [roles, setRoles] = useState<Record<string, Role>>({});
+  const [continuation, setContinuation] = useState<Continuation>("allowedValuesOfPrevious");
+  const [dictChoices, setDictChoices] = useState<Omit<DictionaryChoices, "tableName" | "timeZone">>(
+    { typeRules: {}, typeOverrides: {}, uncoded: {}, multiSeparator: "" },
+  );
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string>();
 
@@ -170,6 +192,63 @@ export function ImportWizard({
     setStep(2);
   };
 
+  // The dictionary path (B3).
+  const dictColumns = useMemo(() => dictionaryColumns(rows, settings), [rows, settings]);
+  const dictRead = useMemo(
+    () => readDictionary(rows, settings, dictColumns, roles, continuation),
+    [rows, settings, dictColumns, roles, continuation],
+  );
+  const toRoles = () => {
+    // Roles kept from a reused profile for the headers it names (the others ignored); else proposed.
+    const keys = dictColumns.map((c) => c.key);
+    if (keys.some((k) => roles[k] !== undefined))
+      setRoles(Object.fromEntries(keys.map((k) => [k, roles[k] ?? "ignore"])));
+    else setRoles(proposeRoles(dictColumns));
+    setStep(2);
+  };
+  const toDictionaryReview = () => {
+    const typeRules = { ...dictChoices.typeRules };
+    for (const v of dictRead.variables) {
+      const rule = defaultTypeRule(v.fileType);
+      if (v.fileType !== "" && typeRules[v.fileType] === undefined && rule !== undefined)
+        typeRules[v.fileType] = rule;
+    }
+    setDictChoices((c) => ({ ...c, typeRules }));
+    setSaveError(undefined);
+    setStep(3);
+  };
+  const choices: DictionaryChoices = { tableName, timeZone, ...dictChoices };
+  const dictIssues = dictionaryIssues(
+    dictRead,
+    choices,
+    roles,
+    project.sources.map((s) => s.name),
+    isKnownTimeZone,
+  );
+  const dictErrors = dictIssues.filter((i) => i.severity === "error");
+
+  /** Earlier imports whose settings can be reused (the import profile, B3). */
+  const profiles = project.sources.filter((s) => s.import?.headerRow !== undefined);
+  const reuse = (source: Source) => {
+    const profile = source.import;
+    if (profile === undefined) return;
+    setFileKind(profile.fileKind === "dictionary" ? "dictionary" : "data");
+    setSettings((current) => ({
+      ...current,
+      headerRow: profile.headerRow ?? current.headerRow,
+      skipRows: profile.skipRows ?? current.skipRows,
+      ...(opened?.kind === "text" && ENCODINGS.includes(profile.encoding as Encoding)
+        ? { encoding: profile.encoding as Encoding }
+        : {}),
+      ...(opened?.kind === "text" && DELIMITERS.includes(profile.delimiter as Delimiter)
+        ? { delimiter: profile.delimiter as Delimiter }
+        : {}),
+    }));
+    setRoles({ ...(profile.columnRoles ?? {}) });
+    setContinuation(profile.continuationRows ?? "allowedValuesOfPrevious");
+    setDictChoices((c) => ({ ...c, typeRules: { ...(profile.typeRules ?? {}) } }));
+  };
+
   const draft = { tableName, timeZone, columns: drafts };
   const issues = draftIssues(
     draft,
@@ -200,7 +279,16 @@ export function ImportWizard({
         ? { sheet: settings.sheet }
         : { encoding: settings.encoding, delimiter: settings.delimiter }),
     };
-    const source = buildSource(draft, importSettings, (kind) => store.newId(kind), new Date());
+    const source =
+      fileKind === "dictionary"
+        ? buildDictionarySource(
+            dictRead,
+            choices,
+            { ...importSettings, roles, continuation },
+            (kind) => store.newId(kind),
+            new Date(),
+          )
+        : buildSource(draft, importSettings, (kind) => store.newId(kind), new Date());
     let result: StoreResult;
     try {
       result = await store.apply([{ op: "create", kind: "source", value: source }]);
@@ -255,6 +343,37 @@ export function ImportWizard({
 
   const structureStep = (
     <Stack gap="sm">
+      <Group align="flex-end" gap="sm">
+        <Stack gap={4}>
+          <Text size="sm" fw={500}>
+            {t("import.fileKind")}
+          </Text>
+          <SegmentedControl
+            value={fileKind}
+            onChange={(value) => {
+              setFileKind(value === "dictionary" ? "dictionary" : "data");
+            }}
+            data={[
+              { value: "data", label: t("import.fileKinds.data") },
+              { value: "dictionary", label: t("import.fileKinds.dictionary") },
+            ]}
+          />
+        </Stack>
+        {profiles.length > 0 && (
+          <NativeSelect
+            label={t("import.reuse")}
+            value=""
+            data={[
+              { value: "", label: t("import.reuseNone"), disabled: true },
+              ...profiles.map((p) => ({ value: p.id, label: p.name })),
+            ]}
+            onChange={(e) => {
+              const chosen = profiles.find((p) => p.id === e.currentTarget.value);
+              if (chosen !== undefined) reuse(chosen);
+            }}
+          />
+        )}
+      </Group>
       <Group align="flex-end" gap="sm">
         {opened?.kind === "text" && (
           <>
@@ -469,12 +588,70 @@ export function ImportWizard({
     </Stack>
   );
 
+  const lastStep = fileKind === "dictionary" ? 3 : 2;
+  const dictionaryReviewStep = (
+    <Stack gap="sm">
+      <TextInput
+        label={t("import.tableName")}
+        value={tableName}
+        onChange={(e) => {
+          setTableName(e.currentTarget.value);
+        }}
+        w={420}
+      />
+      <DictionaryReview
+        read={dictRead}
+        choices={choices}
+        onChoices={(change) => {
+          if (change.timeZone !== undefined) setTimeZone(change.timeZone);
+          setDictChoices((c) => ({
+            typeRules: change.typeRules ?? c.typeRules,
+            typeOverrides: change.typeOverrides ?? c.typeOverrides,
+            uncoded: change.uncoded ?? c.uncoded,
+            multiSeparator: change.multiSeparator ?? c.multiSeparator,
+          }));
+        }}
+        issues={dictIssues}
+      />
+      {dictErrors
+        .filter((i) =>
+          ["tableNameMissing", "tableNameTaken", "timeZoneMissing", "timeZoneUnknown"].includes(
+            i.code,
+          ),
+        )
+        .map((issue) => (
+          <Alert key={issue.code} color="red" title={t(`import.issues.${issue.code}`)} />
+        ))}
+      {saveError !== undefined && (
+        <Alert color="red" title={t("import.saveFailed", { message: saveError })} />
+      )}
+    </Stack>
+  );
+
   return (
     <Stack gap="md">
       <Stepper active={step} size="sm" allowNextStepsSelect={false}>
         <Stepper.Step label={t("import.stepFile")}>{fileStep}</Stepper.Step>
         <Stepper.Step label={t("import.stepStructure")}>{structureStep}</Stepper.Step>
-        <Stepper.Step label={t("import.stepReview")}>{reviewStep}</Stepper.Step>
+        {fileKind === "dictionary" && (
+          <Stepper.Step label={t("import.stepRoles")}>
+            <DictionaryRoles
+              rows={rows}
+              headerRow={settings.headerRow}
+              columns={dictColumns}
+              roles={roles}
+              onRole={(key, role) => {
+                setRoles((current) => ({ ...current, [key]: role }));
+              }}
+              continuation={continuation}
+              onContinuation={setContinuation}
+              read={dictRead}
+            />
+          </Stepper.Step>
+        )}
+        <Stepper.Step label={t("import.stepReview")}>
+          {fileKind === "dictionary" ? dictionaryReviewStep : reviewStep}
+        </Stepper.Step>
       </Stepper>
       <Group justify="space-between">
         <Button variant="subtle" onClick={onCancel}>
@@ -502,12 +679,24 @@ export function ImportWizard({
             </Button>
           )}
           {step === 1 && (
-            <Button disabled={table.columns.length === 0} onClick={toReview}>
+            <Button
+              disabled={rows.length < settings.headerRow}
+              onClick={fileKind === "dictionary" ? toRoles : toReview}
+            >
               {t("import.next")}
             </Button>
           )}
-          {step === 2 && (
-            <Button disabled={errors.length > 0} loading={saving} onClick={() => void confirm()}>
+          {step === 2 && fileKind === "dictionary" && (
+            <Button disabled={dictRead.variables.length === 0} onClick={toDictionaryReview}>
+              {t("import.next")}
+            </Button>
+          )}
+          {step === lastStep && (
+            <Button
+              disabled={(fileKind === "dictionary" ? dictErrors : errors).length > 0}
+              loading={saving}
+              onClick={() => void confirm()}
+            >
               {t("import.confirm")}
             </Button>
           )}
