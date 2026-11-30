@@ -486,7 +486,9 @@
     "importedFrom": "Imported from",
     "notImported": "Created by hand",
     "fileAndSheet": "{{file}}, sheet {{sheet}}",
-    "imported": "Table {{name}} was created from the file."
+    "imported": "Table {{name}} was created from the file.",
+    "codesImported": "The allowed values of {{name}} were imported.",
+    "codesImportedWithMap": "The allowed values of {{name}} were imported, with the draft value map {{map}}."
   },
   "import": {
     "title": "Import a data file",
@@ -549,7 +551,8 @@
     "fileKind": "File type",
     "fileKinds": {
       "data": "Data file (variables = headers)",
-      "dictionary": "Dictionary (one row per variable)"
+      "dictionary": "Dictionary (one row per variable)",
+      "codeTable": "Code table (allowed values of a column)"
     },
     "reuse": "Reuse the settings of",
     "reuseNone": "Choose a table",
@@ -609,6 +612,44 @@
         "noAllowedValues": "{{name}} (row {{row}}) is categorical but has no values: add them in the source.",
         "orphanValues_one": "{{count}} value row comes before any variable: it is left out.",
         "orphanValues_other": "{{count}} value rows come before any variable: they are left out."
+      }
+    },
+    "stepCodes": "Codes",
+    "codes": {
+      "codeColumn": "Code column",
+      "labelColumn": "Label column",
+      "systemColumn": "Code system column",
+      "none": "None",
+      "choose": "Choose",
+      "table": "Table",
+      "column": "Column that takes the codes",
+      "mode": "Values already there",
+      "merge": "Keep them, add and update",
+      "replace": "Replace them",
+      "valueMap": "Also create a draft value map from these codes",
+      "valueMapName": "Value map name",
+      "valueMapTarget": "Target",
+      "system": "Code system (URL)",
+      "count_one": "{{count}} code",
+      "count_other": "{{count}} codes",
+      "changes": "{{added}} new, {{relabelled}} with a new label, {{unchanged}} unchanged, {{removed}} removed",
+      "list": "Codes of the file",
+      "confirm": "Import the codes",
+      "issues": {
+        "codeColumnMissing": "Choose the column of the codes.",
+        "noCodes": "The code column has no codes.",
+        "targetMissing": "Choose the column of the project that takes the codes.",
+        "systemMissing": "Give the code system of the value map, or choose a code system column.",
+        "systemInvalid": "A code system must be a URL, such as http://loinc.org.",
+        "valueMapNameInvalid": "A value map name starts with a lowercase letter and has only letters and digits (labItems).",
+        "valueMapNameTaken": "The project already has a value map with this name.",
+        "emptyCodes_one": "{{count}} row has no code: it is left out.",
+        "emptyCodes_other": "{{count}} rows have no code: they are left out.",
+        "repeatedCodes_one": "{{count}} code appears again: its first row is kept.",
+        "repeatedCodes_other": "{{count}} codes appear again: their first row is kept.",
+        "conflictingLabels_one": "{{count}} repeated code has another label: the first label is kept.",
+        "conflictingLabels_other": "{{count}} repeated codes have another label: the first label is kept.",
+        "typeChanges": "{{name}} is {{type}}: it becomes categorical, with these codes as its allowed values."
       }
     }
   }

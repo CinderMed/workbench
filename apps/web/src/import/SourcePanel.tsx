@@ -12,13 +12,14 @@ import { ImportWizard } from "./ImportWizard";
 
 export interface SourcePanelProps {
   readonly project: ProjectFile;
+  readonly versions: ReadonlyMap<string, string>;
   readonly store: Pick<ProjectStore, "apply" | "newId">;
   readonly onLoaded: (loaded: Loaded) => void;
   /** Whether the caller may change the source (the edit permission). */
   readonly canEdit: boolean;
 }
 
-export function SourcePanel({ project, store, onLoaded, canEdit }: SourcePanelProps) {
+export function SourcePanel({ project, versions, store, onLoaded, canEdit }: SourcePanelProps) {
   const { t } = useTranslation();
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<string>();
@@ -84,11 +85,12 @@ export function SourcePanel({ project, store, onLoaded, canEdit }: SourcePanelPr
       >
         <ImportWizard
           project={project}
+          versions={versions}
           store={store}
           onLoaded={onLoaded}
-          onImported={(name) => {
+          onImported={(text) => {
             setImporting(false);
-            setNotice(t("source.imported", { name }));
+            setNotice(text);
           }}
           onCancel={() => {
             setImporting(false);

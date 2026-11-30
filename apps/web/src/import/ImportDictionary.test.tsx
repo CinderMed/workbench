@@ -30,7 +30,13 @@ function renderPanel(project: ProjectFile) {
   render(
     <I18nextProvider i18n={createI18n()}>
       <MantineProvider>
-        <SourcePanel project={project} store={store} onLoaded={vi.fn()} canEdit />
+        <SourcePanel
+          project={project}
+          versions={new Map()}
+          store={store}
+          onLoaded={vi.fn()}
+          canEdit
+        />
       </MantineProvider>
     </I18nextProvider>,
   );

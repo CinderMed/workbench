@@ -32,7 +32,13 @@ function renderPanel(canEdit = true) {
   render(
     <I18nextProvider i18n={createI18n()}>
       <MantineProvider>
-        <SourcePanel project={project} store={store} onLoaded={onLoaded} canEdit={canEdit} />
+        <SourcePanel
+          project={project}
+          versions={new Map()}
+          store={store}
+          onLoaded={onLoaded}
+          canEdit={canEdit}
+        />
       </MantineProvider>
     </I18nextProvider>,
   );
