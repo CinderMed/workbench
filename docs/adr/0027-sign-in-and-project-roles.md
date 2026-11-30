@@ -36,7 +36,7 @@ The specification gives identity to Keycloak (OIDC, authorization code with PKCE
   - `DELETE /projects/{p}` (owners).
 - **Invitations** (`POST` and `DELETE /projects/{p}/invitations…`).
   - The owner gives an email and a role.
-  - Someone who has already signed in with that **verified** email becomes a member at once.
+  - Someone who has already signed in with that **verified** email becomes a member at once. When several users share that email, because the identity provider gave the same person a new subject (for example after Keycloak's development realm is imported again), it's the one who signed in last (`users.seen_at`, added on 2026-11-30).
   - Otherwise the invitation waits, and is accepted when a user whose identity provider has verified that email signs in.
   - No email is sent. An unverified email never accepts an invitation, so nobody can claim one by typing someone else's address into their profile.
 - **Rate limit behind the proxy.** In Docker Compose every request reaches the API through the web container, so the per-address rate limit (ADR-0026) would be one limit for everyone. `TRUST_PROXY` lists the proxies whose `X-Forwarded-For` is trusted (`uniquelocal` in Compose).

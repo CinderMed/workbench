@@ -90,6 +90,7 @@ export async function userOf(db: Db, identity: Identity): Promise<User> {
           name: identity.name,
           email: identity.email,
           email_verified: identity.emailVerified,
+          seen_at: new Date(),
         }),
       )
       .returning(["id"])
