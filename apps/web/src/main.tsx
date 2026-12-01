@@ -3,6 +3,7 @@ import { MantineProvider } from "@mantine/core";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
+import { theme } from "./theme";
 import { App } from "./App";
 import { createAuthClient } from "./auth";
 import { readWebConfig } from "./config";
@@ -37,7 +38,7 @@ if (import.meta.env.DEV && import.meta.env["VITE_APP_MODE"] !== "api") {
   createRoot(root).render(
     <StrictMode>
       <I18nextProvider i18n={createI18n()}>
-        <MantineProvider defaultColorScheme="auto">
+        <MantineProvider theme={theme} defaultColorScheme="auto">
           <App
             auth={auth}
             location={window.location}

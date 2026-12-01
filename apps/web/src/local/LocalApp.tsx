@@ -1,6 +1,7 @@
 import {
   Alert,
   Badge,
+  Box,
   Button,
   Container,
   Group,
@@ -18,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { type FileAccess, blobAccess } from "../storage/file-access";
 import { MappingGrid } from "../grid/MappingGrid";
 import { RolesPanel } from "../roles/RolesPanel";
+import { RowDetail } from "../grid/RowDetail";
 import { FindingsList } from "../validation/FindingsList";
 import type { BrowserDefinitions } from "../validation/index-fetch";
 import type { CellAddress } from "../grid/findings";
@@ -264,6 +266,10 @@ export interface ProjectViewProps {
   readonly comments?: ReactNode;
   /** The source tables and their import, shown as a first tab (the signed-in app, B1–B6). */
   readonly source?: ReactNode;
+  /** The comments of a mapping row, in its detail panel (the signed-in app, #239). */
+  readonly rowComments?: (mappingId: string) => ReactNode;
+  /** How many comments each mapping row has, by id: the grid's comments column. */
+  readonly commentCounts?: ReadonlyMap<string, number>;
 }
 
 /** The open project: its validation summary, the grid and the roles. */
@@ -276,6 +282,8 @@ export function ProjectView({
   definitions,
   comments,
   source,
+  rowComments,
+  commentCounts,
 }: ProjectViewProps) {
   const { t } = useTranslation();
   const state = useValidation(project, validator);
@@ -286,6 +294,10 @@ export function ProjectView({
   const [tab, setTab] = useState<string | null>("grid");
   const [listOpen, setListOpen] = useState(false);
   const [target, setTarget] = useState<{ address: CellAddress; nonce: number } | undefined>();
+  const [activeRow, setActiveRow] = useState<string>();
+  const approved = project.mappings.filter((m) => m.review?.status === "approved").length;
+  const toReview = project.mappings.filter((m) => m.review?.status === "toReview").length;
+  const columns = project.sources.reduce((n, s) => n + s.columns.length, 0);
   return (
     <Stack gap="sm">
       <Group gap="xs" data-testid="validation-summary">
@@ -299,6 +311,12 @@ export function ProjectView({
           </Text>
         ) : (
           <>
+            <Badge color="green" variant="light">
+              {t("status.approved", { count: approved })}
+            </Badge>
+            <Badge color="orange" variant="light">
+              {t("status.toReview", { count: toReview })}
+            </Badge>
             <Badge color={errors > 0 ? "red" : "green"} variant="light">
               {t("validation.errors", { count: errors })}
             </Badge>
@@ -349,7 +367,9 @@ export function ProjectView({
       </Modal>
       <Tabs value={tab} onChange={setTab} keepMounted={false}>
         <Tabs.List>
-          {source !== undefined && <Tabs.Tab value="source">{t("source.tab")}</Tabs.Tab>}
+          {source !== undefined && (
+            <Tabs.Tab value="source">{t("source.tabCount", { count: columns })}</Tabs.Tab>
+          )}
           <Tabs.Tab value="grid">{t("local.tabGrid")}</Tabs.Tab>
           <Tabs.Tab value="roles">
             {t("local.tabRoles", { count: project.instances.length })}
@@ -357,15 +377,28 @@ export function ProjectView({
           {comments !== undefined && <Tabs.Tab value="comments">{t("comments.tab")}</Tabs.Tab>}
         </Tabs.List>
         <Tabs.Panel value="grid" pt="sm">
-          <MappingGrid
-            project={project}
-            versions={versions}
-            store={store}
-            onLoaded={onLoaded}
-            {...(validation === undefined ? {} : { findings: validation.results })}
-            {...(target === undefined ? {} : { target })}
-            {...(definitions === undefined ? {} : { definitions })}
-          />
+          <Group align="flex-start" gap="md" wrap="nowrap">
+            <Box style={{ flex: 1, minWidth: 0 }}>
+              <MappingGrid
+                project={project}
+                versions={versions}
+                store={store}
+                onLoaded={onLoaded}
+                onActiveRow={setActiveRow}
+                {...(commentCounts === undefined ? {} : { commentCounts })}
+                {...(validation === undefined ? {} : { findings: validation.results })}
+                {...(target === undefined ? {} : { target })}
+                {...(definitions === undefined ? {} : { definitions })}
+              />
+            </Box>
+            {activeRow !== undefined && (
+              <RowDetail
+                project={project}
+                mappingId={activeRow}
+                {...(rowComments === undefined ? {} : { comments: rowComments(activeRow) })}
+              />
+            )}
+          </Group>
         </Tabs.Panel>
         {source !== undefined && (
           <Tabs.Panel value="source" pt="sm">

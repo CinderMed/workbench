@@ -1,5 +1,5 @@
 import { MantineProvider } from "@mantine/core";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -170,7 +170,10 @@ describe("App", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Open Metastra" }));
     expect(await screen.findByRole("grid")).toBeTruthy();
     expect(replaceUrl).toHaveBeenLastCalledWith("/?project=prj_metastra");
-    await userEvent.click(screen.getByRole("button", { name: "← Projects" }));
+    const breadcrumb = screen.getByRole("navigation", { name: "Where you are" });
+    expect(await within(breadcrumb).findByText("Metastra")).toBeTruthy();
+    expect(screen.getByText("FHIR R4")).toBeTruthy();
+    await userEvent.click(within(breadcrumb).getByRole("button", { name: "Projects" }));
     expect(await screen.findByRole("table", { name: "Projects" })).toBeTruthy();
     expect(replaceUrl).toHaveBeenLastCalledWith("/");
     restore();

@@ -49,6 +49,7 @@ import {
 } from "./filters";
 import { type Grouping, type Line, gridLines } from "./groups";
 import { type GridRow, gridRows, roleName, valuesSummary } from "./rows";
+import { ROLE_COLOR, STATUS_COLORS } from "../theme";
 
 export const ROW_HEIGHT = 40;
 
@@ -61,7 +62,8 @@ const COLUMNS = [
   { id: "element", width: "minmax(180px, 1.5fr)", editable: true },
   { id: "transform", width: "120px", dialog: true },
   { id: "values", width: "minmax(140px, 1fr)", dialog: true },
-  { id: "status", width: "110px" },
+  { id: "status", width: "120px" },
+  { id: "comments", width: "48px" },
 ] as const;
 type ColumnId = (typeof COLUMNS)[number]["id"];
 const TEMPLATE = COLUMNS.map((c) => c.width).join(" ");
@@ -103,6 +105,10 @@ export interface MappingGridProps {
   readonly target?: { readonly address: CellAddress; readonly nonce: number };
   /** The FHIR definitions for the path picker (D3); without them Element is typed by hand. */
   readonly definitions?: () => Promise<BrowserDefinitions>;
+  /** Told the mapping row of the active cell (undefined on a group or a column without rows). */
+  readonly onActiveRow?: (mappingId: string | undefined) => void;
+  /** How many comments each mapping row has, by id (the signed-in app). */
+  readonly commentCounts?: ReadonlyMap<string, number>;
 }
 
 /**
@@ -118,6 +124,8 @@ export function MappingGrid({
   findings,
   target,
   definitions,
+  onActiveRow,
+  commentCounts,
 }: MappingGridProps) {
   const detailsId = useId();
   const { t } = useTranslation();
@@ -602,11 +610,17 @@ export function MappingGrid({
       case "role": {
         const id = row.mapping?.instanceId ?? draft?.instanceId;
         const role = roles.find((r) => r.id === id);
-        return role === undefined
-          ? id === undefined
-            ? "—"
-            : t("grid.roleMissing")
-          : roleName(role);
+        return role === undefined ? (
+          id === undefined ? (
+            "—"
+          ) : (
+            t("grid.roleMissing")
+          )
+        ) : (
+          <span style={{ color: ROLE_COLOR, fontFamily: "var(--mantine-font-family-monospace)" }}>
+            {roleName(role)}
+          </span>
+        );
       }
       case "element":
         return row.mapping?.path ?? draft?.path ?? "—";
@@ -617,9 +631,17 @@ export function MappingGrid({
         return summary.kind === "none" ? "—" : t(`grid.values.${summary.kind}`, summary);
       }
       case "status":
-        return row.mapping?.review === undefined
-          ? ""
-          : t(`grid.status.${row.mapping.review.status}`);
+        return row.mapping?.review === undefined ? (
+          ""
+        ) : (
+          <Badge color={STATUS_COLORS[row.mapping.review.status]} variant="light">
+            {t(`grid.status.${row.mapping.review.status}`)}
+          </Badge>
+        );
+      case "comments": {
+        const count = row.mapping === undefined ? 0 : (commentCounts?.get(row.mapping.id) ?? 0);
+        return count === 0 ? "" : String(count);
+      }
     }
   };
 
@@ -668,6 +690,10 @@ export function MappingGrid({
 
   const items = virtualizer.getVirtualItems();
   const activeRow = rowAt(active.row);
+  const activeMapping = activeRow?.mapping?.id;
+  useEffect(() => {
+    onActiveRow?.(activeMapping);
+  }, [activeMapping, onActiveRow]);
   const activeColumn = COLUMNS[active.col]?.id;
   const activeKey =
     activeRow === undefined || activeColumn === undefined
@@ -857,7 +883,13 @@ export function MappingGrid({
               aria-colindex={col + 1}
               style={cellStyle(false, undefined)}
             >
-              {t(`grid.column.${header.column.id}`)}
+              {header.column.id === "comments" ? (
+                <span aria-label={t("grid.column.comments")} title={t("grid.column.comments")}>
+                  💬
+                </span>
+              ) : (
+                t(`grid.column.${header.column.id}`)
+              )}
             </div>
           ))}
         </div>

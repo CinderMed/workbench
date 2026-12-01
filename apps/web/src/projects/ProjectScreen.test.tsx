@@ -31,7 +31,7 @@ const withoutDefinitions: Validator = (p) =>
   validateAll(p, { message: "no definitions in this test" });
 
 function renderScreen(server: ReturnType<typeof fakeServer>) {
-  const onBack = vi.fn();
+  const onOpened = vi.fn();
   render(
     <I18nextProvider i18n={createI18n()}>
       <MantineProvider>
@@ -39,12 +39,12 @@ function renderScreen(server: ReturnType<typeof fakeServer>) {
           api={server.api}
           projectId="prj_metastra"
           validator={withoutDefinitions}
-          onBack={onBack}
+          onOpened={onOpened}
         />
       </MantineProvider>
     </I18nextProvider>,
   );
-  return { onBack };
+  return { onOpened };
 }
 
 /** Edits the first row's Element in the grid: three cells right, Enter, the path, Enter. */
@@ -65,8 +65,19 @@ if (first === undefined) throw new Error("fixture changed");
 describe("a project in the signed-in app (#221)", () => {
   it("opens the project in the grid and saves an edit through the API", async () => {
     const server = fakeServer(project);
-    const { onBack } = renderScreen(server);
-    expect(await screen.findByRole("heading", { name: "Metastra" })).toBeTruthy();
+    const { onOpened } = renderScreen(server);
+    // The header shows the project's name, FHIR version and source (#239).
+    await waitFor(() => {
+      expect(onOpened).toHaveBeenLastCalledWith({
+        name: "Metastra",
+        fhirVersion: project.project.fhirVersion,
+        tables: project.sources.length,
+        columns: project.sources.reduce((n, s) => n + s.columns.length, 0),
+        ...(project.sources.length === 1 && project.sources[0].import?.fileName !== undefined
+          ? { file: project.sources[0].import.fileName }
+          : {}),
+      });
+    });
     // The comments of the signed-in app have their own tab (A6).
     await userEvent.click(screen.getByRole("tab", { name: "Comments" }));
     expect(await screen.findByText("No comments here.")).toBeTruthy();
@@ -79,8 +90,6 @@ describe("a project in the signed-in app (#221)", () => {
     expect(server.api.batch).toHaveBeenCalledWith("prj_metastra", [
       expect.objectContaining({ op: "update", kind: "mapping", id: first.id, readVersion: "1" }),
     ]);
-    await userEvent.click(screen.getByRole("button", { name: "← Projects" }));
-    expect(onBack).toHaveBeenCalledOnce();
   });
 
   it("compares a conflict and keeps mine on top of theirs", async () => {
@@ -114,6 +123,55 @@ describe("a project in the signed-in app (#221)", () => {
     });
     expect(server.project().mappings.find((m) => m.id === first.id)?.path).toBe("identifier.value");
     expect(server.version("mapping", first.id)).toBe("2");
+  });
+
+  it("shows the active row's details and comments, and adds a comment (#239)", async () => {
+    const server = fakeServer(project);
+    const comment = {
+      id: "cmt_1",
+      target: { kind: "mapping" as const, id: first.id },
+      version: "1",
+      author: "Laura M.",
+      createdAt: "2026-11-30T10:00:00Z",
+      text: "Should we check the code?",
+    };
+    vi.mocked(server.api.comments).mockResolvedValue([comment]);
+    vi.mocked(server.api.addComment).mockImplementation((_p, c) =>
+      Promise.resolve({ ...comment, id: "cmt_2", text: c.text, author: "Ada" }),
+    );
+    renderScreen(server);
+    const grid = await screen.findByRole("grid");
+    // The counters above the grid and the count of comments in the row's last cell.
+    expect(await screen.findByText(/^\d+ approved$/)).toBeTruthy();
+    expect(screen.getByText(/^\d+ to review$/)).toBeTruthy();
+    const line = within(grid).getByText(first.code).closest('[role="row"]');
+    if (!(line instanceof HTMLElement)) throw new Error("no row");
+    await waitFor(() => {
+      expect(within(line).getAllByRole("gridcell").at(-1)?.textContent).toBe("1");
+    });
+
+    await userEvent.click(within(line).getByText(first.code));
+    const panel = await screen.findByRole("complementary", {
+      name: `Details of row ${first.code}`,
+    });
+    expect(within(panel).getByText(first.path)).toBeTruthy();
+    expect(within(panel).getByText("Should we check the code?")).toBeTruthy();
+    expect(within(panel).getByText("Laura M.")).toBeTruthy();
+
+    vi.mocked(server.api.comments).mockResolvedValue([
+      comment,
+      { ...comment, id: "cmt_2", text: "Checked.", author: "Ada" },
+    ]);
+    await userEvent.type(within(panel).getByLabelText("Comment on this row"), "Checked.");
+    await userEvent.click(within(panel).getByRole("button", { name: "Comment" }));
+    expect(await within(panel).findByText("Checked.")).toBeTruthy();
+    expect(server.api.addComment).toHaveBeenCalledWith("prj_metastra", {
+      target: { kind: "mapping", id: first.id },
+      text: "Checked.",
+    });
+    await waitFor(() => {
+      expect(within(line).getAllByRole("gridcell").at(-1)?.textContent).toBe("2");
+    });
   });
 
   it("says when the project cannot be opened", async () => {
