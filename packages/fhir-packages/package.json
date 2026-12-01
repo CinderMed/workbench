@@ -1,6 +1,6 @@
 {
   "name": "@cindermed/fhir-packages",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "FHIR packages on disk and from the registry: the Node loader of the definition index",
   "license": "Apache-2.0",

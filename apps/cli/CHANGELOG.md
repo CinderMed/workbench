@@ -1,5 +1,19 @@
 # @cindermed/cli
 
+## 0.6.0
+
+### Minor Changes
+
+- b70a4b3: The mapping table has an Issues column on every sheet: the codes and severities of the validation results on that line's mapping row, role, column or value map entry (a value map's own results on each of its lines, a table's on its first column). `mappingTables(project, results)` takes the results; `cindermed mapping-table` passes the project's schema, integrity and quality findings. Codes only, never the messages.
+
+### Patch Changes
+
+- b2b82c8: The FHIR package loader of the CLI is now the package `@cindermed/fhir-packages`, shared with the API (ADR-0030). It can also look for packages in extra folders before the cache (`localDirs`) and install an uploaded package tarball with the same checks as a download (`installPackage`), keeping its SHA-256 for the export manifest. The CLI behaves as before.
+- Updated dependencies [b2b82c8]
+- Updated dependencies [b70a4b3]
+  - @cindermed/fhir-packages@0.1.0
+  - @cindermed/export@0.4.0
+
 ## 0.5.1
 
 ### Patch Changes
