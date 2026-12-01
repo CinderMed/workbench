@@ -2,6 +2,7 @@ import { MantineProvider } from "@mantine/core";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
+import { theme } from "../theme";
 import { createI18n } from "../i18n";
 import { type FileAccess, type FileHandle, handleAccess } from "../storage/file-access";
 import { browserDefinitions } from "../validation/index-fetch";
@@ -49,7 +50,7 @@ export function startLocalMode(root: HTMLElement): void {
   createRoot(root).render(
     <StrictMode>
       <I18nextProvider i18n={createI18n()}>
-        <MantineProvider defaultColorScheme="auto">
+        <MantineProvider theme={theme} defaultColorScheme="auto">
           <LocalApp
             {...(pickFile === undefined ? {} : { pickFile })}
             download={download}

@@ -39,6 +39,8 @@ VITE_APP_MODE=api pnpm --filter @cindermed/web dev
 
 Sign in with one of the realm's test users (`owner`, `mapper`, `reviewer`, `engineer`, `viewer`; password `cindermed-dev` by default). The development server forwards `/api` to the API on `localhost:3000`.
 
+The header shows where you are: **Projects / <project>** (click **Projects** to go back to the list), the project's FHIR release (`FHIR R4`) and its source (the file and number of columns of a project with one imported table, or the number of tables and columns). The open project stays in the address (`?project=<id>`), so a reload keeps it.
+
 **Open** on a project shows the same grid and roles as the local mode, saved through the API, and a **Comments** tab: threads on a row (or one of its cells), a role, a column or a value map (or one of its entries), with replies, resolution and `@Name` mentions, filtered to the unresolved ones or to those that mention you. No email is sent. If someone else saved an object you were changing, a dialog compares your version with theirs, field by field, and you choose which to keep: yours is saved on top of theirs, or theirs stays. The FHIR checks and the path picker use the project's FHIR definitions, which the API builds from the project's FHIR version and IG packages and serves to its members (the first time, it downloads the core package from packages.fhir.org). The production build works the same way.
 
 **Source** on an open project lists its tables. **Import a data file** creates a new table from a CSV, TSV or Excel file, either a data file (one column per variable, the names in a header row) or a dictionary (one row per variable):
@@ -108,7 +110,10 @@ Once a project is open, the mapping grid shows one table at a time; a project wi
 | Role                     | The role it writes to, as `Type[n] · label`                                               |
 | Element                  | The path in the role (`valueQuantity`, `component[nrs].valueInteger`)                     |
 | Transform, Values / code | The transform, and a summary: the value map, the unit, the code system or the target role |
-| Status                   | The review status                                                                         |
+| Status                   | The review status, as a coloured chip (approved green, to review orange)                  |
+| 💬                       | How many comments the row has (signed-in app)                                             |
+
+Above the grid, counters give the rows approved and to review and the errors and warnings of the project. The row of the active cell has a detail panel beside the grid: its column with label and type, role, element, transform, values, status and notes, and, in the signed-in app, its comments, with a box to add one. Replies, resolving and deleting are in the **Comments** tab.
 
 **Path picker.** Enter (or a double-click) on an Element cell opens the element tree of the row's role, from the FHIR definitions written by `cindermed fhir-index`: each element with its cardinality and types, choice elements under their concrete names (`valueQuantity`, `valueCodeableConcept`). Up and Down move, Right opens an element, Left closes it, Enter chooses; the search box finds elements by name among those opened (backbone elements such as `component` are always opened, datatypes such as `HumanName` when you open them). F2 types the path by hand instead, and so does the cell when there are no definitions. A row needs its role before the picker can open. The picker also checks each element against the row's column and transform, with the same type rules as the checks below. An element the row can never be written to is greyed and cannot be chosen, and the reason shows under the tree (a `boolean` column on `Patient.name`, a HumanName). An element that needs another transform can be chosen, and the picker names it: a conversion, a value map, a quantity or a coding, set in the Transform cell afterwards. A new row starts as a copy, so its element is checked against every transform its column can take; once you choose a transform, only that one counts.
 

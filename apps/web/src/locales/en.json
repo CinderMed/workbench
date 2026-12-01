@@ -1,7 +1,15 @@
 {
   "app": {
     "name": "CinderMed",
-    "subtitle": "FHIR Mapping Workbench"
+    "subtitle": "FHIR Mapping Workbench",
+    "breadcrumb": "Where you are",
+    "projects": "Projects",
+    "fhir": "FHIR {{release}}",
+    "sourceFile_one": "Source: {{file}} · {{count}} column",
+    "sourceFile_other": "Source: {{file}} · {{count}} columns",
+    "sourceColumns_one": "Source: {{count}} column",
+    "sourceColumns_other": "Source: {{count}} columns",
+    "sourceTables": "Source: {{tables}} tables · {{columns}} columns"
   },
   "auth": {
     "loading": "Checking your session…",
@@ -47,7 +55,8 @@
       "element": "Element",
       "transform": "Transform",
       "values": "Values / code",
-      "status": "Status"
+      "status": "Status",
+      "comments": "Comments"
     },
     "dataType": {
       "string": "string",
@@ -399,7 +408,6 @@
     "keepTheirs": "Keep theirs"
   },
   "project": {
-    "back": "← Projects",
     "loading": "Opening the project…",
     "loadFailed": "The project could not be opened: {{message}}"
   },
@@ -493,7 +501,8 @@
     "openColumns": "Columns",
     "description": "Description",
     "rowKey": "Row key",
-    "noRowKey": "none"
+    "noRowKey": "none",
+    "tabCount": "Source · {{count}}"
   },
   "tables": {
     "actionsOf": "Actions on table {{name}}",
@@ -829,5 +838,20 @@
       "sectionTaken": "The table already has a section with this name.",
       "namesRepeated": "A name appears twice."
     }
+  },
+  "status": {
+    "approved_one": "{{count}} approved",
+    "approved_other": "{{count}} approved",
+    "toReview_one": "{{count}} to review",
+    "toReview_other": "{{count}} to review"
+  },
+  "rowDetail": {
+    "label": "Details of row {{code}}",
+    "typeWithValues_one": "{{type}} · {{count}} value",
+    "typeWithValues_other": "{{type}} · {{count}} values",
+    "comments_one": "Comments · {{count}}",
+    "comments_other": "Comments · {{count}}",
+    "newComment": "Comment on this row",
+    "comment": "Comment"
   }
 }

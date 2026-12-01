@@ -3,13 +3,15 @@
  * (`ProjectView`, ADR-0021), on the API store. A conflict opens the comparison (A3), and the
  * user chooses which version to keep.
  */
-import { Alert, Button, Group, Loader, Stack, Text, Title } from "@mantine/core";
+import { Alert, Group, Loader, Stack, Text } from "@mantine/core";
+import type { ProjectFile } from "@cindermed/model";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ApiClient, Role } from "../api/client";
+import type { ApiClient, ApiComment, Role } from "../api/client";
 import { SourcePanel } from "../import/SourcePanel";
 import { ProjectView } from "../local/LocalApp";
 import { CommentsPanel } from "./CommentsPanel";
+import { RowComments } from "./RowComments";
 import { ApiStore } from "../storage/api-store";
 import { ConflictDialog } from "../storage/ConflictDialog";
 import type { Loaded } from "../storage/project-store";
@@ -17,12 +19,35 @@ import { type Choice, type Conflict, resolvingStore } from "../storage/resolving
 import type { BrowserDefinitions } from "../validation/index-fetch";
 import type { Validator } from "../validation/use-validation";
 
+/** What the header shows of the open project: name, FHIR version and its source (#239). */
+export interface ProjectSummary {
+  readonly name: string;
+  readonly fhirVersion: string;
+  readonly tables: number;
+  readonly columns: number;
+  /** The file the only table was imported from, if any. */
+  readonly file?: string;
+}
+
+export function projectSummary(project: ProjectFile): ProjectSummary {
+  const [only, ...others] = project.sources;
+  const file = others.length === 0 ? only.import?.fileName : undefined;
+  return {
+    name: project.project.name,
+    fhirVersion: project.project.fhirVersion,
+    tables: project.sources.length,
+    columns: project.sources.reduce((n, s) => n + s.columns.length, 0),
+    ...(file === undefined ? {} : { file }),
+  };
+}
+
 export interface ProjectScreenProps {
   readonly api: ApiClient;
   readonly projectId: string;
   readonly validator: Validator;
   readonly definitions?: () => Promise<BrowserDefinitions>;
-  readonly onBack: () => void;
+  /** The project as loaded and after each change, for the header (name, FHIR, source). */
+  readonly onOpened?: (summary: ProjectSummary) => void;
 }
 
 /** The roles that may edit the source (specification, "Permissions"). */
@@ -36,7 +61,7 @@ export function ProjectScreen({
   projectId,
   validator,
   definitions,
-  onBack,
+  onOpened,
 }: ProjectScreenProps) {
   const { t } = useTranslation();
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -101,16 +126,33 @@ export function ProjectScreen({
     setState({ kind: "open", loaded });
   }, []);
 
+  // Every comment, for the rows' counts and detail panels; read again after a change.
+  const [comments, setComments] = useState<readonly ApiComment[]>([]);
+  const loadComments = useCallback(
+    () =>
+      Promise.resolve()
+        .then(() => api.comments(projectId))
+        .then(setComments, () => undefined),
+    [api, projectId],
+  );
+  useEffect(() => {
+    void loadComments();
+  }, [loadComments]);
+  const commentCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const c of comments)
+      if (c.target.kind === "mapping") counts.set(c.target.id, (counts.get(c.target.id) ?? 0) + 1);
+    return counts;
+  }, [comments]);
+
+  const opened = state.kind === "open" ? state.loaded.project : undefined;
+  const summaryKey = opened === undefined ? "" : JSON.stringify(projectSummary(opened));
+  useEffect(() => {
+    if (summaryKey !== "") onOpened?.(JSON.parse(summaryKey) as ProjectSummary);
+  }, [summaryKey, onOpened]);
+
   return (
     <Stack gap="md" p="md">
-      <Group justify="space-between">
-        <Group gap="xs">
-          <Button variant="subtle" onClick={onBack}>
-            {t("project.back")}
-          </Button>
-          {state.kind === "open" && <Title order={2}>{state.loaded.project.project.name}</Title>}
-        </Group>
-      </Group>
       {state.kind === "loading" && (
         <Group gap="xs">
           <Loader size="sm" />
@@ -128,6 +170,19 @@ export function ProjectScreen({
           onLoaded={onLoaded}
           validator={validator}
           {...(definitions === undefined ? {} : { definitions })}
+          commentCounts={commentCounts}
+          rowComments={(mappingId) => (
+            <RowComments
+              mappingId={mappingId}
+              comments={comments}
+              onAdd={async (comment) => {
+                await api.addComment(projectId, comment);
+                await loadComments();
+                // A comment may give the row a review: read the project again.
+                await store.base.load().then(onLoaded, () => undefined);
+              }}
+            />
+          )}
           source={
             <SourcePanel
               project={state.loaded.project}
@@ -143,6 +198,7 @@ export function ProjectScreen({
               projectId={projectId}
               project={state.loaded.project}
               onChanged={() => {
+                void loadComments();
                 void store.base.load().then(onLoaded, () => undefined);
               }}
             />
