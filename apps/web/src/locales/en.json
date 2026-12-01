@@ -490,7 +490,38 @@
     "codesImported": "The allowed values of {{name}} were imported.",
     "codesImportedWithMap": "The allowed values of {{name}} were imported, with the draft value map {{map}}.",
     "columnsOf": "Columns of {{name}}",
-    "openColumns": "Columns"
+    "openColumns": "Columns",
+    "description": "Description",
+    "rowKey": "Row key",
+    "noRowKey": "none"
+  },
+  "tables": {
+    "actionsOf": "Actions on table {{name}}",
+    "properties": "Properties",
+    "titles": {
+      "properties": "Table {{name}}",
+      "delete": "Delete table {{name}}"
+    },
+    "name": "Name",
+    "description": "Description",
+    "rowKey": "Row key",
+    "rowKeyHint": "The columns that identify a row. Resource ids are made from them, and other tables link to the table through them.",
+    "keyOf": "Row key: {{name}}",
+    "keyChangesIds": "The row key makes the ids of the resources created from this table: changing it changes those ids.",
+    "renameUses_one": "{{count}} mapping row, role or relation uses this table: it refers to it by id, so it keeps working.",
+    "renameUses_other": "{{count}} mapping rows, roles or relations use this table: they refer to it by id, so they keep working.",
+    "save": "Save",
+    "saved": "Table {{name}} was saved.",
+    "deleteConfirm_one": "Delete table {{name}} and its column?",
+    "deleteConfirm_other": "Delete table {{name}} and its {{count}} columns?",
+    "deleteUses": "What uses the table stays and reports errors until you fix it: {{rows}} mapping rows, {{roles}} roles, {{relations}} relations.",
+    "lastTable": "A project has at least one table: import another table before deleting this one.",
+    "deleted": "Table {{name}} was deleted.",
+    "issues": {
+      "tableNameMissing": "Give the table a name.",
+      "tableNameInvalid": "A name is one line, without spaces at the start or the end.",
+      "tableNameTaken": "The project already has a table with this name."
+    }
   },
   "import": {
     "title": "Import a data file",
@@ -542,7 +573,12 @@
       "nameChanged": "The header is kept as the original name, the one the data file uses.",
       "dateAmbiguous": "Every date reads as day/month or month/day: check the format.",
       "columnEmpty": "The column has no values: its type is a guess.",
-      "headerMissing": "Column {{letter}} has no header, so the conversion cannot read it: it is left out."
+      "headerMissing": "Column {{letter}} has no header, so the conversion cannot read it: it is left out.",
+      "keyColumnExcluded": "This column is in the row key: import it or take it out of the key.",
+      "keyBlank_one": "{{count}} row has a blank row key.",
+      "keyBlank_other": "{{count}} rows have a blank row key.",
+      "keyDuplicate_one": "{{count}} row repeats the row key of an earlier row: the key does not identify each row.",
+      "keyDuplicate_other": "{{count}} rows repeat the row key of an earlier row: the key does not identify each row."
     },
     "saveFailed": "The table could not be created: {{message}}",
     "cancel": "Cancel",
@@ -653,7 +689,13 @@
         "conflictingLabels_other": "{{count}} repeated codes have another label: the first label is kept.",
         "typeChanges": "{{name}} is {{type}}: it becomes categorical, with these codes as its allowed values."
       }
-    }
+    },
+    "description": "Description",
+    "descriptionHint": "What one row of the table is, such as \"one hospital stay\".",
+    "key": "Row key",
+    "keyOf": "Column {{letter}} in the row key",
+    "noRowKey": "No row key yet: choose the columns that identify a row, such as the patient id.",
+    "rowKeyIs": "Row key: {{columns}}"
   },
   "columns": {
     "back": "All tables",

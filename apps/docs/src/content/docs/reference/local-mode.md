@@ -60,6 +60,15 @@ A **code table** has one row per allowed value of a column, such as MIMIC-IV `d_
 
 Only the structure becomes part of the project (names, types, formats, the dictionary's labels, descriptions, sections and allowed values, and the import settings), never a data row.
 
+A project can have several tables (B11), such as patients, stays and events (MOTU) or MIMIC-IV `patients`, `admissions` and `labevents`: each data file imported becomes one more table, with its own column dictionary. In the review step of a data file, give the table a **Description** (what one row is) and tick the columns of its **row key**, the columns that identify a row, such as the patient id and the admission date. Resource ids are made from the row key, and other tables link to the table through it. The wizard checks the key on the rows of the file and says how many rows have a blank key or repeat an earlier row's key, without showing a value.
+
+The list of tables shows each table's description and row key. The **⋯** menu of a table:
+
+- **Properties**: its name, description and row key. Columns already in the key keep their place, new ones follow in the table's order; the dialog warns when the key changes, because the ids of the resources made from the table change with it. Mapping rows, roles and relations refer to a table by id, so a new name keeps them working.
+- **Delete**: the table goes with its columns; the dialog says how many mapping rows, roles and relations use it, and those report an error until you fix them. A project keeps at least one table.
+
+The relations between tables (which column of one table points at the key of another) are declared with the roles (module 6).
+
 **Columns** on a table opens its column dictionary: every column with its label, type, section, semantic description and number of allowed values. Columns without a description are counted and flagged: the description explains the clinical meaning of the field, and is what the future AI assistant will read. The table's time zone for date-times is set here too. **Edit** on a column changes:
 
 - its type, with the fields that go with it: the date format of a date or date-time (`dd/MM/yyyy`; empty means ISO), the time zone of a date-time (empty means the table's), the decimal separator of a decimal, and how several values of a multiple choice are written in one cell;
