@@ -175,7 +175,13 @@ fixtures/fml-examples/metastra/project.json: wrote the mapping table to metastra
 - `--out`: the workbook or folder to write. Without it: `<name>-mapping-table.xlsx`, or the folder `<name>-mapping-table`.
 - `--created-at`: the document date of the workbook; without it, the current time. The same project and date give the same file, byte for byte.
 
-The project must match the schema. A project with integrity errors or quality warnings still gets its table, because the table helps to review exactly those projects; the findings are listed after the summary.
+The project must match the schema. A project with integrity errors or quality warnings still gets its table, because the table helps to review exactly those projects; the findings are listed after the summary, and each sheet's last column, **Issues**, lists the result codes of its line with their severity, such as `DANGLING_REFERENCE (error); DUPLICATE_ROW_CODE (error)`:
+
+- Mapping, Roles and Columns: the results on that mapping row, role or column. A result on a whole table, such as a row key naming a missing column, is on the table's first line in Columns, marked `table`.
+- Value maps: a result on an entry (such as a source value the column does not allow) is on that entry's line; a result on the whole map is on each of its lines.
+- Results on the project, the relations between tables or the sections have no line; they are in the list after the summary.
+
+The column holds codes only, never the messages, which may quote values of the project. The findings are those of `validate --no-fhir`: the mapping table does not load the FHIR definitions.
 
 ## `cindermed fhir-index`
 

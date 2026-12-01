@@ -3,7 +3,8 @@
  * Table 1 of the MOTU paper. Four sheets of text cells: Mapping (one line per mapping row), Value
  * maps (one line per entry of every value map, boolean ones included, with its action), Roles and
  * Columns. It holds review statuses and notes, never reviewer identities, comments or provenance.
- * The writers (`toCsv`, `toXlsx`) turn the sheets into files.
+ * Given the project's validation results, each sheet's Issues column lists the result codes of
+ * its object (#132). The writers (`toCsv`, `toXlsx`) turn the sheets into files.
  */
 import { conditionText, roleCondition, type ColumnNames, type Identifier } from "@cindermed/fml";
 import { columnTimeZone } from "@cindermed/model";
@@ -17,6 +18,7 @@ import type {
   MappingRow,
   ProjectFile,
   SetElement,
+  ValidationResult,
   ValueMapEntry,
 } from "@cindermed/model";
 
@@ -167,8 +169,47 @@ function transformText(
   }
 }
 
-/** The four sheets of the mapping table. */
-export function mappingTables(project: ProjectFile): Sheet[] {
+/** A result as the Issues column writes it: its code and severity, never its message. */
+const issueText = (result: ValidationResult, where?: string): string =>
+  `${result.code} (${result.severity}${where === undefined ? "" : `, ${where}`})`;
+
+/**
+ * The Issues cells, by object: `kind/id`, and `valueMap/id/n` for the n-th entry of a value map
+ * (a result whose field points at `entries.n`). Each code appears once per object.
+ */
+function issueIndex(results: readonly ValidationResult[]) {
+  const byKey = new Map<string, string[]>();
+  const add = (key: string, text: string) => {
+    const list = byKey.get(key) ?? [];
+    if (!list.includes(text)) list.push(text);
+    byKey.set(key, list);
+  };
+  for (const result of results) {
+    if (result.id === undefined) continue;
+    const entry = /^entries\.(\d+)(\.|$)/.exec(result.field ?? "");
+    if (result.objectKind === "valueMap" && entry !== null)
+      add(`valueMap/${result.id}/${entry[1] ?? ""}`, issueText(result));
+    else
+      add(
+        `${result.objectKind}/${result.id}`,
+        issueText(result, result.objectKind === "source" ? "table" : undefined),
+      );
+  }
+  return (...keys: string[]) => keys.flatMap((key) => byKey.get(key) ?? []).join("; ");
+}
+
+/**
+ * The four sheets of the mapping table. With `results` (the project's validation results), the
+ * Issues column of the Mapping, Roles and Columns sheets lists the codes of each row, role and
+ * column; a value map's results go to the line of the entry their field points at, or to every
+ * line of the map; a table's results go to its first line in Columns. Results on other objects
+ * (the project, relations, sections) have no line: the CLI prints them.
+ */
+export function mappingTables(
+  project: ProjectFile,
+  results: readonly ValidationResult[] = [],
+): Sheet[] {
+  const issues = issueIndex(results);
   const { byId, names } = columnIndex(project);
   const columnName = (id: Id) => byId.get(id)?.column.name ?? unknown("column", id);
   const instances = new Map(project.instances.map((i) => [i.id, i]));
@@ -198,6 +239,7 @@ export function mappingTables(project: ProjectFile): Sheet[] {
       "Repeat",
       "Notes",
       "Review status",
+      "Issues",
     ],
     rows: project.mappings.map((row) => {
       const instance = instances.get(row.instanceId);
@@ -215,6 +257,7 @@ export function mappingTables(project: ProjectFile): Sheet[] {
         row.repeat?.kind ?? "",
         row.notes ?? "",
         row.review?.status ?? "",
+        issues(`mapping/${row.id}`),
       ];
     }),
   };
@@ -233,6 +276,7 @@ export function mappingTables(project: ProjectFile): Sheet[] {
       "Action",
       "Action detail",
       "Used by",
+      "Issues",
     ],
     rows: project.valueMaps.flatMap((map) => {
       const used = usedBy(
@@ -240,7 +284,7 @@ export function mappingTables(project: ProjectFile): Sheet[] {
           (row.transform.kind === "valueMap" && row.transform.valueMapId === map.id) ||
           (row.transform.kind === "quantity" && row.transform.unitValueMapId === map.id),
       );
-      return map.entries.map((entry) => {
+      return map.entries.map((entry, n) => {
         const target = entry.target;
         const isValue = target !== undefined && "value" in target;
         return [
@@ -255,6 +299,7 @@ export function mappingTables(project: ProjectFile): Sheet[] {
           entry.action.kind,
           actionDetail(entry),
           used,
+          issues(`valueMap/${map.id}`, `valueMap/${map.id}/${String(n)}`),
         ];
       });
     }),
@@ -272,6 +317,7 @@ export function mappingTables(project: ProjectFile): Sheet[] {
       "Fixed values",
       "Fixed values verification",
       "Review status",
+      "Issues",
     ],
     rows: project.instances.map((instance) => {
       const m = instance.multiplicity;
@@ -306,6 +352,7 @@ export function mappingTables(project: ProjectFile): Sheet[] {
           .map((f) => `${f.path}: ${verification(f.value) || "not checked"}`)
           .join("; "),
         instance.review?.status ?? "",
+        issues(`instance/${instance.id}`),
       ];
     }),
   };
@@ -324,9 +371,10 @@ export function mappingTables(project: ProjectFile): Sheet[] {
       "Missing values",
       "Used by",
       "Review status",
+      "Issues",
     ],
     rows: project.sources.flatMap((source) =>
-      source.columns.map((column) => {
+      source.columns.map((column, i) => {
         const zone = columnTimeZone(source, column);
         const format = [
           column.dateFormat === undefined ? "" : `date ${column.dateFormat}`,
@@ -359,6 +407,7 @@ export function mappingTables(project: ProjectFile): Sheet[] {
             .filter((part) => part !== "")
             .join(", "),
           column.review?.status ?? "",
+          issues(`column/${column.id}`, ...(i === 0 ? [`source/${source.id}`] : [])),
         ];
       }),
     ),

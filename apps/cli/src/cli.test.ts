@@ -611,6 +611,13 @@ describe("cindermed mapping-table", () => {
     expect(cli.stdout()).toContain(
       "  note: written although the project has 1 finding:\n  error DUPLICATE_ROW_CODE",
     );
+    // The finding is also on its line of the table, in the Issues column (#132).
+    const csv = capture({ "broken.json": JSON.stringify(broken) });
+    await run(["mapping-table", "broken.json", "--format", "csv", "--out", "t"], csv.io);
+    const lines = new TextDecoder().decode(csv.written.get("t/mapping.csv")).split("\r\n");
+    expect(lines[0]?.endsWith(",Issues")).toBe(true);
+    expect(lines[1]?.endsWith(",")).toBe(true);
+    expect(lines[2]?.endsWith(",DUPLICATE_ROW_CODE (error)")).toBe(true);
     const invalid = capture({ "bad.json": "{}" });
     expect(await run(["mapping-table", "bad.json"], invalid.io)).toBe(ExitCode.INVALID);
     expect(invalid.written.size).toBe(0);
