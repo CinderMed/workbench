@@ -59,8 +59,8 @@ describe.each([
 describe("mapping table content", () => {
   it("documents boolean value maps, which have no ConceptMap", () => {
     expect(sheet(mappingTables(project(visitProject)), "Value maps").rows).toEqual([
-      ["siNo", "boolean", "Sì", "", "", "true", "", "", "use", "", "R-002"],
-      ["siNo", "boolean", "No", "", "", "false", "", "", "use", "", "R-002"],
+      ["siNo", "boolean", "Sì", "", "", "true", "", "", "use", "", "R-002", ""],
+      ["siNo", "boolean", "No", "", "", "false", "", "", "use", "", "R-002", ""],
     ]);
   });
 
@@ -131,7 +131,7 @@ describe("mapping table content", () => {
     row.provenance = { kind: "ai", acceptedBy: "user-7" };
     row.notes = "Check the source.";
     const cells = mappingTables(file).flatMap((s) => s.rows.flat());
-    expect(sheet(mappingTables(file), "Mapping").rows[0]?.slice(-2)).toEqual([
+    expect(sheet(mappingTables(file), "Mapping").rows[0]?.slice(-3, -1)).toEqual([
       "Check the source.",
       "toReview",
     ]);
@@ -188,6 +188,64 @@ describe("mapping table of a broken project", () => {
       "unknown column col_lost = 'x'",
       "'ae' + unknown column col_lost (hash)",
     ]);
+  });
+
+  it("lists the result codes of each line in its Issues column (#132)", () => {
+    const file = broken();
+    const stay = file.sources.find((s) => s.id === "src_stay");
+    if (stay === undefined) throw new Error("fixture changed");
+    stay.rowKey = ["col_ghost"];
+    const { results } = parseProject(JSON.stringify(file));
+    const sheets = mappingTables(file, results);
+    const issues = (name: string) => {
+      const s = sheet(sheets, name);
+      const at = s.header.indexOf("Issues");
+      expect(at).toBe(s.header.length - 1);
+      return s.rows.map((r) => r[at] ?? "");
+    };
+
+    const mapping = issues("Mapping");
+    expect(mapping[0]).toContain("DANGLING_REFERENCE (error)");
+    expect(mapping[1]).toContain("DANGLING_REFERENCE (error)");
+    expect(mapping[3]).toContain("DUPLICATE_ROW_CODE (error)");
+    // The second row with the code is the duplicate.
+    expect(mapping[0]).not.toContain("DUPLICATE_ROW_CODE");
+    // Each code once per line, however many fields it concerns.
+    expect(mapping[0]?.split("; ").filter((t) => t.startsWith("DANGLING_REFERENCE"))).toHaveLength(
+      1,
+    );
+    expect(issues("Roles").find((t) => t.includes("DANGLING_REFERENCE"))).toBeDefined();
+
+    // A value map's result goes to the line of the entry its field points at.
+    const motu = project(motuProject);
+    const map = motu.valueMaps[0];
+    const entry = map?.entries[1];
+    if (map === undefined || entry === undefined) throw new Error("fixture changed");
+    entry.sourceValue = "X";
+    const mapSheets = mappingTables(motu, parseProject(JSON.stringify(motu)).results);
+    const entries = sheet(mapSheets, "Value maps").rows;
+    const lines = entries.map((r) => r.at(-1) ?? "");
+    const unknownLine = entries.findIndex((r) => r[0] === map.name && r[2] === "X");
+    expect(lines[unknownLine]).toContain("VALUE_MAP_SOURCE_VALUE_UNKNOWN (error)");
+    entries.forEach((r, i) => {
+      if (i !== unknownLine) expect(lines[i] ?? "").not.toContain("VALUE_MAP_SOURCE_VALUE_UNKNOWN");
+    });
+
+    // A table's result goes to its first column.
+    const columns = sheet(sheets, "Columns").rows;
+    const first = columns.findIndex((r) => r[0] === "HospitalStay");
+    expect(issues("Columns")[first]).toContain("DANGLING_REFERENCE (error, table)");
+    expect(issues("Columns")[first + 1]).toBe("");
+
+    // Codes only: never a result message, which may quote project values.
+    for (const line of [...mapping, ...lines]) expect(line).not.toContain("'");
+  });
+
+  it("leaves the Issues column empty without results", () => {
+    for (const s of mappingTables(broken())) {
+      expect(s.header.at(-1)).toBe("Issues");
+      expect(s.rows.every((r) => r.at(-1) === "")).toBe(true);
+    }
   });
 });
 

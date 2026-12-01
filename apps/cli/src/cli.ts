@@ -370,7 +370,7 @@ async function mappingTable(
     io.stdout(`${lines.join("\n")}\n`);
     return ExitCode.INVALID;
   }
-  const sheets = mappingTables(parsed.project);
+  const sheets = mappingTables(parsed.project, parsed.results);
   const base = `${parsed.project.project.name.toLowerCase()}-mapping-table`;
   const out = flags.out ?? (format === "xlsx" ? `${base}.xlsx` : base);
   const encoder = new TextEncoder();
