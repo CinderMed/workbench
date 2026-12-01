@@ -1,5 +1,35 @@
 # @cindermed/web
 
+## 0.7.0
+
+### Minor Changes
+
+- a8f7fbb: Module 5, the source: a project's tables are now imported, described and corrected in the signed-in app, and the app looks like the specification's mock-ups.
+
+  - **Import (B1, B2, ADR-0031):** CSV, TSV and Excel files are read in the browser; only their structure (names, types, formats) reaches the API, never a data row. A wizard picks the sheet, encoding, delimiter, header row and rows to skip, with a preview, and proposes names and types.
+  - **Dictionaries (B3):** a dictionary with one row per variable, such as the Metastra FirstOverview (100 variables, 11 sections), becomes a table with labels, descriptions, sections and allowed values. Its column roles, type rules and fixable warnings are kept as a reusable import profile. A code table, such as MIMIC-IV `d_labitems`, becomes the allowed values of a column, optionally with a draft value map.
+  - **Column dictionary and source editor (B4–B6):** each column's type and formats, label, section, semantic description, missing and allowed values (pasted as `1, yes | 0, no`). Variables are added, renamed (the data's name stays as the alias the FML reads), moved, duplicated, merged, split and deleted, each dialog saying first what uses the variable.
+  - **Several tables (B11):** each data file imported becomes one more table, with its description and row key, checked on the file's rows. MOTU's three tables are imported into one project. Relations between tables come with the roles in module 6.
+  - **FHIR definitions from the API (#230, ADR-0030):** the production build checks projects against the FHIR definitions the API builds from the project's FHIR version and IG packages. Owners add packages from packages.fhir.org or upload a `.tgz` (at most 50 MB).
+  - **Mapping table (#132):** every sheet has an Issues column with the result codes of its line.
+  - **UI pass (#239):** a header with "Projects / <project>", the FHIR release and the source; approved and to-review counters; status chips; a comments column and a detail panel for the active row, with its comments.
+
+  Known limitations:
+
+  - The Source tab is in the signed-in app only: the local mode opens project files, never data files (ADR-0021).
+  - A file is imported again as a new table; re-importing over an existing table, with its differences, is not there yet.
+  - Columns without a semantic description are flagged in the UI only; a validation result for them is #247.
+  - npm publishing is still deferred (#216).
+
+- b2b82c8: The signed-in app now runs the FHIR checks and the path picker in the production build (#230, ADR-0030). The API builds each project's FHIR definition index from its FHIR version and IG packages, keeps it on the `fhir-packages` volume, and serves it to the project's members. The validation worker reads it through the page, never with the access token. A new FHIR packages panel on the projects page shows whether a project's definitions are ready. Owners can add a package from packages.fhir.org, upload an IG package as a `.tgz` file (A1, used by that project only), and remove a package.
+- 69258f2: The import wizard reads code tables (B3, #111): one row per allowed value of a column, such as MIMIC-IV `d_labitems`. Choose the code, label and optional code-system columns of the file, and the column of the project that gets them as allowed values; existing values are kept and updated, or replaced. It can also create a draft value map from the codes to a code system. The codes are shown in a virtualized list, so tables of thousands of codes stay usable.
+- 8e78903: Each table of the Source tab has a column dictionary (B4, B5). It lists every column with its label, type, section, semantic description and allowed values, and flags the columns without a description. An editor changes a column's type with its formats (date format, time zone, decimal separator, multiple-choice separator), its label, section, description and missing values, and its allowed values: edited one by one, or pasted as `1, yes | 0, no`. The table's time zone is set there too, and changes that would leave a column invalid cannot be saved.
+- 9237ae1: The import wizard reads dictionaries too (B3): one row per variable, each column of the file given a role (variable name, label, description, type, value label, value code, section, or ignore), proposed from the headers. Rows without a variable name become allowed values of the variable above, and rows with only a label become sections (the Metastra format). Before confirming, the review shows the variables, sections and allowed values, with fixable warnings: type rules for the file's types, variables without a type, values without a code, how multiple choices are written, and tidied names. The settings are saved as the table's import profile and can be reused for another sheet. The Metastra FirstOverview sheet gives 100 variables in 11 sections.
+- 87b77aa: The signed-in app has a Source tab with an import wizard (B1, B2, ADR-0031). A CSV, TSV or Excel file becomes a new table: choose the file and the sheet; check the encoding, delimiter, header row and rows to skip on a preview; then review each column's name and inferred type. The file is read in the browser and never uploaded. Only names, types, formats and the import settings become part of the project, never a value. Excel workbooks are read by a small reader of our own on fflate.
+- a69ad80: A project can hold several tables (B11), such as patients, stays and events: each imported data file becomes one more table with its own column dictionary. The import review takes the table's description and its row key, checked on the file's rows (blank or repeated keys are counted, never shown). The list of tables shows each table's description and row key, and a table's menu edits its name, description and row key (warning that a new key changes the resource ids) or deletes it with its columns, saying first what uses it.
+- 6179440: The column dictionary of a table is now its source editor (B6): variables grouped by section, with their allowed values, origin (imported or created by hand) and how many mapping rows or roles use them, and a search. Variables can be created from scratch, renamed (the data's name stays as the alias the FML reads), moved to a section, duplicated, merged (two entries of the same data column become one, and every use points at the one kept), split into several columns, and deleted, each dialog saying what uses the variable first. Sections can be added and renamed.
+- 3b526ba: The web app follows the specification's mock-ups more closely (#239): a dark header with "Projects / <project>" navigation, the FHIR release and the project's source; counters of approved and to-review rows above the grid; review statuses as coloured chips and roles in violet; a comments column in the grid; and a detail panel for the active row with its comments and a box to add one. The look comes from one Mantine theme.
+
 ## 0.6.0
 
 ### Minor Changes
