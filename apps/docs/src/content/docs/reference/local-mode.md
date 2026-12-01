@@ -37,7 +37,7 @@ docker compose up --detach db keycloak api
 VITE_APP_MODE=api pnpm --filter @cindermed/web dev
 ```
 
-Sign in with one of the realm's test users (`owner`, `mapper`, `reviewer`, `engineer`, `viewer`; password `cindermed-dev` by default). The development server forwards `/api` to the API on `localhost:3000`.
+Sign in with one of the realm's test users (`owner`, `mapper`, `reviewer`, `engineer`, `viewer`; password `cindermed-dev` by default). The development server forwards `/api` to the API on `localhost:3000`. It signs in at the `OIDC_ISSUER` of the repository's `.env`, the address the API checks tokens against, as Docker Compose does for the web image: with Keycloak moved to another port (`KEYCLOAK_PORT=8091`, `OIDC_ISSUER=http://localhost:8091/realms/cindermed`), nothing else is needed. `VITE_OIDC_AUTHORITY`, when set, takes precedence.
 
 The header shows where you are: **Projects / <project>** (click **Projects** to go back to the list), the project's FHIR release (`FHIR R4`) and its source (the file and number of columns of a project with one imported table, or the number of tables and columns). The open project stays in the address (`?project=<id>`), so a reload keeps it.
 
