@@ -194,11 +194,21 @@ describe("the source editor (B6)", () => {
       await userEvent.click(within(dialog).getByRole("button", { name: "Move to section" }));
       expect(await screen.findByText("patient_id was moved.")).toBeTruthy();
       expect(apply.mock.calls[0]?.[0][0]).toMatchObject({ value: { sectionId: "sec_demo" } });
+      // The Move dialog closes first: while it does, it takes the focus back and would close the
+      // menu opened next (this step failed on main under CI load, #248).
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).toBeNull();
+      });
       await userEvent.click(screen.getByRole("button", { name: "Actions on patient_birthdate" }));
       await userEvent.click(
         await screen.findByRole("menuitem", { name: "Duplicate" }, { timeout: 10_000 }),
       );
-      expect(await screen.findByText("patient_birthdate was duplicated.")).toBeTruthy();
+      await waitFor(() => {
+        expect(apply).toHaveBeenCalledTimes(2);
+      });
+      expect(
+        await screen.findByText("patient_birthdate was duplicated.", {}, { timeout: 5_000 }),
+      ).toBeTruthy();
       expect(apply.mock.calls[1]?.[0][0]).toMatchObject({
         op: "create",
         value: { name: "patient_birthdate_copy" },
