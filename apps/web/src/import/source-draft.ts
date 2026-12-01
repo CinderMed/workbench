@@ -101,6 +101,13 @@ export type DraftIssue =
       readonly severity: "warning";
       readonly code: "nameChanged" | "dateAmbiguous" | "columnEmpty" | "headerMissing";
       readonly letter: string;
+    }
+  | { readonly severity: "error"; readonly code: "keyColumnExcluded"; readonly letter: string }
+  | {
+      readonly severity: "warning";
+      readonly code: "keyBlank" | "keyDuplicate";
+      /** How many rows: no value is ever reported, only counts (N1). */
+      readonly count: number;
     };
 
 /** Whether a name fits the schema's `Name`: one line, no outer spaces. */
@@ -115,6 +122,10 @@ export interface Draft {
   readonly tableName: string;
   readonly timeZone: string;
   readonly columns: readonly ColumnDraft[];
+  /** What a record of the table is (`Source.description`). */
+  readonly description?: string;
+  /** The letters of the columns that identify a record, in key order (`Source.rowKey`, B11). */
+  readonly rowKey?: readonly string[];
 }
 
 /** Errors block the import; warnings are shown with the columns. */
@@ -150,6 +161,39 @@ export function draftIssues(draft: Draft, takenTableNames: readonly string[]): D
     if (c.dataType === "date" && c.inferred.ambiguousDate === true)
       issues.push({ severity: "warning", code: "dateAmbiguous", letter });
   }
+  for (const letter of draft.rowKey ?? [])
+    if (draft.columns.find((c) => c.letter === letter)?.included !== true)
+      issues.push({ severity: "error", code: "keyColumnExcluded", letter });
+  return issues;
+}
+
+/**
+ * Whether the row key identifies each row of the file: the rows where a key column is blank, and
+ * the rows whose key repeats an earlier row's. Both are warnings: the key can be changed later,
+ * and the conversion reports such rows again. Only counts come out, never a value.
+ */
+export function keyIssues(columns: readonly FileColumn[], rowKey: readonly string[]): DraftIssue[] {
+  const keyColumns = rowKey
+    .map((letter) => columns.find((c) => c.letter === letter))
+    .filter((c): c is FileColumn => c !== undefined);
+  if (keyColumns.length === 0) return [];
+  const rows = Math.max(...keyColumns.map((c) => c.values.length));
+  const seen = new Set<string>();
+  let blankRows = 0;
+  let repeated = 0;
+  for (let i = 0; i < rows; i += 1) {
+    const key = keyColumns.map((c) => (c.values[i] ?? "").trim());
+    if (key.some((v) => v === "")) {
+      blankRows += 1;
+      continue;
+    }
+    const text = JSON.stringify(key);
+    if (seen.has(text)) repeated += 1;
+    else seen.add(text);
+  }
+  const issues: DraftIssue[] = [];
+  if (blankRows > 0) issues.push({ severity: "warning", code: "keyBlank", count: blankRows });
+  if (repeated > 0) issues.push({ severity: "warning", code: "keyDuplicate", count: repeated });
   return issues;
 }
 
@@ -172,10 +216,18 @@ export function buildSource(
   now: Date,
 ): Source {
   const timeZone = draft.timeZone.trim();
+  const description = (draft.description ?? "").trim();
   const included = draft.columns.filter((c) => c.included);
+  const id = newId("source");
+  const ids = new Map(included.map((c) => [c.letter, newId("column")]));
+  const rowKey = (draft.rowKey ?? [])
+    .map((letter) => ids.get(letter))
+    .filter((k): k is string => k !== undefined);
   return {
-    id: newId("source"),
+    id,
     name: draft.tableName.trim(),
+    ...(description === "" ? {} : { description }),
+    ...(rowKey.length === 0 ? {} : { rowKey }),
     ...(timeZone !== "" && included.some(needsZone) ? { timeZone } : {}),
     import: {
       fileName: settings.fileName,
@@ -190,7 +242,7 @@ export function buildSource(
     columns: included.map((c, order) => {
       const kept = c.dataType === c.inferred.dataType ? c.inferred : undefined;
       return {
-        id: newId("column"),
+        id: ids.get(c.letter) ?? newId("column"),
         name: c.name,
         ...(c.header !== c.name ? { originalName: c.header } : {}),
         order,

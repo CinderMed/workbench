@@ -1,15 +1,17 @@
 /**
- * The Source tab of the signed-in app (B1–B6): the project's tables, the import of a file (B1–B3),
- * and the column dictionary of each table (B4, B5). Only the signed-in app has it: the local mode opens project files only,
+ * The Source tab of the signed-in app (B1–B6, B11): the project's tables with their description
+ * and row key, the import of a file as a new table (B1–B3), each table's properties and deletion,
+ * and the column dictionary of each table (B4–B6). Only the signed-in app has it: the local mode opens project files only,
  * never data files (ADR-0021).
  */
-import { Alert, Button, Group, Modal, Stack, Table, Text } from "@mantine/core";
+import { ActionIcon, Alert, Button, Group, Menu, Modal, Stack, Table, Text } from "@mantine/core";
 import type { ProjectFile } from "@cindermed/model";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { Loaded, ProjectStore } from "../storage/project-store";
+import type { Loaded, ProjectStore, StoreChange, StoreResult } from "../storage/project-store";
 import { ColumnDictionary } from "./ColumnDictionary";
 import { ImportWizard } from "./ImportWizard";
+import { type TableAction, TableForm } from "./TableForm";
 
 export interface SourcePanelProps {
   readonly project: ProjectFile;
@@ -23,8 +25,43 @@ export interface SourcePanelProps {
 export function SourcePanel({ project, versions, store, onLoaded, canEdit }: SourcePanelProps) {
   const { t } = useTranslation();
   const [importing, setImporting] = useState(false);
-  const [notice, setNotice] = useState<string>();
+  const [notice, setNotice] = useState<{ ok: boolean; text: string }>();
   const [openTable, setOpenTable] = useState<string>();
+  const [action, setAction] = useState<TableAction>();
+  const [busy, setBusy] = useState(false);
+
+  /** Saves a table action's changes and closes its dialog when they are saved. */
+  const save = async (changes: StoreChange[], done: string) => {
+    setBusy(true);
+    let result: StoreResult;
+    try {
+      result = await store.apply(changes);
+    } catch (error) {
+      setBusy(false);
+      setNotice({ ok: false, text: error instanceof Error ? error.message : String(error) });
+      return;
+    }
+    setBusy(false);
+    if (result.ok) {
+      onLoaded(result);
+      setAction(undefined);
+      setNotice({ ok: true, text: done });
+      return;
+    }
+    if (result.reason === "conflict") onLoaded(result.current);
+    setAction(undefined);
+    setNotice({
+      ok: false,
+      text:
+        result.reason === "invalid"
+          ? result.results.map((r) => r.message).join("; ")
+          : result.reason === "conflict"
+            ? t("grid.conflict")
+            : t("grid.notSaved", { message: result.message }),
+    });
+  };
+  const columnName = (source: (typeof project.sources)[number], id: string) =>
+    source.columns.find((c) => c.id === id)?.name ?? id;
   const opened = project.sources.find((s) => s.id === openTable);
   if (opened !== undefined)
     return (
@@ -60,18 +97,20 @@ export function SourcePanel({ project, versions, store, onLoaded, canEdit }: Sou
       </Group>
       {notice !== undefined && (
         <Alert
-          color="green"
+          color={notice.ok ? "green" : "red"}
           withCloseButton
           onClose={() => {
             setNotice(undefined);
           }}
-          title={notice}
+          title={notice.text}
         />
       )}
       <Table aria-label={t("source.list")}>
         <Table.Thead>
           <Table.Tr>
             <Table.Th>{t("source.name")}</Table.Th>
+            <Table.Th>{t("source.description")}</Table.Th>
+            <Table.Th>{t("source.rowKey")}</Table.Th>
             <Table.Th>{t("source.columns")}</Table.Th>
             <Table.Th>{t("source.importedFrom")}</Table.Th>
             <Table.Th />
@@ -81,6 +120,16 @@ export function SourcePanel({ project, versions, store, onLoaded, canEdit }: Sou
           {project.sources.map((s) => (
             <Table.Tr key={s.id}>
               <Table.Td>{s.name}</Table.Td>
+              <Table.Td>
+                <Text size="sm" lineClamp={2}>
+                  {s.description}
+                </Text>
+              </Table.Td>
+              <Table.Td>
+                {(s.rowKey ?? []).length === 0
+                  ? t("source.noRowKey")
+                  : (s.rowKey ?? []).map((id) => columnName(s, id)).join(" + ")}
+              </Table.Td>
               <Table.Td>{s.columns.length}</Table.Td>
               <Table.Td>
                 {s.import?.fileName === undefined
@@ -101,6 +150,38 @@ export function SourcePanel({ project, versions, store, onLoaded, canEdit }: Sou
                 >
                   {t("source.openColumns")}
                 </Button>
+                {canEdit && (
+                  /* As in the source editor: no hiding when detached (jsdom has no layout). */
+                  <Menu position="bottom-end" withinPortal hideDetached={false}>
+                    <Menu.Target>
+                      <ActionIcon
+                        variant="subtle"
+                        aria-label={t("tables.actionsOf", { name: s.name })}
+                      >
+                        ⋯
+                      </ActionIcon>
+                    </Menu.Target>
+                    <Menu.Dropdown>
+                      <Menu.Item
+                        onClick={() => {
+                          setNotice(undefined);
+                          setAction({ kind: "properties", source: s });
+                        }}
+                      >
+                        {t("tables.properties")}
+                      </Menu.Item>
+                      <Menu.Item
+                        color="red"
+                        onClick={() => {
+                          setNotice(undefined);
+                          setAction({ kind: "delete", source: s });
+                        }}
+                      >
+                        {t("editor.delete")}
+                      </Menu.Item>
+                    </Menu.Dropdown>
+                  </Menu>
+                )}
               </Table.Td>
             </Table.Tr>
           ))}
@@ -122,12 +203,37 @@ export function SourcePanel({ project, versions, store, onLoaded, canEdit }: Sou
           onLoaded={onLoaded}
           onImported={(text) => {
             setImporting(false);
-            setNotice(text);
+            setNotice({ ok: true, text });
           }}
           onCancel={() => {
             setImporting(false);
           }}
         />
+      </Modal>
+      <Modal
+        opened={action !== undefined}
+        onClose={() => {
+          setAction(undefined);
+        }}
+        title={
+          action === undefined
+            ? ""
+            : t(`tables.titles.${action.kind}`, { name: action.source.name })
+        }
+      >
+        {action !== undefined && (
+          <TableForm
+            key={`${action.kind}/${action.source.id}`}
+            action={action}
+            project={project}
+            versions={versions}
+            busy={busy}
+            onSave={(changes, done) => void save(changes, done)}
+            onCancel={() => {
+              setAction(undefined);
+            }}
+          />
+        )}
       </Modal>
     </Stack>
   );

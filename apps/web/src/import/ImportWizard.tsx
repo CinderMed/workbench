@@ -68,6 +68,7 @@ import {
   type DraftIssue,
   type ImportSettings,
   buildSource,
+  keyIssues,
   columnDrafts,
   draftIssues,
   fileColumns,
@@ -147,6 +148,8 @@ export function ImportWizard({
   });
   const [tableName, setTableName] = useState("");
   const [timeZone, setTimeZone] = useState("");
+  const [description, setDescription] = useState("");
+  const [rowKey, setRowKey] = useState<string[]>([]);
   const [drafts, setDrafts] = useState<ColumnDraft[]>([]);
   const [fileKind, setFileKind] = useState<"data" | "dictionary" | "codeTable">("data");
   const [codeColumns, setCodeColumns] = useState<CodeColumns>({});
@@ -221,6 +224,7 @@ export function ImportWizard({
 
   const toReview = () => {
     setDrafts(columnDrafts(table.columns));
+    setRowKey([]);
     setSaveError(undefined);
     setStep(2);
   };
@@ -322,11 +326,15 @@ export function ImportWizard({
     setDictChoices((c) => ({ ...c, typeRules: { ...(profile.typeRules ?? {}) } }));
   };
 
-  const draft = { tableName, timeZone, columns: drafts };
-  const issues = draftIssues(
-    draft,
-    project.sources.map((s) => s.name),
-  );
+  const draft = { tableName, timeZone, columns: drafts, description, rowKey };
+  const keyWarnings = useMemo(() => keyIssues(table.columns, rowKey), [table, rowKey]);
+  const issues = [
+    ...draftIssues(
+      draft,
+      project.sources.map((s) => s.name),
+    ),
+    ...keyWarnings,
+  ];
   const errors = issues.filter((i) => i.severity === "error");
   const needsZone = drafts.some((d) => d.included && d.dataType === "dateTime");
   const issueText = (issue: DraftIssue) => {
@@ -335,6 +343,7 @@ export function ImportWizard({
       letter: column?.letter ?? "",
       header: column?.header ?? "",
       name: column?.name ?? "",
+      count: "count" in issue ? issue.count : 0,
     });
   };
   const setDraft = (letter: string, change: Partial<ColumnDraft>) => {
@@ -598,11 +607,28 @@ export function ImportWizard({
           />
         )}
       </Group>
+      <TextInput
+        label={t("import.description")}
+        description={t("import.descriptionHint")}
+        value={description}
+        onChange={(e) => {
+          setDescription(e.currentTarget.value);
+        }}
+      />
       <Text size="sm" c="dimmed">
         {t("import.summary", {
           columns: drafts.filter((d) => d.included).length,
           rows: table.rowCount,
         })}
+      </Text>
+      <Text size="sm">
+        {rowKey.length === 0
+          ? t("import.noRowKey")
+          : t("import.rowKeyIs", {
+              columns: rowKey
+                .map((letter) => drafts.find((d) => d.letter === letter)?.name ?? letter)
+                .join(" + "),
+            })}
       </Text>
       <ScrollArea h={360}>
         <Table aria-label={t("import.columns")} fz="sm">
@@ -612,6 +638,7 @@ export function ImportWizard({
               <Table.Th>{t("import.header")}</Table.Th>
               <Table.Th>{t("import.name")}</Table.Th>
               <Table.Th>{t("import.type")}</Table.Th>
+              <Table.Th>{t("import.key")}</Table.Th>
               <Table.Th>{t("import.notes")}</Table.Th>
             </Table.Tr>
           </Table.Thead>
@@ -667,6 +694,21 @@ export function ImportWizard({
                     />
                   </Table.Td>
                   <Table.Td>
+                    <Checkbox
+                      aria-label={t("import.keyOf", { letter: d.letter })}
+                      checked={rowKey.includes(d.letter)}
+                      disabled={!d.included && !rowKey.includes(d.letter)}
+                      onChange={(e) => {
+                        const checked = e.currentTarget.checked;
+                        setRowKey((current) =>
+                          checked
+                            ? [...current.filter((l) => l !== d.letter), d.letter]
+                            : current.filter((l) => l !== d.letter),
+                        );
+                      }}
+                    />
+                  </Table.Td>
+                  <Table.Td>
                     <Stack gap={2}>
                       {format !== undefined && (
                         <Text size="xs" c="dimmed">
@@ -697,6 +739,9 @@ export function ImportWizard({
         .map((issue) => (
           <Alert key={issue.code} color="red" title={issueText(issue)} />
         ))}
+      {keyWarnings.map((issue) => (
+        <Alert key={issue.code} color="yellow" title={issueText(issue)} />
+      ))}
       {saveError !== undefined && (
         <Alert color="red" title={t("import.saveFailed", { message: saveError })} />
       )}
