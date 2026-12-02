@@ -310,6 +310,9 @@ importers:
       '@cindermed/fhir-defs':
         specifier: workspace:*
         version: link:../../packages/fhir-defs
+      '@cindermed/fml':
+        specifier: workspace:*
+        version: link:../../packages/fml
       '@cindermed/model':
         specifier: workspace:*
         version: link:../../packages/model

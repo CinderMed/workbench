@@ -7,18 +7,25 @@ import {
   Modal,
   NativeSelect,
   NumberInput,
+  Select,
   Stack,
   Table,
   Text,
   TextInput,
+  Textarea,
 } from "@mantine/core";
+import type { FhirDefinitions } from "@cindermed/fhir-defs";
 import { type Instance, type ProjectFile, objectKey } from "@cindermed/model";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { roleName } from "../grid/rows";
 import type { Loaded, ProjectStore, StoreResult } from "../storage/project-store";
 import { describeDiscriminator, rowsUsingSlice, slicePath, withoutSlice } from "../slices/slices";
+import { ROLE_COLOR } from "../theme";
+import type { BrowserDefinitions } from "../validation/index-fetch";
+import { profilesFor, resourceTypes, roleTypeIssue } from "./role-catalog";
 import { defaultIdRule, describeIdRule, nextIndex, rowsUsing } from "./role-defaults";
+import { createWhenText, multiplicityText } from "./role-text";
 
 type Slice = NonNullable<Instance["slices"]>[number];
 
@@ -27,6 +34,8 @@ export interface RolesPanelProps {
   readonly versions: ReadonlyMap<string, string>;
   readonly store: Pick<ProjectStore, "apply" | "newId">;
   readonly onLoaded: (loaded: Loaded) => void;
+  /** The FHIR definitions: resource types and profiles to choose from (C1). */
+  readonly definitions?: () => Promise<BrowserDefinitions>;
 }
 
 interface Form {
@@ -38,17 +47,32 @@ interface Form {
   /** Whether the index was typed by hand (otherwise it follows the resource type). */
   readonly indexTouched: boolean;
   readonly label: string;
+  readonly description: string;
+  /** The profile's canonical URL, or empty for the base resource. */
+  readonly profile: string;
   readonly sourceId: string;
   readonly error?: string;
 }
 
 /**
- * The minimal role editor (#174): create, edit and delete roles with their resource type, index,
- * label and table, and a default id rule from the table's row key; the role's named slices (D4),
- * added from the path picker, are listed and can be deleted. The rest of a role is module 6.
+ * The roles of the project (C1, #27; screen 6): each role's resource type (from the FHIR version's
+ * list), index, label, optional profile, description and table, with a default id rule from the
+ * table's row key, and how many resources it makes and when. The role's named slices (D4), added
+ * from the path picker, are listed and can be deleted.
  */
-export function RolesPanel({ project, versions, store, onLoaded }: RolesPanelProps) {
+export function RolesPanel({ project, versions, store, onLoaded, definitions }: RolesPanelProps) {
   const { t } = useTranslation();
+  const [defs, setDefs] = useState<FhirDefinitions>();
+  useEffect(() => {
+    let current = true;
+    void definitions?.().then((found) => {
+      if (current && "defs" in found) setDefs(found.defs);
+    });
+    return () => {
+      current = false;
+    };
+  }, [definitions]);
+  const [filter, setFilter] = useState("");
   const [form, setForm] = useState<Form | undefined>();
   const [deleting, setDeleting] = useState<Instance | undefined>();
   const [deletingSlice, setDeletingSlice] = useState<
@@ -56,6 +80,14 @@ export function RolesPanel({ project, versions, store, onLoaded }: RolesPanelPro
   >();
   const [notice, setNotice] = useState<string | undefined>();
   const sources = new Map(project.sources.map((s) => [s.id, s.name]));
+  const needle = filter.trim().toLowerCase();
+  const shown = project.instances.filter(
+    (role) =>
+      needle === "" ||
+      [roleName(role), role.description ?? "", sources.get(role.sourceId) ?? ""].some((text) =>
+        text.toLowerCase().includes(needle),
+      ),
+  );
 
   const failure = (result: Exclude<StoreResult, { ok: true }>): string => {
     if (result.reason === "invalid") return result.results.map((r) => r.message).join("; ");
@@ -68,7 +100,15 @@ export function RolesPanel({ project, versions, store, onLoaded }: RolesPanelPro
 
   const openNew = () => {
     const sourceId = project.sources[0].id;
-    setForm({ resourceType: "", index: 0, indexTouched: false, label: "", sourceId });
+    setForm({
+      resourceType: "",
+      index: 0,
+      indexTouched: false,
+      label: "",
+      description: "",
+      profile: "",
+      sourceId,
+    });
   };
   const openEdit = (role: Instance) => {
     setForm({
@@ -77,7 +117,23 @@ export function RolesPanel({ project, versions, store, onLoaded }: RolesPanelPro
       index: role.index,
       indexTouched: true,
       label: role.label ?? "",
+      description: role.description ?? "",
+      profile: role.profile ?? "",
       sourceId: role.sourceId,
+    });
+  };
+
+  /** A new resource type: the index follows it until typed by hand; a profile of another type goes. */
+  const chooseType = (resourceType: string) => {
+    if (form === undefined) return;
+    const profileType = form.profile === "" ? undefined : defs?.entry(form.profile)?.type;
+    setForm({
+      ...form,
+      resourceType,
+      ...(profileType !== undefined && profileType !== resourceType.trim() ? { profile: "" } : {}),
+      ...(form.indexTouched
+        ? {}
+        : { index: nextIndex(project, resourceType.trim(), form.role?.id) }),
     });
   };
 
@@ -89,11 +145,20 @@ export function RolesPanel({ project, versions, store, onLoaded }: RolesPanelPro
     const current = { ...form, index: form.index };
     const resourceType = current.resourceType.trim();
     const label = current.label.trim();
+    const description = current.description.trim();
+    const profile = current.profile.trim();
+    const issue = roleTypeIssue(defs, resourceType, profile);
+    if (issue !== undefined) {
+      setForm({ ...form, error: t(`roles.issues.${issue}`, { type: resourceType }) });
+      return;
+    }
     const fields = {
       resourceType,
       index: current.index,
       sourceId: current.sourceId,
       ...(label === "" ? {} : { label }),
+      ...(description === "" ? {} : { description }),
+      ...(profile === "" ? {} : { profile }),
     };
     const role = current.role;
     let result: StoreResult;
@@ -115,6 +180,8 @@ export function RolesPanel({ project, versions, store, onLoaded }: RolesPanelPro
       const updated: Instance = { ...role, ...fields };
       // An emptied label and a dropped id rule are removed, not kept from before.
       if (label === "") delete updated.label;
+      if (description === "") delete updated.description;
+      if (profile === "") delete updated.profile;
       if (idRule === undefined) delete updated.idRule;
       else updated.idRule = idRule;
       const version = versions.get(objectKey("instance", role.id));
@@ -171,7 +238,17 @@ export function RolesPanel({ project, versions, store, onLoaded }: RolesPanelPro
         <Text c="dimmed" size="sm">
           {t("roles.explanation")}
         </Text>
-        <Button onClick={openNew}>{t("roles.add")}</Button>
+        <Group gap="xs">
+          <TextInput
+            aria-label={t("roles.filter")}
+            placeholder={t("roles.filter")}
+            value={filter}
+            onChange={(e) => {
+              setFilter(e.currentTarget.value);
+            }}
+          />
+          <Button onClick={openNew}>{t("roles.add")}</Button>
+        </Group>
       </Group>
       {notice !== undefined && (
         <Alert
@@ -191,7 +268,10 @@ export function RolesPanel({ project, versions, store, onLoaded }: RolesPanelPro
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t("roles.column.role")}</Table.Th>
+              <Table.Th>{t("roles.column.type")}</Table.Th>
               <Table.Th>{t("roles.column.table")}</Table.Th>
+              <Table.Th>{t("roles.column.multiplicity")}</Table.Th>
+              <Table.Th>{t("roles.column.createWhen")}</Table.Th>
               <Table.Th>{t("roles.column.idRule")}</Table.Th>
               <Table.Th>{t("roles.column.slices")}</Table.Th>
               <Table.Th>{t("roles.column.rows")}</Table.Th>
@@ -199,10 +279,39 @@ export function RolesPanel({ project, versions, store, onLoaded }: RolesPanelPro
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {project.instances.map((role) => (
+            {shown.map((role) => (
               <Table.Tr key={role.id}>
-                <Table.Td>{roleName(role)}</Table.Td>
+                <Table.Td>
+                  <Text span size="sm" ff="monospace" c={ROLE_COLOR}>
+                    {roleName(role)}
+                  </Text>
+                  {role.description !== undefined && (
+                    <Text size="xs" c="dimmed" lineClamp={2}>
+                      {role.description}
+                    </Text>
+                  )}
+                </Table.Td>
+                <Table.Td>
+                  {role.resourceType}
+                  {role.profile !== undefined && (
+                    <Text size="xs" c="dimmed" title={role.profile}>
+                      {defs?.entry(role.profile)?.name ?? role.profile}
+                    </Text>
+                  )}
+                </Table.Td>
                 <Table.Td>{sources.get(role.sourceId) ?? t("roles.tableMissing")}</Table.Td>
+                <Table.Td>
+                  {t(`roles.multiplicity.${multiplicityText(project, role).kind}`, {
+                    ...multiplicityText(project, role),
+                  })}
+                </Table.Td>
+                <Table.Td style={{ fontFamily: "var(--mantine-font-family-monospace)" }}>
+                  {createWhenText(project, role) ?? (
+                    <Text span size="sm" c="dimmed">
+                      {t("roles.always")}
+                    </Text>
+                  )}
+                </Table.Td>
                 <Table.Td style={{ fontFamily: "var(--mantine-font-family-monospace)" }}>
                   {describeIdRule(project, role.idRule) ?? t("roles.noIdRule")}
                 </Table.Td>
@@ -289,23 +398,33 @@ export function RolesPanel({ project, versions, store, onLoaded }: RolesPanelPro
             }}
           >
             <Stack gap="sm">
-              <TextInput
-                label={t("roles.field.resourceType")}
-                description={t("roles.field.resourceTypeHint")}
-                required
-                data-autofocus
-                value={form.resourceType}
-                onChange={(event) => {
-                  const resourceType = event.currentTarget.value;
-                  setForm({
-                    ...form,
-                    resourceType,
-                    ...(form.indexTouched
-                      ? {}
-                      : { index: nextIndex(project, resourceType.trim(), form.role?.id) }),
-                  });
-                }}
-              />
+              {defs === undefined ? (
+                <TextInput
+                  label={t("roles.field.resourceType")}
+                  description={t("roles.field.resourceTypeHint")}
+                  required
+                  data-autofocus
+                  value={form.resourceType}
+                  onChange={(event) => {
+                    chooseType(event.currentTarget.value);
+                  }}
+                />
+              ) : (
+                <Select
+                  label={t("roles.field.resourceType")}
+                  description={t("roles.field.resourceTypeList", { version: defs.fhirVersion })}
+                  withAsterisk
+                  searchable
+                  data-autofocus
+                  data={resourceTypes(defs)}
+                  value={form.resourceType === "" ? null : form.resourceType}
+                  onChange={(value) => {
+                    chooseType(value ?? "");
+                  }}
+                  nothingFoundMessage={t("roles.field.noType")}
+                  comboboxProps={{ withinPortal: false, hideDetached: false }}
+                />
+              )}
               <NumberInput
                 label={t("roles.field.index")}
                 min={0}
@@ -324,6 +443,48 @@ export function RolesPanel({ project, versions, store, onLoaded }: RolesPanelPro
                 value={form.label}
                 onChange={(event) => {
                   setForm({ ...form, label: event.currentTarget.value });
+                }}
+              />
+              {defs === undefined ? (
+                <TextInput
+                  label={t("roles.field.profile")}
+                  description={t("roles.field.profileHint")}
+                  value={form.profile}
+                  onChange={(event) => {
+                    setForm({ ...form, profile: event.currentTarget.value });
+                  }}
+                />
+              ) : (
+                <Select
+                  label={t("roles.field.profile")}
+                  description={t("roles.field.profileListHint")}
+                  clearable
+                  searchable
+                  placeholder={t("roles.field.baseResource")}
+                  data={[
+                    ...profilesFor(defs, form.resourceType).map((p) => ({
+                      value: p.url,
+                      label: `${p.name} (${p.package})`,
+                    })),
+                    // A profile kept from before that the definitions do not have.
+                    ...(form.profile !== "" &&
+                    !profilesFor(defs, form.resourceType).some((p) => p.url === form.profile)
+                      ? [{ value: form.profile, label: form.profile }]
+                      : []),
+                  ]}
+                  value={form.profile === "" ? null : form.profile}
+                  onChange={(value) => {
+                    setForm({ ...form, profile: value ?? "" });
+                  }}
+                  comboboxProps={{ withinPortal: false, hideDetached: false }}
+                />
+              )}
+              <Textarea
+                label={t("roles.field.description")}
+                rows={2}
+                value={form.description}
+                onChange={(event) => {
+                  setForm({ ...form, description: event.currentTarget.value });
                 }}
               />
               <NativeSelect

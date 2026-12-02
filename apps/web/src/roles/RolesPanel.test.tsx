@@ -10,6 +10,8 @@ import { createI18n } from "../i18n";
 import { blobAccess } from "../storage/file-access";
 import { LocalFileStore } from "../storage/local-file-store";
 import type { Loaded } from "../storage/project-store";
+import type { BrowserDefinitions } from "../validation/index-fetch";
+import { syntheticDefinitions } from "../validation/synthetic-definitions";
 import { RolesPanel } from "./RolesPanel";
 
 afterEach(cleanup);
@@ -28,7 +30,7 @@ function initLike(withRowKey: boolean): ProjectFile {
   return { ...project, sources: [source], instances: [], mappings: [], valueMaps: [] };
 }
 
-async function renderPanel(project: ProjectFile) {
+async function renderPanel(project: ProjectFile, definitions?: () => Promise<BrowserDefinitions>) {
   const store = new LocalFileStore(
     blobAccess({ name: "p.json", text: () => Promise.resolve(JSON.stringify(project)) }),
     // The first id is fixed for the tests that read it; later ones differ.
@@ -50,6 +52,7 @@ async function renderPanel(project: ProjectFile) {
           latest = next;
           setState(next);
         }}
+        {...(definitions === undefined ? {} : { definitions })}
       />
     );
   }
@@ -73,6 +76,65 @@ async function fillRole(type: string, label: string) {
 }
 
 describe("RolesPanel", () => {
+  it("chooses the type and profile from the FHIR definitions, with a description (C1, #27)", async () => {
+    const synthetic = syntheticDefinitions({ withProfile: true });
+    const { latest } = await renderPanel(initLike(true), () => Promise.resolve(synthetic));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Add role" }));
+    const dialog = await screen.findByRole("dialog");
+    // The type comes from the list of the project's FHIR version.
+    const type = await within(dialog).findByRole("combobox", { name: /Resource type/ });
+    expect(within(dialog).getByText("The resource types of FHIR 4.0.1")).toBeTruthy();
+    await user.type(type, "Pat");
+    await user.click(await within(dialog).findByRole("option", { name: "Patient" }));
+    await user.click(within(dialog).getByRole("combobox", { name: /^Profile/ }));
+    await user.click(
+      await within(dialog).findByRole("option", { name: "ExamplePatient (example.ig#1.0.0)" }),
+    );
+    await user.type(within(dialog).getByLabelText("Label"), "patient");
+    await user.type(within(dialog).getByLabelText("Description"), "One per patient.");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(latest().project.instances).toHaveLength(1);
+    });
+    expect(latest().project.instances[0]).toMatchObject({
+      resourceType: "Patient",
+      profile: "http://example.org/fhir/StructureDefinition/example-patient",
+      description: "One per patient.",
+    });
+    const table = screen.getByRole("table", { name: "Roles" });
+    expect(within(table).getByText("ExamplePatient")).toBeTruthy();
+    expect(within(table).getByText("1 per row")).toBeTruthy();
+    expect(within(table).getByText("always")).toBeTruthy();
+    expect(within(table).getByText("One per patient.")).toBeTruthy();
+  });
+
+  it("refuses a resource type the FHIR version does not have", async () => {
+    const synthetic = syntheticDefinitions();
+    const { latest } = await renderPanel(initLike(true), () => Promise.resolve(synthetic));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Add role" }));
+    const dialog = await screen.findByRole("dialog");
+    const type = await within(dialog).findByRole("combobox", { name: /Resource type/ });
+    await user.type(type, "Patiente");
+    expect(await within(dialog).findByText("No resource type with this name")).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(await within(dialog).findByText("Choose the resource type.")).toBeTruthy();
+    expect(latest().project.instances).toHaveLength(0);
+  });
+
+  it("shows each role's type, multiplicity and creation condition, and filters them", async () => {
+    await renderPanel(load(metastraProject));
+    const table = screen.getByRole("table", { name: "Roles" });
+    const visit = within(table).getByText("Encounter[0] · first visit").closest("tr");
+    if (visit === null) throw new Error("no row");
+    expect(within(visit).getByText("1 per patient_id + encounter_fo")).toBeTruthy();
+    expect(within(visit).getAllByRole("cell")[4]?.textContent).toMatch(/encounter_fo/);
+    await userEvent.type(screen.getByLabelText("Filter roles"), "osteo");
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+    expect(within(table).getAllByText(/osteoporosis/).length).toBeGreaterThan(0);
+  });
+
   it("creates the first role of a project from cindermed init, with the defaults", async () => {
     const { latest } = await renderPanel(initLike(true));
     expect(screen.getByText("No roles yet: add one to start mapping.")).toBeTruthy();
