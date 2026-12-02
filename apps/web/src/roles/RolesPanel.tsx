@@ -26,6 +26,16 @@ import type { BrowserDefinitions } from "../validation/index-fetch";
 import { profilesFor, resourceTypes, roleTypeIssue } from "./role-catalog";
 import { defaultIdRule, describeIdRule, nextIndex, rowsUsing } from "./role-defaults";
 import { createWhenText, multiplicityText } from "./role-text";
+import { type Behaviour, RoleBehaviour } from "./RoleBehaviour";
+import {
+  conditionOfGuided,
+  guidedOf,
+  multiplicityForm,
+  multiplicityIssue,
+  multiplicityOf,
+  proposedContext,
+  ruleIssue,
+} from "./role-behaviour";
 
 type Slice = NonNullable<Instance["slices"]>[number];
 
@@ -51,6 +61,10 @@ interface Form {
   /** The profile's canonical URL, or empty for the base resource. */
   readonly profile: string;
   readonly sourceId: string;
+  /** Multiplicity, context and creation condition (C2–C4). */
+  readonly behaviour: Behaviour;
+  /** Whether the context was chosen by hand (otherwise a new role's follows its type). */
+  readonly contextTouched: boolean;
   readonly error?: string;
 }
 
@@ -108,6 +122,13 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
       description: "",
       profile: "",
       sourceId,
+      behaviour: {
+        multiplicity: { kind: "perRow", groupBy: [] },
+        patient: "",
+        encounter: "",
+        guided: { combine: "all", rules: [] },
+      },
+      contextTouched: false,
     });
   };
   const openEdit = (role: Instance) => {
@@ -120,6 +141,13 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
       description: role.description ?? "",
       profile: role.profile ?? "",
       sourceId: role.sourceId,
+      behaviour: {
+        multiplicity: multiplicityForm(role.multiplicity),
+        patient: role.context?.patientInstanceId ?? "",
+        encounter: role.context?.encounterInstanceId ?? "",
+        guided: guidedOf(role.createWhen),
+      },
+      contextTouched: true,
     });
   };
 
@@ -134,6 +162,16 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
       ...(form.indexTouched
         ? {}
         : { index: nextIndex(project, resourceType.trim(), form.role?.id) }),
+      // A new role's context follows its type until chosen by hand (C3).
+      ...(form.contextTouched
+        ? {}
+        : {
+            behaviour: {
+              ...form.behaviour,
+              patient: proposedContext(project, resourceType.trim()).patientInstanceId ?? "",
+              encounter: proposedContext(project, resourceType.trim()).encounterInstanceId ?? "",
+            },
+          }),
     });
   };
 
@@ -152,6 +190,24 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
       setForm({ ...form, error: t(`roles.issues.${issue}`, { type: resourceType }) });
       return;
     }
+    const table = project.sources.find((s) => s.id === current.sourceId);
+    const { behaviour } = current;
+    if (
+      multiplicityIssue(behaviour.multiplicity, table) !== undefined ||
+      (behaviour.guided?.rules ?? []).some((r) => ruleIssue(r, table) !== undefined)
+    ) {
+      setForm({ ...form, error: t("roles.behaviour.fixFirst") });
+      return;
+    }
+    const context = {
+      ...(behaviour.patient === "" ? {} : { patientInstanceId: behaviour.patient }),
+      ...(behaviour.encounter === "" ? {} : { encounterInstanceId: behaviour.encounter }),
+    };
+    // A condition beyond the guide is kept as it is.
+    const createWhen =
+      behaviour.guided === undefined
+        ? current.role?.createWhen
+        : conditionOfGuided(behaviour.guided);
     const fields = {
       resourceType,
       index: current.index,
@@ -159,6 +215,9 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
       ...(label === "" ? {} : { label }),
       ...(description === "" ? {} : { description }),
       ...(profile === "" ? {} : { profile }),
+      multiplicity: multiplicityOf(behaviour.multiplicity),
+      ...(Object.keys(context).length === 0 ? {} : { context }),
+      ...(createWhen === undefined ? {} : { createWhen }),
     };
     const role = current.role;
     let result: StoreResult;
@@ -167,7 +226,6 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
       const created: Instance = {
         id: store.newId("instance"),
         ...fields,
-        multiplicity: { kind: "perRow" },
         ...(idRule === undefined ? {} : { idRule }),
       };
       result = await store.apply([{ op: "create", kind: "instance", value: created }]);
@@ -182,6 +240,8 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
       if (label === "") delete updated.label;
       if (description === "") delete updated.description;
       if (profile === "") delete updated.profile;
+      if (Object.keys(context).length === 0) delete updated.context;
+      if (createWhen === undefined) delete updated.createWhen;
       if (idRule === undefined) delete updated.idRule;
       else updated.idRule = idRule;
       const version = versions.get(objectKey("instance", role.id));
@@ -381,6 +441,7 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
 
       <Modal
         opened={form !== undefined}
+        size="lg"
         onClose={() => {
           setForm(undefined);
         }}
@@ -508,6 +569,25 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
                     ) ?? t("roles.noRowKey"))
                   : t("roles.idRuleKept")}
               </Text>
+              <RoleBehaviour
+                project={project}
+                roleId={form.role?.id}
+                source={project.sources.find((s) => s.id === form.sourceId)}
+                value={form.behaviour}
+                {...(form.role === undefined
+                  ? {}
+                  : { keptCondition: createWhenText(project, form.role) ?? "" })}
+                onChange={(behaviour) => {
+                  setForm({
+                    ...form,
+                    behaviour,
+                    contextTouched:
+                      form.contextTouched ||
+                      behaviour.patient !== form.behaviour.patient ||
+                      behaviour.encounter !== form.behaviour.encounter,
+                  });
+                }}
+              />
               {form.error !== undefined && <Alert color="red">{form.error}</Alert>}
               <Group justify="flex-end">
                 <Button
