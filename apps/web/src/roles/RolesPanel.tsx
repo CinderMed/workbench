@@ -27,6 +27,17 @@ import { profilesFor, resourceTypes, roleTypeIssue } from "./role-catalog";
 import { defaultIdRule, describeIdRule, nextIndex, rowsUsing } from "./role-defaults";
 import { createWhenText, multiplicityText } from "./role-text";
 import { type Behaviour, RoleBehaviour } from "./RoleBehaviour";
+import { RoleValuesIds } from "./RoleValuesIds";
+import {
+  type FixedDraft,
+  type IdRuleForm,
+  fixedDraftOf,
+  fixedIssues,
+  fixedValuesOf,
+  idRuleFormOf,
+  idRuleIssues,
+  idRuleOf,
+} from "./role-values-ids";
 import {
   conditionOfGuided,
   guidedOf,
@@ -65,6 +76,14 @@ interface Form {
   readonly behaviour: Behaviour;
   /** Whether the context was chosen by hand (otherwise a new role's follows its type). */
   readonly contextTouched: boolean;
+  /** Fixed values (C5). */
+  readonly fixed: readonly FixedDraft[];
+  /** The id rule as edited (C6); used once `idRuleFollows` is false. */
+  readonly idRule: IdRuleForm;
+  /** Whether the id rule is the default one, following the type, index and table. */
+  readonly idRuleFollows: boolean;
+  /** Whether the id rule was edited here; otherwise the role's own is saved back unchanged. */
+  readonly idRuleEdited: boolean;
   readonly error?: string;
 }
 
@@ -129,6 +148,10 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
         guided: { combine: "all", rules: [] },
       },
       contextTouched: false,
+      fixed: [],
+      idRule: idRuleFormOf(undefined),
+      idRuleFollows: true,
+      idRuleEdited: false,
     });
   };
   const openEdit = (role: Instance) => {
@@ -148,6 +171,13 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
         guided: guidedOf(role.createWhen),
       },
       contextTouched: true,
+      fixed: (role.fixedValues ?? []).map(fixedDraftOf),
+      idRule: idRuleFormOf(role.idRule),
+      // The id rule follows the role while it is still the default one.
+      idRuleFollows:
+        JSON.stringify(role.idRule) ===
+        JSON.stringify(defaultIdRule(project, role.sourceId, role.resourceType, role.index)),
+      idRuleEdited: false,
     });
   };
 
@@ -175,6 +205,19 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
     });
   };
 
+  /** The id rule shown: the default one while it follows the role, else the one edited. */
+  const shownIdRule = (form: Form): IdRuleForm =>
+    form.idRuleFollows
+      ? idRuleFormOf(
+          defaultIdRule(
+            project,
+            form.sourceId,
+            form.resourceType.trim(),
+            form.index === "" ? 0 : form.index,
+          ),
+        )
+      : form.idRule;
+
   const save = async (form: Form) => {
     if (form.index === "") {
       setForm({ ...form, error: t("roles.indexRequired") });
@@ -192,9 +235,16 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
     }
     const table = project.sources.find((s) => s.id === current.sourceId);
     const { behaviour } = current;
+    const idRule = current.idRuleFollows
+      ? defaultIdRule(project, current.sourceId, resourceType, current.index)
+      : current.idRuleEdited
+        ? idRuleOf(current.idRule)
+        : current.role?.idRule;
     if (
       multiplicityIssue(behaviour.multiplicity, table) !== undefined ||
-      (behaviour.guided?.rules ?? []).some((r) => ruleIssue(r, table) !== undefined)
+      (behaviour.guided?.rules ?? []).some((r) => ruleIssue(r, table) !== undefined) ||
+      fixedIssues(current.fixed).some((i) => i !== undefined) ||
+      (current.idRuleEdited && idRuleIssues(current.idRule, table).length > 0)
     ) {
       setForm({ ...form, error: t("roles.behaviour.fixFirst") });
       return;
@@ -218,23 +268,15 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
       multiplicity: multiplicityOf(behaviour.multiplicity),
       ...(Object.keys(context).length === 0 ? {} : { context }),
       ...(createWhen === undefined ? {} : { createWhen }),
+      ...(current.fixed.length === 0 ? {} : { fixedValues: fixedValuesOf(current.fixed) }),
+      ...(idRule === undefined ? {} : { idRule }),
     };
     const role = current.role;
     let result: StoreResult;
     if (role === undefined) {
-      const idRule = defaultIdRule(project, current.sourceId, resourceType, current.index);
-      const created: Instance = {
-        id: store.newId("instance"),
-        ...fields,
-        ...(idRule === undefined ? {} : { idRule }),
-      };
+      const created: Instance = { id: store.newId("instance"), ...fields };
       result = await store.apply([{ op: "create", kind: "instance", value: created }]);
     } else {
-      // The id rule follows the role while it is still the default one.
-      const before = defaultIdRule(project, role.sourceId, role.resourceType, role.index);
-      const isDefault = JSON.stringify(role.idRule) === JSON.stringify(before);
-      const after = defaultIdRule(project, current.sourceId, resourceType, current.index);
-      const idRule = isDefault ? after : role.idRule;
       const updated: Instance = { ...role, ...fields };
       // An emptied label and a dropped id rule are removed, not kept from before.
       if (label === "") delete updated.label;
@@ -242,8 +284,8 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
       if (profile === "") delete updated.profile;
       if (Object.keys(context).length === 0) delete updated.context;
       if (createWhen === undefined) delete updated.createWhen;
+      if (current.fixed.length === 0) delete updated.fixedValues;
       if (idRule === undefined) delete updated.idRule;
-      else updated.idRule = idRule;
       const version = versions.get(objectKey("instance", role.id));
       result = await store.apply([
         {
@@ -556,19 +598,6 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
                   setForm({ ...form, sourceId: event.currentTarget.value });
                 }}
               />
-              <Text size="sm" c="dimmed">
-                {form.role === undefined
-                  ? (describeIdRule(
-                      project,
-                      defaultIdRule(
-                        project,
-                        form.sourceId,
-                        form.resourceType.trim(),
-                        form.index === "" ? 0 : form.index,
-                      ),
-                    ) ?? t("roles.noRowKey"))
-                  : t("roles.idRuleKept")}
-              </Text>
               <RoleBehaviour
                 project={project}
                 roleId={form.role?.id}
@@ -588,6 +617,40 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
                   });
                 }}
               />
+              <RoleValuesIds
+                project={project}
+                role={{
+                  id: form.role?.id ?? "ins_new",
+                  resourceType:
+                    form.resourceType.trim() === "" ? "Basic" : form.resourceType.trim(),
+                  index: form.index === "" ? 0 : form.index,
+                  sourceId: form.sourceId,
+                  multiplicity: { kind: "perRow" },
+                  ...(form.role?.slices === undefined ? {} : { slices: form.role.slices }),
+                }}
+                source={project.sources.find((s) => s.id === form.sourceId)}
+                fixed={form.fixed}
+                idRule={shownIdRule(form)}
+                {...(definitions === undefined ? {} : { definitions })}
+                onFixed={(fixed) => {
+                  setForm({ ...form, fixed });
+                }}
+                onIdRule={(idRule) => {
+                  setForm({ ...form, idRule, idRuleFollows: false, idRuleEdited: true });
+                }}
+              />
+              {form.idRuleFollows && (
+                <Text size="xs" c="dimmed">
+                  {defaultIdRule(
+                    project,
+                    form.sourceId,
+                    form.resourceType.trim(),
+                    form.index === "" ? 0 : form.index,
+                  ) === undefined
+                    ? t("roles.noRowKey")
+                    : t("roles.idRuleKept")}
+                </Text>
+              )}
               {form.error !== undefined && <Alert color="red">{form.error}</Alert>}
               <Group justify="flex-end">
                 <Button

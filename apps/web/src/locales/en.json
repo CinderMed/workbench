@@ -142,8 +142,8 @@
       "baseResource": "The base resource",
       "description": "Description"
     },
-    "noRowKey": "The table has no row key yet, so the role gets no id rule: it is added with the row key.",
-    "idRuleKept": "The id rule follows the type, index and table while it is the default one.",
+    "noRowKey": "The table has no row key yet, so the role gets no id rule: it follows the row key once there is one, until you set one by hand.",
+    "idRuleKept": "This is the default id rule: it follows the role's type, index and table until you change it.",
     "cancel": "Cancel",
     "save": "Save",
     "noSlices": "none",
@@ -211,6 +211,57 @@
         "valueRepeated": "A value is repeated."
       },
       "fixFirst": "Fix the multiplicity and the rules first."
+    },
+    "fixed": {
+      "title": "Fixed values",
+      "none": "No fixed values: constant elements of every resource of the role, such as status = final.",
+      "one": "Fixed value {{n}}",
+      "path": "Element",
+      "choose": "Choose…",
+      "choosePath": "Choose the element of fixed value {{n}}",
+      "type": "Value type",
+      "remove": "Remove fixed value {{n}}",
+      "kept": "A quantity, kept as it is.",
+      "notChecked": "not checked",
+      "add": "+ Fixed value",
+      "issues": {
+        "pathMissing": "Give the element.",
+        "pathRepeated": "Another fixed value has the same element.",
+        "typeUnsupported": "Choose a value type."
+      }
+    },
+    "ids": {
+      "enabled": "Give the resources an id rule",
+      "hint": "Stable ids, the same every time the data is converted, so resources are not duplicated (C6).",
+      "literals": "Fixed text (first in the id)",
+      "literal": "Fixed text {{n}}",
+      "removeLiteral": "Remove fixed text {{n}}",
+      "addLiteral": "+ Fixed text",
+      "columns": "Key columns, in order",
+      "addColumn": "+ Key column",
+      "otherTable": "a column of another table",
+      "up": "Move {{name}} up",
+      "down": "Move {{name}} down",
+      "removeColumn": "Remove {{name}}",
+      "separator": "Separator",
+      "encoding": "How the column values are written",
+      "hash": "hashed",
+      "sanitize": "readable",
+      "hashLength": "Hash length",
+      "preview_one": "Ids: {{id}} ({{count}} character)",
+      "preview_other": "Ids: {{id}} ({{count}} characters)",
+      "previewAtLeast_one": "Ids: {{id}} (at least {{count}} character)",
+      "previewAtLeast_other": "Ids: {{id}} (at least {{count}} characters)",
+      "sanitizeWarning": "Readable ids carry the data values themselves: use hashed ids for anything that identifies a patient.",
+      "issues": {
+        "noParts": "Add fixed text or a key column.",
+        "literalInvalid": "Fixed text uses only letters, digits, '-' and '.', and is not empty.",
+        "separatorInvalid": "The separator uses only letters, digits, '-' and '.', and is not empty.",
+        "columnOtherTable": "A key column is not in the role's table.",
+        "columnRepeated": "A key column is there twice.",
+        "hashLengthInvalid": "The hash length is between 16 and 40.",
+        "tooLong": "The ids would be longer than the FHIR limit of 64 characters."
+      }
     }
   },
   "validation": {
