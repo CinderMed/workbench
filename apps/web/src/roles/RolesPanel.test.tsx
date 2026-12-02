@@ -165,6 +165,84 @@ describe("multiplicity, context and creation condition (C2–C4, #28–#30)", ()
   });
 });
 
+describe("fixed values and id rules (C5, C6, #31, #32)", () => {
+  const fixture = load(metastraProject);
+  const fixtureRole = (id: string) => {
+    const found = fixture.instances.find((i) => i.id === id);
+    if (found === undefined) throw new Error("fixture changed");
+    return found;
+  };
+
+  it("builds the Metastra haemoglobin role's fixed values and id rule", async () => {
+    const project = load(metastraProject);
+    project.instances = [fixtureRole("ins_patient0"), fixtureRole("ins_encounter0")];
+    project.mappings = [];
+    project.valueMaps = [];
+    const { latest } = await renderPanel(project);
+    const { user, dialog } = await fillRole("Observation", "haemoglobin");
+    const index = within(dialog).getByLabelText("Index");
+    await user.clear(index);
+    await user.type(index, "1");
+
+    await user.click(within(dialog).getByRole("button", { name: "+ Fixed value" }));
+    const status = within(dialog).getByRole("group", { name: "Fixed value 1" });
+    await user.type(within(status).getByLabelText("Element"), "status");
+    await user.type(within(status).getByLabelText(/^Value \(code\)/), "final");
+    await user.click(within(dialog).getByRole("button", { name: "+ Fixed value" }));
+    const code = within(dialog).getByRole("group", { name: "Fixed value 2" });
+    await user.type(within(code).getByLabelText("Element"), "code");
+    await user.selectOptions(within(code).getByLabelText("Value type"), "CodeableConcept");
+    await user.type(within(code).getByLabelText(/^Code system/), "http://snomed.info/sct");
+    await user.type(within(code).getByLabelText(/^Code\s*\*?$/), "38082009");
+    expect(within(code).getByText("not checked")).toBeTruthy();
+
+    // The id rule: from the default (role name and row key) to the fixture's.
+    expect(within(dialog).getByTestId("id-preview").textContent).toBe(
+      "Ids: observation1-<24 hex: patient_id> (37 characters)",
+    );
+    const literal = within(dialog).getByLabelText("Fixed text 1");
+    await user.clear(literal);
+    await user.type(literal, "obs hb");
+    expect(
+      within(dialog).getByText(/Fixed text uses only letters, digits, '-' and '.'/),
+    ).toBeTruthy();
+    await user.clear(literal);
+    await user.type(literal, "obs-hb");
+    await user.selectOptions(within(dialog).getByLabelText("+ Key column"), "col_encounter_fo");
+    expect(within(dialog).getByTestId("id-preview").textContent).toBe(
+      "Ids: obs-hb-<24 hex: patient_id + encounter_fo> (31 characters)",
+    );
+    await user.click(within(dialog).getByText("readable"));
+    expect(within(dialog).getByText(/Readable ids carry the data values/)).toBeTruthy();
+    await user.click(within(dialog).getByText("hashed"));
+
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(latest().project.instances).toHaveLength(3);
+    });
+    const saved = latest().project.instances[2];
+    const hb = fixtureRole("ins_obs1");
+    expect(saved?.fixedValues).toEqual(hb.fixedValues);
+    expect(saved?.idRule).toEqual({ parts: hb.idRule?.parts });
+  }, 60_000);
+
+  it("saves a role's fixed values and id rule back unchanged when not edited", async () => {
+    const project = load(metastraProject);
+    const { latest } = await renderPanel(project);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /^Edit Encounter\[0\]/ }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByLabelText("Label"), " (FO)");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(latest().project.instances[1]?.label).toBe("first visit (FO)");
+    });
+    const visit = fixtureRole("ins_encounter0");
+    expect(latest().project.instances[1]?.fixedValues).toEqual(visit.fixedValues);
+    expect(latest().project.instances[1]?.idRule).toEqual(visit.idRule);
+  });
+});
+
 describe("RolesPanel", () => {
   it("chooses the type and profile from the FHIR definitions, with a description (C1, #27)", async () => {
     const synthetic = syntheticDefinitions({ withProfile: true });
@@ -229,7 +307,10 @@ describe("RolesPanel", () => {
     const { latest } = await renderPanel(initLike(true));
     expect(screen.getByText("No roles yet: add one to start mapping.")).toBeTruthy();
     const { user, dialog } = await fillRole("Patient", "patient");
-    expect(within(dialog).getByText("patient0-<patient_id>")).toBeTruthy();
+    // The default id rule: the role's name, then the hashed row key (C6).
+    expect(within(dialog).getByTestId("id-preview").textContent).toBe(
+      "Ids: patient0-<24 hex: patient_id> (33 characters)",
+    );
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     await waitFor(() => {
       expect(latest().project.instances).toHaveLength(1);
