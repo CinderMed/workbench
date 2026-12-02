@@ -158,12 +158,13 @@ After every change the project is checked again, with the same rules as [`cinder
 
 The **Roles** tab lists the project's roles: the FHIR resources made from each record, such as `Patient[0]` or `Observation[1]`. A new project from `cindermed init` has none, so this is where mapping starts.
 
-- **Add role** asks for the resource type (as in FHIR: `Patient`, `Observation`), the index (the next free one for that type), a label and the table. A new role makes one resource per record.
+- **Add role** asks for the resource type, the index (the next free one for that type), a label, an optional profile, a description and the table. With the project's FHIR definitions loaded, the type is chosen from the resource types of its FHIR version, and the profile from the profiles of that type in the project's packages (empty means the base resource); a type the version does not have is refused. Without definitions both are typed, and validation checks them. A new role makes one resource per record.
+- The list shows each role's type and profile, table, how many resources it makes (`1 per row`, `1 per patient_id + encounter_fo`), when it is created (as the mapping table writes it, or `always`), id rule, named slices and rows. **Filter roles** narrows the list by name, label, description or table.
 - **Id rule.** A role gets a default id rule: its name (`observation1`) and the table's row key columns, so two roles of the same table get different ids. A table without a row key (as `cindermed init` writes it) gives no id rule yet. While the id rule is the default one, it follows the role's type, index and table when they change.
 - **Delete** asks first, and says how many rows use the role. Those rows stay, with an error, until you give them another role.
 - **Named slices.** Each role lists its named slices (`component[nrs]`); pointing at one shows its fixed value. The cross on a slice deletes it, after saying how many rows write to it. Those rows stay, with an error, until you change their paths. Slices are added from the path picker.
 
-How many resources a role makes, its conditions and fixed values are set in a later version.
+How many resources a role makes, its context, its creation condition and its fixed values are edited in later versions of module 6.
 
 ## Smoke test in a browser
 

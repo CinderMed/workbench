@@ -104,7 +104,7 @@
   },
   "roles": {
     "title": "Roles",
-    "explanation": "A role is a FHIR resource made from each record, such as Patient[0] or Observation[1]. Here you set its type, index, label and table, and see its named slices (added from the path picker); the rest of a role comes later.",
+    "explanation": "A role is a FHIR resource made from each record of a table, such as Patient[0] or Observation[1]: its type and profile, label, description and table, how many resources it makes and when, its id rule and its named slices (added from the path picker).",
     "add": "Add role",
     "none": "No roles yet: add one to start mapping.",
     "column": {
@@ -112,7 +112,10 @@
       "table": "Table",
       "idRule": "Id rule",
       "rows": "Rows",
-      "slices": "Named slices"
+      "slices": "Named slices",
+      "type": "Type",
+      "multiplicity": "Multiplicity",
+      "createWhen": "Create when"
     },
     "tableMissing": "table missing",
     "noIdRule": "no id rule",
@@ -130,7 +133,14 @@
       "resourceTypeHint": "As in FHIR, for example Patient, Observation, Condition",
       "index": "Index",
       "label": "Label",
-      "table": "Table"
+      "table": "Table",
+      "resourceTypeList": "The resource types of FHIR {{version}}",
+      "noType": "No resource type with this name",
+      "profile": "Profile",
+      "profileHint": "The canonical URL of a profile, optional",
+      "profileListHint": "A profile of the project's packages, optional",
+      "baseResource": "The base resource",
+      "description": "Description"
     },
     "noRowKey": "The table has no row key yet, so the role gets no id rule: it is added with the row key.",
     "idRuleKept": "The id rule follows the type, index and table while it is the default one.",
@@ -142,7 +152,19 @@
     "deleteSliceWarning_zero": "No row writes to this slice.",
     "deleteSliceWarning_one": "{{count}} row writes to this slice: it will show an error until you change its path.",
     "deleteSliceWarning_other": "{{count}} rows write to this slice: they will show an error until you change their paths.",
-    "indexRequired": "Give the role's index: 0 or more."
+    "indexRequired": "Give the role's index: 0 or more.",
+    "filter": "Filter roles",
+    "always": "always",
+    "multiplicity": {
+      "perRow": "1 per row",
+      "perGroup": "1 per {{columns}}",
+      "perValue": "1 per value of {{column}}"
+    },
+    "issues": {
+      "typeMissing": "Choose the resource type.",
+      "typeUnknown": "{{type}} is not a resource type of the project's FHIR version.",
+      "profileOtherType": "This profile is not a profile of {{type}}."
+    }
   },
   "validation": {
     "running": "Checking the project…",

@@ -31,7 +31,25 @@ function sd(name: string, kind: string, elements: Record<string, Record<string, 
   };
 }
 
-export function syntheticDefinitions(): { defs: FhirDefinitions; fetch: IndexFetch } {
+/** A profile of Patient in a package of its own, for the profile choice of a role (C1). */
+const patientProfile = {
+  ...sd("Patient", "resource", {
+    Patient: {},
+    "Patient.active": { type: [{ code: "boolean" }] },
+    "Patient.name": { min: 1, max: "*", type: [{ code: "HumanName" }] },
+  }),
+  id: "example-patient",
+  url: "http://example.org/fhir/StructureDefinition/example-patient",
+  name: "ExamplePatient",
+  derivation: "constraint",
+  baseDefinition: `${FHIR}Patient`,
+};
+
+/** `withProfile`: also a package `example.ig#1.0.0` with a Patient profile. */
+export function syntheticDefinitions(options: { readonly withProfile?: boolean } = {}): {
+  defs: FhirDefinitions;
+  fetch: IndexFetch;
+} {
   const built = buildIndex("4.0.1", [
     {
       id: "hl7.fhir.r4.core",
@@ -78,6 +96,16 @@ export function syntheticDefinitions(): { defs: FhirDefinitions; fetch: IndexFet
         }),
       ],
     },
+    ...(options.withProfile === true
+      ? [
+          {
+            id: "example.ig",
+            version: "1.0.0",
+            fhirVersions: ["4.0.1"],
+            resources: [patientProfile],
+          },
+        ]
+      : []),
   ]);
   if (!built.ok) throw new Error(JSON.stringify(built.issues));
   const files = new Map([["index.json", built.value.manifestText], ...built.value.files]);

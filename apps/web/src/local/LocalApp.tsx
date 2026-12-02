@@ -411,7 +411,13 @@ export function ProjectView({
           </Tabs.Panel>
         )}
         <Tabs.Panel value="roles" pt="sm">
-          <RolesPanel project={project} versions={versions} store={store} onLoaded={onLoaded} />
+          <RolesPanel
+            project={project}
+            versions={versions}
+            store={store}
+            onLoaded={onLoaded}
+            {...(definitions === undefined ? {} : { definitions })}
+          />
         </Tabs.Panel>
       </Tabs>
     </Stack>

@@ -307,7 +307,12 @@ describe.runIf(enabled)("module 7 is done (v0.4.0)", () => {
     for (const role of fixture.instances) {
       await user.click(screen.getByRole("button", { name: "Add role" }));
       const dialog = await screen.findByRole("dialog");
-      await user.type(within(dialog).getByLabelText(/Resource type/), role.resourceType);
+      // With the R4 definitions the type is chosen from the version's list (C1, #27).
+      await user.type(
+        await within(dialog).findByRole("combobox", { name: /Resource type/ }),
+        role.resourceType,
+      );
+      await user.click(await within(dialog).findByRole("option", { name: role.resourceType }));
       const index = within(dialog).getByLabelText("Index");
       await user.clear(index);
       await user.type(index, String(role.index));
