@@ -75,6 +75,96 @@ async function fillRole(type: string, label: string) {
   return { user, dialog };
 }
 
+describe("multiplicity, context and creation condition (C2–C4, #28–#30)", () => {
+  const fixture = load(metastraProject);
+  const fixtureRole = (id: string) => {
+    const found = fixture.instances.find((i) => i.id === id);
+    if (found === undefined) throw new Error("fixture changed");
+    return found;
+  };
+  /** Metastra with its Patient role only, as after the first role is created. */
+  function withPatient(): ProjectFile {
+    const project = load(metastraProject);
+    return { ...project, instances: [fixtureRole("ins_patient0")], mappings: [], valueMaps: [] };
+  }
+
+  it("builds the Metastra visit and osteoporosis roles from the guide", async () => {
+    const { latest } = await renderPanel(withPatient());
+    // The visit: one Encounter per patient and visit date, created when the date is there.
+    const { user, dialog } = await fillRole("Encounter", "first visit");
+    expect(within(dialog).getByLabelText<HTMLSelectElement>("Patient of the context").value).toBe(
+      "ins_patient0",
+    );
+    await user.click(within(dialog).getByText("1 per group of key columns"));
+    const group = within(dialog).getByRole("group", { name: "Key columns of the group" });
+    // The group starts from the table's row key.
+    expect(within(group).getByLabelText<HTMLInputElement>("patient_id").checked).toBe(true);
+    await user.click(within(group).getByLabelText("encounter_fo"));
+    await user.click(within(dialog).getByRole("button", { name: "+ Rule" }));
+    await user.selectOptions(within(dialog).getByLabelText("Column of rule 1"), "col_encounter_fo");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(latest().project.instances).toHaveLength(2);
+    });
+    const visit = fixtureRole("ins_encounter0");
+    expect(latest().project.instances[1]).toMatchObject({
+      multiplicity: visit.multiplicity,
+      context: visit.context,
+      createWhen: visit.createWhen,
+    });
+
+    // Osteoporosis: created when the answer is one of 1 and -1, in the visit's context.
+    const second = await fillRole("Condition", "osteoporosis");
+    const index = within(second.dialog).getByLabelText("Index");
+    await user.clear(index);
+    await user.type(index, "1");
+    expect(
+      within(second.dialog).getByLabelText<HTMLSelectElement>("Encounter of the context").value,
+    ).toBe(latest().project.instances[1]?.id);
+    await user.click(within(second.dialog).getByRole("button", { name: "+ Rule" }));
+    await user.selectOptions(
+      within(second.dialog).getByLabelText("Column of rule 1"),
+      "col_osteo_yn",
+    );
+    await user.selectOptions(within(second.dialog).getByLabelText("Operator of rule 1"), "in");
+    await user.click(within(second.dialog).getByRole("button", { name: "Save" }));
+    expect(await within(second.dialog).findByText("Give the value.")).toBeTruthy();
+    expect(
+      within(second.dialog).getByText("Fix the multiplicity and the rules first."),
+    ).toBeTruthy();
+    const values = within(second.dialog).getByRole("group", { name: "Values of rule 1" });
+    await user.click(within(values).getByLabelText("-1"));
+    await user.click(within(values).getByLabelText("1"));
+    await user.click(within(second.dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(latest().project.instances).toHaveLength(3);
+    });
+    expect(latest().project.instances[2]).toMatchObject({
+      index: 1,
+      multiplicity: { kind: "perRow" },
+      context: { patientInstanceId: "ins_patient0" },
+      createWhen: fixtureRole("ins_cond1").createWhen,
+    });
+  }, 60_000);
+
+  it("keeps a condition the guide cannot show, until replaced", async () => {
+    const project = withPatient();
+    const kept = { op: "not" as const, condition: { op: "empty" as const, columnId: "col_hb" } };
+    project.instances = [{ ...fixtureRole("ins_patient0"), createWhen: kept }];
+    const { latest } = await renderPanel(project);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /^Edit Patient\[0\]/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/beyond the guided editor/)).toBeTruthy();
+    await user.type(within(dialog).getByLabelText("Label"), " again");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(latest().project.instances[0]?.label).toBe("patient again");
+    });
+    expect(latest().project.instances[0]?.createWhen).toEqual(kept);
+  });
+});
+
 describe("RolesPanel", () => {
   it("chooses the type and profile from the FHIR definitions, with a description (C1, #27)", async () => {
     const synthetic = syntheticDefinitions({ withProfile: true });

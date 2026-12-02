@@ -164,6 +164,53 @@
       "typeMissing": "Choose the resource type.",
       "typeUnknown": "{{type}} is not a resource type of the project's FHIR version.",
       "profileOtherType": "This profile is not a profile of {{type}}."
+    },
+    "behaviour": {
+      "multiplicity": "How many resources",
+      "perRow": "1 per row",
+      "perGroup": "1 per group of key columns",
+      "perValueKept": "One per selected value of a multiple-choice column (V2): kept as it is.",
+      "groupBy": "Key columns of the group",
+      "groupByHint": "One resource for each combination of these columns, such as patient + visit date, even when several rows share it.",
+      "patient": "Patient of the context",
+      "encounter": "Encounter of the context",
+      "contextHint": "Proposed for subject, patient and encounter references.",
+      "noContext": "none",
+      "createWhen": "Create when",
+      "alwaysCreated": "Always created (unless a value's action skips it).",
+      "beyondGuide": "This condition is beyond the guided editor and is kept as it is:",
+      "replaceGuided": "Replace with a guided condition",
+      "combine": "Combine the rules",
+      "all": "all rules",
+      "any": "any rule",
+      "rule": "Rule {{n}}",
+      "ruleColumn": "Column of rule {{n}}",
+      "ruleOp": "Operator of rule {{n}}",
+      "ruleValue": "Value of rule {{n}}",
+      "ruleValues": "Values of rule {{n}}",
+      "removeRule": "Remove rule {{n}}",
+      "chooseColumn": "Choose a column",
+      "chooseValue": "Choose a value",
+      "otherTable": "a column of another table",
+      "valuesHint": "One value per line.",
+      "addRule": "+ Rule",
+      "ops": {
+        "notEmpty": "is not empty",
+        "empty": "is empty",
+        "equals": "is",
+        "notEquals": "is not",
+        "in": "is one of",
+        "notIn": "is none of"
+      },
+      "issues": {
+        "groupEmpty": "Choose at least one key column.",
+        "groupOtherTable": "A key column is not in the role's table.",
+        "columnMissing": "Choose a column.",
+        "columnOtherTable": "The column is not in the role's table.",
+        "valueMissing": "Give the value.",
+        "valueRepeated": "A value is repeated."
+      },
+      "fixFirst": "Fix the multiplicity and the rules first."
     }
   },
   "validation": {

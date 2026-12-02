@@ -164,7 +164,13 @@ The **Roles** tab lists the project's roles: the FHIR resources made from each r
 - **Delete** asks first, and says how many rows use the role. Those rows stay, with an error, until you give them another role.
 - **Named slices.** Each role lists its named slices (`component[nrs]`); pointing at one shows its fixed value. The cross on a slice deletes it, after saying how many rows write to it. Those rows stay, with an error, until you change their paths. Slices are added from the path picker.
 
-How many resources a role makes, its context, its creation condition and its fixed values are edited in later versions of module 6.
+The role dialog also sets how the role behaves:
+
+- **How many resources** (C2): **1 per row**, or **1 per group of key columns**: one resource for each combination of the ticked columns, such as patient + visit date, even when several rows share it. A new group starts from the table's row key. A role that makes one resource per selected value of a multiple-choice column (V2) keeps it as it is.
+- **Context** (C3): the **Patient** and **Encounter** roles the role belongs to; subject, patient and encounter references are proposed from them. A new role gets the only Patient role, and the only Encounter role, when there is exactly one, until you choose another.
+- **Create when** (C4): no rule means always (unless a value's action skips the resource). Each rule takes a column of the role's table and an operator: is not empty, is empty, is, is not, is one of, is none of. The values of a categorical column are offered as choices; others are typed (one per line for "is one of"). Several rules are joined by **all rules** or **any rule**. A condition the guide cannot show, such as a nested group or a FHIRPath expression, is kept as it is and shown in words, until you replace it.
+
+A rule on a column of another table, a missing value or an empty group is shown and stops the save. Fixed values and id rules are edited in a later version of module 6.
 
 ## Smoke test in a browser
 
