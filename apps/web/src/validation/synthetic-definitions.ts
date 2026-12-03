@@ -45,8 +45,46 @@ const patientProfile = {
   baseDefinition: `${FHIR}Patient`,
 };
 
-/** `withProfile`: also a package `example.ig#1.0.0` with a Patient profile. */
-export function syntheticDefinitions(options: { readonly withProfile?: boolean } = {}): {
+const ref = (...types: string[]) => ({
+  type: [{ code: "Reference", targetProfile: types.map((t) => `${FHIR}${t}`) }],
+});
+
+/** `withReferences`: Encounter, Condition, Procedure and the references between them (F1–F3). */
+function referenceResources() {
+  return [
+    sd("Reference", "complex-type", {
+      Reference: {},
+      "Reference.reference": { type: [{ code: "string" }] },
+    }),
+    sd("Encounter", "resource", {
+      Encounter: {},
+      "Encounter.status": { min: 1, type: [{ code: "code" }] },
+      "Encounter.subject": ref("Patient"),
+      "Encounter.partOf": ref("Encounter"),
+    }),
+    sd("Condition", "resource", {
+      Condition: {},
+      "Condition.code": { type: [{ code: "CodeableConcept" }] },
+      "Condition.subject": { min: 1, ...ref("Patient") },
+      "Condition.encounter": ref("Encounter"),
+    }),
+    sd("Procedure", "resource", {
+      Procedure: {},
+      "Procedure.status": { min: 1, type: [{ code: "code" }] },
+      "Procedure.subject": { min: 1, ...ref("Patient") },
+      "Procedure.encounter": ref("Encounter"),
+      "Procedure.reasonReference": { max: "*", ...ref("Condition", "Observation") },
+    }),
+  ];
+}
+
+/**
+ * `withProfile`: also a package `example.ig#1.0.0` with a Patient profile. `withReferences`: also
+ * Encounter, Condition and Procedure, and Observation's `subject`, `encounter` and `hasMember`.
+ */
+export function syntheticDefinitions(
+  options: { readonly withProfile?: boolean; readonly withReferences?: boolean } = {},
+): {
   defs: FhirDefinitions;
   fetch: IndexFetch;
 } {
@@ -85,6 +123,13 @@ export function syntheticDefinitions(options: { readonly withProfile?: boolean }
           "Observation.component.value[x]": {
             type: [{ code: "integer" }, { code: "string" }],
           },
+          ...(options.withReferences === true
+            ? {
+                "Observation.subject": ref("Patient", "Group"),
+                "Observation.encounter": ref("Encounter"),
+                "Observation.hasMember": { max: "*", ...ref("Observation") },
+              }
+            : {}),
         }),
         sd("Patient", "resource", {
           Patient: {},
@@ -94,6 +139,7 @@ export function syntheticDefinitions(options: { readonly withProfile?: boolean }
           "Patient.contact.name": { type: [{ code: "HumanName" }] },
           "Patient.contact.relationship": { max: "*", type: [{ code: "string" }] },
         }),
+        ...(options.withReferences === true ? referenceResources() : []),
       ],
     },
     ...(options.withProfile === true

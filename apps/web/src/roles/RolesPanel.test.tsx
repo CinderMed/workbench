@@ -448,3 +448,88 @@ describe("RolesPanel", () => {
     expect(latest().project.instances.map((r) => r.index)).toEqual([0, 4]);
   });
 });
+
+describe("automatic references from the context (F2, F3, #34, #35)", () => {
+  const fixture = load(metastraProject);
+  const fixtureRoles = (...ids: string[]) =>
+    ids.map((id) => {
+      const found = fixture.instances.find((i) => i.id === id);
+      if (found === undefined) throw new Error("fixture changed");
+      return found;
+    });
+  /** Metastra with its Patient and Encounter roles, before any row. */
+  const withVisit = (): ProjectFile => ({
+    ...load(metastraProject),
+    instances: fixtureRoles("ins_patient0", "ins_encounter0"),
+    mappings: [],
+    valueMaps: [],
+  });
+  const definitions = () => Promise.resolve(syntheticDefinitions({ withReferences: true }));
+
+  async function newObservation() {
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Add role" }));
+    const dialog = await screen.findByRole("dialog");
+    const type = await within(dialog).findByRole("combobox", { name: /Resource type/ });
+    await user.type(type, "Observ");
+    await user.click(await within(dialog).findByRole("option", { name: "Observation" }));
+    await user.type(within(dialog).getByLabelText("Label"), "axial pain");
+    return { user, dialog };
+  }
+
+  it("makes subject and, once the id says which visit, encounter", async () => {
+    const { latest } = await renderPanel(withVisit(), definitions);
+    const { user, dialog } = await newObservation();
+    // The context is proposed: the only Patient and the only Encounter.
+    expect(await within(dialog).findByText("subject → Patient[0] · patient")).toBeTruthy();
+    // The default id (observation0 + patient_id) does not say which visit (F3).
+    expect(within(dialog).getByTestId("auto-encounter").textContent).toMatch(
+      /encounter: not made, the id of Observation\[0\] · axial pain does not include the id columns of Encounter\[0\]/,
+    );
+    await user.selectOptions(within(dialog).getByLabelText("+ Key column"), "col_encounter_fo");
+    expect(await within(dialog).findByText("encounter → Encounter[0] · first visit")).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(latest().project.mappings).toHaveLength(2);
+    });
+    const observation = latest().project.instances[2];
+    expect(latest().project.mappings.map((m) => ({ ...m, id: "" }))).toEqual([
+      {
+        id: "",
+        code: "R-001",
+        instanceId: observation?.id,
+        path: "subject",
+        transform: { kind: "reference", targetInstanceId: "ins_patient0", auto: true },
+      },
+      {
+        id: "",
+        code: "R-002",
+        instanceId: observation?.id,
+        path: "encounter",
+        transform: { kind: "reference", targetInstanceId: "ins_encounter0", auto: true },
+      },
+    ]);
+
+    // Without the encounter in its context, the automatic row goes; subject stays.
+    await user.click(screen.getByRole("button", { name: /Edit Observation\[0\]/ }));
+    const edit = await screen.findByRole("dialog");
+    await user.selectOptions(within(edit).getByLabelText("Encounter of the context"), "");
+    await user.click(within(edit).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(latest().project.mappings.map((m) => m.path)).toEqual(["subject"]);
+    });
+  });
+
+  it("makes no automatic reference without the FHIR definitions, and says so", async () => {
+    const { latest } = await renderPanel(withVisit());
+    const { user, dialog } = await fillRole("Observation", "axial pain");
+    expect(
+      await within(dialog).findByText(/Automatic references need the FHIR definitions/),
+    ).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(latest().project.instances).toHaveLength(3);
+    });
+    expect(latest().project.mappings).toEqual([]);
+  });
+});

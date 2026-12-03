@@ -225,14 +225,14 @@ describe("the transform editor (D5)", () => {
     });
   });
 
-  it("adds a constant row, and says why a reference or an empty line has no editor here", async () => {
+  it("adds a constant row, opens a reference in its own editor, and says why an empty line has none", async () => {
     const user = userEvent.setup();
     const { grid, download } = await open(load(metastraProject));
 
+    // A reference row opens the reference editor (F1).
     await user.dblClick(cell(grid, "R-005", 5));
-    expect(
-      await screen.findByText("References are set with the roles' context, in a later version."),
-    ).toBeTruthy();
+    const reference = await screen.findByRole("dialog", { name: "Reference row R-005" });
+    await user.click(within(reference).getByRole("button", { name: "Cancel" }));
 
     // A column with no row yet: its line has no code.
     await user.dblClick(cell(grid, "", 5));

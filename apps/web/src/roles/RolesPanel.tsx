@@ -19,7 +19,10 @@ import { type Instance, type ProjectFile, objectKey } from "@cindermed/model";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { roleName } from "../grid/rows";
-import type { Loaded, ProjectStore, StoreResult } from "../storage/project-store";
+import { AutoReferencesPreview } from "../references/AutoReferencesPreview";
+import { loadContextElements } from "../references/load-targets";
+import { type ContextElements, autoReferences } from "../references/reference-logic";
+import type { Loaded, ProjectStore, StoreChange, StoreResult } from "../storage/project-store";
 import { describeDiscriminator, rowsUsingSlice, slicePath, withoutSlice } from "../slices/slices";
 import { ROLE_COLOR } from "../theme";
 import type { BrowserDefinitions } from "../validation/index-fetch";
@@ -107,6 +110,38 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
   }, [definitions]);
   const [filter, setFilter] = useState("");
   const [form, setForm] = useState<Form | undefined>();
+  /** The elements the form's context fills (F2), by resource type and profile. */
+  const [elements, setElements] = useState<{
+    readonly key: string;
+    readonly value: ContextElements | undefined;
+  }>();
+  const typeKey =
+    form === undefined ? undefined : `${form.resourceType.trim()}|${form.profile.trim()}`;
+  useEffect(() => {
+    if (typeKey === undefined || definitions === undefined) return;
+    let current = true;
+    const [resourceType = "", profile = ""] = typeKey.split("|");
+    void definitions().then(async (found) => {
+      const value =
+        "defs" in found
+          ? await loadContextElements(found, {
+              resourceType,
+              ...(profile === "" ? {} : { profile }),
+            })
+          : undefined;
+      if (current) setElements({ key: typeKey, value });
+    });
+    return () => {
+      current = false;
+    };
+  }, [typeKey, definitions]);
+  /** `null` while loading; `undefined` without definitions or for a type they do not have. */
+  const formElements =
+    definitions === undefined
+      ? undefined
+      : elements !== undefined && elements.key === typeKey
+        ? elements.value
+        : null;
   const [deleting, setDeleting] = useState<Instance | undefined>();
   const [deletingSlice, setDeletingSlice] = useState<
     { readonly role: Instance; readonly slice: Slice } | undefined
@@ -218,6 +253,59 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
         )
       : form.idRule;
 
+  /** The id rule saved: the default one while it follows the role, the edited one, or the role's own. */
+  const savedIdRule = (form: Form) =>
+    form.idRuleFollows
+      ? defaultIdRule(
+          project,
+          form.sourceId,
+          form.resourceType.trim(),
+          form.index === "" ? 0 : form.index,
+        )
+      : form.idRuleEdited
+        ? idRuleOf(form.idRule)
+        : form.role?.idRule;
+
+  /** The role the form describes, as it would be saved (`id`: the role's, or the one given). */
+  const formRole = (form: Form, id: string): Instance => {
+    const label = form.label.trim();
+    const description = form.description.trim();
+    const profile = form.profile.trim();
+    const { behaviour } = form;
+    const idRule = savedIdRule(form);
+    const context = {
+      ...(behaviour.patient === "" ? {} : { patientInstanceId: behaviour.patient }),
+      ...(behaviour.encounter === "" ? {} : { encounterInstanceId: behaviour.encounter }),
+    };
+    // A condition beyond the guide is kept as it is.
+    const createWhen =
+      behaviour.guided === undefined ? form.role?.createWhen : conditionOfGuided(behaviour.guided);
+    const role: Instance = {
+      ...form.role,
+      id,
+      resourceType: form.resourceType.trim(),
+      index: form.index === "" ? 0 : form.index,
+      sourceId: form.sourceId,
+      ...(label === "" ? {} : { label }),
+      ...(description === "" ? {} : { description }),
+      ...(profile === "" ? {} : { profile }),
+      multiplicity: multiplicityOf(behaviour.multiplicity),
+      ...(Object.keys(context).length === 0 ? {} : { context }),
+      ...(createWhen === undefined ? {} : { createWhen }),
+      ...(form.fixed.length === 0 ? {} : { fixedValues: fixedValuesOf(form.fixed) }),
+      ...(idRule === undefined ? {} : { idRule }),
+    };
+    // An emptied field, a dropped context and a dropped id rule are removed, not kept from before.
+    if (label === "") delete role.label;
+    if (description === "") delete role.description;
+    if (profile === "") delete role.profile;
+    if (Object.keys(context).length === 0) delete role.context;
+    if (createWhen === undefined) delete role.createWhen;
+    if (form.fixed.length === 0) delete role.fixedValues;
+    if (idRule === undefined) delete role.idRule;
+    return role;
+  };
+
   const save = async (form: Form) => {
     if (form.index === "") {
       setForm({ ...form, error: t("roles.indexRequired") });
@@ -225,8 +313,6 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
     }
     const current = { ...form, index: form.index };
     const resourceType = current.resourceType.trim();
-    const label = current.label.trim();
-    const description = current.description.trim();
     const profile = current.profile.trim();
     const issue = roleTypeIssue(defs, resourceType, profile);
     if (issue !== undefined) {
@@ -235,11 +321,6 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
     }
     const table = project.sources.find((s) => s.id === current.sourceId);
     const { behaviour } = current;
-    const idRule = current.idRuleFollows
-      ? defaultIdRule(project, current.sourceId, resourceType, current.index)
-      : current.idRuleEdited
-        ? idRuleOf(current.idRule)
-        : current.role?.idRule;
     if (
       multiplicityIssue(behaviour.multiplicity, table) !== undefined ||
       (behaviour.guided?.rules ?? []).some((r) => ruleIssue(r, table) !== undefined) ||
@@ -249,54 +330,41 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
       setForm({ ...form, error: t("roles.behaviour.fixFirst") });
       return;
     }
-    const context = {
-      ...(behaviour.patient === "" ? {} : { patientInstanceId: behaviour.patient }),
-      ...(behaviour.encounter === "" ? {} : { encounterInstanceId: behaviour.encounter }),
-    };
-    // A condition beyond the guide is kept as it is.
-    const createWhen =
-      behaviour.guided === undefined
-        ? current.role?.createWhen
-        : conditionOfGuided(behaviour.guided);
-    const fields = {
-      resourceType,
-      index: current.index,
-      sourceId: current.sourceId,
-      ...(label === "" ? {} : { label }),
-      ...(description === "" ? {} : { description }),
-      ...(profile === "" ? {} : { profile }),
-      multiplicity: multiplicityOf(behaviour.multiplicity),
-      ...(Object.keys(context).length === 0 ? {} : { context }),
-      ...(createWhen === undefined ? {} : { createWhen }),
-      ...(current.fixed.length === 0 ? {} : { fixedValues: fixedValuesOf(current.fixed) }),
-      ...(idRule === undefined ? {} : { idRule }),
-    };
-    const role = current.role;
-    let result: StoreResult;
-    if (role === undefined) {
-      const created: Instance = { id: store.newId("instance"), ...fields };
-      result = await store.apply([{ op: "create", kind: "instance", value: created }]);
-    } else {
-      const updated: Instance = { ...role, ...fields };
-      // An emptied label and a dropped id rule are removed, not kept from before.
-      if (label === "") delete updated.label;
-      if (description === "") delete updated.description;
-      if (profile === "") delete updated.profile;
-      if (Object.keys(context).length === 0) delete updated.context;
-      if (createWhen === undefined) delete updated.createWhen;
-      if (current.fixed.length === 0) delete updated.fixedValues;
-      if (idRule === undefined) delete updated.idRule;
-      const version = versions.get(objectKey("instance", role.id));
-      result = await store.apply([
-        {
-          op: "update",
-          kind: "instance",
-          id: role.id,
-          value: updated,
-          ...(version === undefined ? {} : { readVersion: version }),
-        },
-      ]);
-    }
+    const before = current.role;
+    const saved = formRole(current, before?.id ?? store.newId("instance"));
+    const version =
+      before === undefined ? undefined : versions.get(objectKey("instance", before.id));
+    const change: StoreChange =
+      before === undefined
+        ? { op: "create", kind: "instance", value: saved }
+        : {
+            op: "update",
+            kind: "instance",
+            id: saved.id,
+            value: saved,
+            ...(version === undefined ? {} : { readVersion: version }),
+          };
+    // The automatic references follow the context (F2); without definitions none is made.
+    const found = await definitions?.();
+    const contextElements =
+      found === undefined || !("defs" in found)
+        ? undefined
+        : await loadContextElements(found, {
+            resourceType,
+            ...(profile === "" ? {} : { profile }),
+          });
+    const auto =
+      contextElements === undefined
+        ? { changes: [] }
+        : autoReferences(
+            project,
+            before,
+            saved,
+            contextElements,
+            () => store.newId("mapping"),
+            versions,
+          );
+    const result = await store.apply([change, ...auto.changes]);
     if (result.ok) {
       onLoaded(result);
       setForm(undefined);
@@ -638,6 +706,11 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
                 onIdRule={(idRule) => {
                   setForm({ ...form, idRule, idRuleFollows: false, idRuleEdited: true });
                 }}
+              />
+              <AutoReferencesPreview
+                project={project}
+                role={formRole(form, form.role?.id ?? "ins_new")}
+                elements={formElements}
               />
               {form.idRuleFollows && (
                 <Text size="xs" c="dimmed">
