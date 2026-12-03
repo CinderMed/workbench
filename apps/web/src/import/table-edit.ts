@@ -1,7 +1,7 @@
 /**
  * The tables of a project (B11): several tables, such as patients, stays and events, each with its
  * own column dictionary. A table's name, description and row key are edited here, and a table is
- * deleted with its columns. Relations between tables are declared with the roles (module 6).
+ * deleted with its columns. Relations between tables are in relation-edit.ts.
  */
 import { type ProjectFile, type Source, objectKey } from "@cindermed/model";
 import type { StoreChange } from "../storage/project-store";

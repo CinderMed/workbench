@@ -69,7 +69,13 @@ The list of tables shows each table's description and row key. The **⋯** menu 
 - **Properties**: its name, description and row key. Columns already in the key keep their place, new ones follow in the table's order; the dialog warns when the key changes, because the ids of the resources made from the table change with it. Mapping rows, roles and relations refer to a table by id, so a new name keeps them working.
 - **Delete**: the table goes with its columns; the dialog says how many mapping rows, roles and relations use it, and those report an error until you fix them. A project keeps at least one table.
 
-The relations between tables (which column of one table points at the key of another) are declared with the roles (module 6).
+**Relations between tables**, under the list of tables, say which columns of one table point at the key of another: each stay of `HospitalStay` points to its patient in `MotuPatient` through `AnonymousID`. A reference from a role of one table to a role of another goes through a relation, which rebuilds the target's id from the columns of the table that points. **Add a relation** (with at least two tables) asks for:
+
+- the **table that points** and the **table pointed to**;
+- the **paired columns**: each column of the table that points next to a column of the table pointed to. The row key of the table pointed to is proposed, each key column paired with the column of the same name when there is one; **+ Column pair** adds a pair and **×** removes one;
+- the **rows**: many to one (several stays of one patient, the default) or one to one.
+
+A pair needs a column on both sides, of the same type (an integer `7` and a text `007` would never match), and a column is paired once; a relation already in the project is refused. The dialog warns when a role of the table pointed to makes its ids from a column the relation does not pair: a reference to that role through the relation reports an error (`ID_RULE_NOT_REACHABLE`). The list shows each relation's tables and columns and how many references use it. Its **⋯** menu edits the relation (the dialog says how many references the change applies to) or deletes it; references that used a deleted relation stay and report an error until another relation is chosen.
 
 **Columns** on a table opens its column dictionary: every column with its label, type, section, semantic description and number of allowed values. Columns without a description are counted and flagged: the description explains the clinical meaning of the field, and is what the future AI assistant will read. The table's time zone for date-times is set here too. **Edit** on a column changes:
 
