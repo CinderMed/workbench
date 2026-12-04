@@ -171,6 +171,7 @@ The **Roles** tab lists the project's roles: the FHIR resources made from each r
 - **Id rule.** A role gets a default id rule: its name (`observation1`) and the table's row key columns, so two roles of the same table get different ids. A table without a row key (as `cindermed init` writes it) gives no id rule yet. While the id rule is the default one, it follows the role's type, index and table when they change.
 - **Delete** asks first, and says how many rows use the role. Those rows stay, with an error, until you give them another role.
 - **Named slices.** Each role lists its named slices (`component[nrs]`); pointing at one shows its fixed value. The cross on a slice deletes it, after saying how many rows write to it. Those rows stay, with an error, until you change their paths. Slices are added from the path picker.
+- **Reference graph** (screen 6), under the list: each role is a box coloured by its table, and each reference row an arrow labelled with its element. Arrows are dashed when automatic, and an arrow to another table names its relation. A role comes after the roles it points to: Patient first, then the Encounter, then the Observations. A role with no reference in or out has an orange dashed border. A click on a box, or Enter on it, opens the role. The graph is drawn from the project, so it follows every change in the grid and the roles.
 
 The role dialog also sets how the role behaves:
 
