@@ -33,6 +33,7 @@ import {
 import { useTranslation } from "react-i18next";
 import type { Loaded, ProjectStore, StoreChange, StoreResult } from "../storage/project-store";
 import { PathPicker } from "../picker/PathPicker";
+import { ReferenceEditor } from "../references/ReferenceEditor";
 import { withSlice } from "../slices/slices";
 import { TransformEditor } from "../transforms/TransformEditor";
 import type { BrowserDefinitions } from "../validation/index-fetch";
@@ -392,9 +393,30 @@ export function MappingGrid({
   const editTransform = (rowIndex: number) => {
     const mapping = rowAt(rowIndex)?.mapping;
     if (mapping === undefined) setNotice(t("transforms.needsRow"));
-    else if (mapping.transform.kind === "reference") setNotice(t("transforms.reference"));
+    else if (mapping.transform.kind === "reference") setReferencing(mapping);
     else if (mapping.transform.kind === "expression") setNotice(t("transforms.expression"));
     else setTransforming({ rowId: mapping.id });
+  };
+  /** The reference editor (F1): on a reference row, or on a new one. */
+  const [referencing, setReferencing] = useState<MappingRow>();
+  const addReference = () => {
+    if (tableRoles.length === 0) {
+      setNotice(t("references.noRoles"));
+      return;
+    }
+    setReferencing({
+      id: store.newId("mapping"),
+      code: nextRowCode(project),
+      instanceId: tableRoles.length === 1 ? (tableRoles[0]?.id ?? "") : "",
+      path: "",
+      transform: { kind: "reference", targetInstanceId: "" },
+    });
+  };
+  const saveReference = async (row: MappingRow) => {
+    const isNew = !project.mappings.some((m) => m.id === row.id);
+    const failed = await saveTransform(row, isNew);
+    if (failed === undefined) setReferencing(undefined);
+    return failed;
   };
   const addConstant = () => {
     if (tableRoles.length === 0) {
@@ -739,6 +761,9 @@ export function MappingGrid({
           <Button size="xs" variant="light" onClick={addConstant}>
             {t("grid.addConstant")}
           </Button>
+          <Button size="xs" variant="light" onClick={addReference}>
+            {t("grid.addReference")}
+          </Button>
           <Badge variant="light">{t("grid.rowCount", { count: rows.length })}</Badge>
         </Group>
       </Group>
@@ -1061,6 +1086,20 @@ export function MappingGrid({
           onSave={(row) => saveTransform(row, "constant" in transforming)}
           onClose={() => {
             setTransforming(undefined);
+            gridRef.current?.focus();
+          }}
+        />
+      )}
+      {referencing !== undefined && (
+        <ReferenceEditor
+          key={referencing.id}
+          project={project}
+          row={referencing}
+          roles={tableRoles}
+          {...(definitions === undefined ? {} : { definitions })}
+          onSave={saveReference}
+          onClose={() => {
+            setReferencing(undefined);
             gridRef.current?.focus();
           }}
         />

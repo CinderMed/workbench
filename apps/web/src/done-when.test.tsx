@@ -318,6 +318,12 @@ describe.runIf(enabled)("module 7 is done (v0.4.0)", () => {
       await user.type(index, String(role.index));
       await user.type(within(dialog).getByLabelText("Label"), role.label ?? "");
       await user.selectOptions(within(dialog).getByLabelText("Table"), initSource.id);
+      // Module 6 proposes the context, and makes automatic references from it: this test loads
+      // both from the fixture below, so the proposed context is cleared here.
+      for (const label of ["Patient of the context", "Encounter of the context"]) {
+        const select = within(dialog).getByLabelText<HTMLSelectElement>(label);
+        if (select.value !== "") await user.selectOptions(select, "");
+      }
       await user.click(within(dialog).getByRole("button", { name: "Save" }));
       await waitFor(() => {
         expect(screen.queryByRole("dialog")).toBeNull();

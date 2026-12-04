@@ -100,7 +100,8 @@
     "byRole": "By role",
     "noSection": "No section",
     "noRole": "No role",
-    "addConstant": "Add constant row"
+    "addConstant": "Add constant row",
+    "addReference": "Add reference row"
   },
   "roles": {
     "title": "Roles",
@@ -363,7 +364,6 @@
     "choose": "Choose…",
     "none": "none",
     "needsRow": "Choose the row's role and element first: the transform is set on a saved row.",
-    "reference": "References are set with the roles' context, in a later version.",
     "expression": "Expert expressions are not edited here: they come in a later version.",
     "noRoles": "Add a role for this table first: a constant row writes to a role.",
     "noValueMaps": "The project has no value maps yet. Value maps are edited in a later version; until then they come from the project file.",
@@ -701,6 +701,59 @@
       "columnRepeated": "A column is paired more than once.",
       "typeMismatch": "The two columns have different types: their values would never match.",
       "relationExists": "The project already has this relation."
+    }
+  },
+  "references": {
+    "noRoles": "Add a role for this table first: a reference row writes to a role.",
+    "slots": {
+      "patient": "patient",
+      "encounter": "encounter"
+    },
+    "auto": {
+      "title": "Automatic references",
+      "badge": "automatic",
+      "loading": "Reading the FHIR definitions…",
+      "noDefinitions": "Automatic references need the FHIR definitions: without them, add reference rows in the grid.",
+      "noElement": "{{type}} has no reference to fill with the {{slot}}.",
+      "written": "{{element}}: already written by a row of the grid, left as it is.",
+      "made": "{{element}} → {{target}}",
+      "madeVia": "{{element}} → {{target}}, through the relation {{from}} → {{to}}",
+      "issues": {
+        "noIdRule": "{{element}}: not made, {{role}} and {{target}} both need an id rule.",
+        "noRelation": "{{element}}: not made, no relation from this table provides the id of {{target}}. Declare one in the Source tab.",
+        "severalRelations": "{{element}}: not made, several relations lead to {{target}}. Add the reference row in the grid and choose one.",
+        "notDetermined": "{{element}}: not made, the id of {{role}} does not include the id columns of {{target}}, so one {{role}} could point to several of them."
+      }
+    },
+    "editor": {
+      "title": "Reference row {{code}}",
+      "role": "Role",
+      "element": "Element",
+      "elementHint": "A Reference element of the role's resource, such as subject or hasMember.",
+      "choose": "Choose…",
+      "target": "Points to",
+      "otherTable": "{{role}} (table {{table}})",
+      "allowed": "The element allows: {{types}}.",
+      "any": "any resource",
+      "notChecked": "target not checked",
+      "via": "Relation",
+      "viaHint": "The target is in table {{to}}: its id is rebuilt from the columns of {{from}} that the relation pairs with it.",
+      "relation": "{{from}} → {{to}}",
+      "notDetermined": "The id of {{role}} does not include the id columns of {{target}}: the rows of one {{role}} could point to different {{target}} resources, and the last one would win. Check that this is what you mean.",
+      "wasAuto": "This reference was made from the role's context. Saved here, it becomes a row written by hand, which the context no longer changes.",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    "errors": {
+      "roleRequired": "Choose the role that holds the reference.",
+      "pathRequired": "Give the element the reference goes in.",
+      "targetRequired": "Choose the role the reference points to.",
+      "targetSelf": "A role cannot point to itself.",
+      "targetType": "The element does not allow this resource type.",
+      "noIdRule": "Both roles need an id rule: the target's id is rebuilt from it.",
+      "viaRequired": "The target is in another table: choose the relation to go through.",
+      "viaMismatch": "The relation does not lead from this table to the target's table.",
+      "notReachable": "The relation does not provide every column of the target's id rule."
     }
   },
   "import": {
