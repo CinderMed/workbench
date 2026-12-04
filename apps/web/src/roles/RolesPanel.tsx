@@ -20,6 +20,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { roleName } from "../grid/rows";
 import { AutoReferencesPreview } from "../references/AutoReferencesPreview";
+import { ReferenceGraph } from "../references/ReferenceGraph";
 import { loadContextElements } from "../references/load-targets";
 import { type ContextElements, autoReferences } from "../references/reference-logic";
 import type { Loaded, ProjectStore, StoreChange, StoreResult } from "../storage/project-store";
@@ -548,6 +549,7 @@ export function RolesPanel({ project, versions, store, onLoaded, definitions }: 
           </Table.Tbody>
         </Table>
       )}
+      <ReferenceGraph project={project} onOpen={openEdit} />
 
       <Modal
         opened={form !== undefined}

@@ -754,6 +754,16 @@
       "viaRequired": "The target is in another table: choose the relation to go through.",
       "viaMismatch": "The relation does not lead from this table to the target's table.",
       "notReachable": "The relation does not provide every column of the target's id rule."
+    },
+    "graph": {
+      "title": "Reference graph",
+      "legend": "Dashed arrows: automatic, from the context",
+      "via": "via {{from}} → {{to}}",
+      "node": "{{role}}, table {{table}}",
+      "orphan": "References no other role, and no role references it",
+      "list": "References between roles",
+      "edge": "{{from}}: {{element}} points to {{to}}.",
+      "edgeAuto": "{{from}}: {{element}} points to {{to}}, automatic."
     }
   },
   "import": {

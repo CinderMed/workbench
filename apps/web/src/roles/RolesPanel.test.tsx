@@ -533,3 +533,48 @@ describe("automatic references from the context (F2, F3, #34, #35)", () => {
     expect(latest().project.mappings).toEqual([]);
   });
 });
+
+describe("reference graph (F5, module 6 subset, #262)", () => {
+  it("draws the roles and their references, and opens a role from its node", async () => {
+    const user = userEvent.setup();
+    await renderPanel(load(metastraProject));
+    const graph = screen.getByRole("group", { name: "Reference graph" });
+    const nodes = within(graph).getAllByRole("button");
+    expect(nodes).toHaveLength(6);
+    // The seven references of Metastra are automatic: all dashed.
+    expect(graph.querySelectorAll("path[data-auto]")).toHaveLength(7);
+    const list = screen.getByRole("list", { name: "References between roles" });
+    expect(
+      within(list).getByText(
+        "Observation[0] · axial pain: encounter points to Encounter[0] · first visit, automatic.",
+      ),
+    ).toBeTruthy();
+
+    await user.click(
+      within(graph).getByRole("button", { name: /^Observation\[1\] · haemoglobin/ }),
+    );
+    expect(
+      await screen.findByRole("dialog", { name: /Observation\[1\] · haemoglobin/ }),
+    ).toBeTruthy();
+  });
+
+  it("marks a role with no reference in or out, and opens a role with Enter", async () => {
+    const user = userEvent.setup();
+    const project = load(metastraProject);
+    await renderPanel({
+      ...project,
+      mappings: project.mappings.filter((m) => m.instanceId !== "ins_proc0"),
+    });
+    const graph = screen.getByRole("group", { name: "Reference graph" });
+    const lone = within(graph).getByRole("button", { name: /^Procedure\[0\]/ });
+    expect(lone.getAttribute("aria-label")).toMatch(/no role references it/);
+    lone.focus();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("dialog", { name: /Procedure\[0\]/ })).toBeTruthy();
+  });
+
+  it("is not drawn without roles", async () => {
+    await renderPanel(initLike(true));
+    expect(screen.queryByRole("group", { name: "Reference graph" })).toBeNull();
+  });
+});
