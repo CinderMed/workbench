@@ -1,0 +1,494 @@
+/**
+ * The value map editor (E1, #44): the map's name, target and description, then its entries, one
+ * line each (the source value and its label, the action, the code). The entries are virtualized,
+ * so a map of a few thousand codes stays quick; a filter finds an entry, or the ones to fix.
+ * Above them, the rows that use the map and the allowed values of their columns still without an
+ * entry, which one button adds.
+ */
+import {
+  ActionIcon,
+  Alert,
+  Box,
+  Button,
+  Checkbox,
+  Group,
+  Modal,
+  NativeSelect,
+  Stack,
+  Text,
+  TextInput,
+} from "@mantine/core";
+import type { ProjectFile, ValueMap } from "@cindermed/model";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { StoreChange } from "../storage/project-store";
+import {
+  EDITABLE_ACTIONS,
+  type EntryAction,
+  type EntryDraft,
+  type EntryIssue,
+  VALUE_MAP_TARGETS,
+  type ValueMapDraft,
+  type ValueMapTarget,
+  createValueMap,
+  newEntryDraft,
+  newValueMapDraft,
+  takesCoding,
+  uncoveredValues,
+  unknownValues,
+  updateValueMap,
+  valueMapCheck,
+  valueMapDraft,
+  valueMapOf,
+  valueMapUses,
+  withValues,
+} from "./value-map-edit";
+
+/** The height of one entry line, with the room for its issue under it. */
+const ENTRY_HEIGHT = 64;
+const LIST_HEIGHT = 384;
+
+export interface ValueMapEditorProps {
+  readonly project: ProjectFile;
+  readonly versions: ReadonlyMap<string, string>;
+  /** The map to edit; without it, a new map. */
+  readonly valueMap?: ValueMap;
+  readonly newId: () => string;
+  /** Saves the changes: undefined when saved, else why not. */
+  readonly onSave: (changes: StoreChange[]) => Promise<string | undefined>;
+  readonly onClose: () => void;
+}
+
+/** The columns whose allowed values can propose the entries of a new map. */
+const proposingColumns = (project: ProjectFile) =>
+  project.sources.flatMap((s) =>
+    s.columns
+      .filter((c) => c.allowedValues !== undefined && c.allowedValues.length > 0)
+      .map((c) => ({ value: c.id, label: `${s.name}.${c.name}`, column: c })),
+  );
+
+export function ValueMapEditor({
+  project,
+  versions,
+  valueMap,
+  newId,
+  onSave,
+  onClose,
+}: ValueMapEditorProps) {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState<ValueMapDraft>(() =>
+    valueMap === undefined ? newValueMapDraft("", "CodeableConcept", "") : valueMapDraft(valueMap),
+  );
+  const [fromColumn, setFromColumn] = useState("");
+  const [filter, setFilter] = useState("");
+  const [onlyToFix, setOnlyToFix] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string>();
+  const counter = useRef(0);
+  const newKey = () => `n${String(counter.current++)}`;
+
+  const uses = useMemo(
+    () => (valueMap === undefined ? [] : valueMapUses(project, valueMap.id)),
+    [project, valueMap],
+  );
+  const check = valueMapCheck(project, draft, valueMap?.id);
+  const unknown = unknownValues(uses, draft);
+  const uncovered = uncoveredValues(uses, draft);
+  const columns = valueMap === undefined ? proposingColumns(project) : [];
+
+  const shown = useMemo(() => {
+    const words = filter.trim().toLowerCase();
+    return draft.entries.flatMap((entry, i) => {
+      if (onlyToFix && check.entries[i] === undefined && unknown[i] !== true) return [];
+      const text = [entry.sourceValue, entry.sourceLabel, entry.code, entry.display, entry.value]
+        .join(" ")
+        .toLowerCase();
+      return words === "" || text.includes(words) ? [i] : [];
+    });
+  }, [draft.entries, filter, onlyToFix, check.entries, unknown]);
+
+  /** Bumped when an entry is added: the list shows its end. */
+  const [end, setEnd] = useState(0);
+
+  const setEntry = (i: number, change: Partial<EntryDraft>) => {
+    setDraft({
+      ...draft,
+      entries: draft.entries.map((e, j) => (j === i ? { ...e, ...change } : e)),
+    });
+  };
+  const removeEntry = (i: number) => {
+    setDraft({ ...draft, entries: draft.entries.filter((_, j) => j !== i) });
+  };
+  const addEntry = () => {
+    setFilter("");
+    setOnlyToFix(false);
+    setDraft({ ...draft, entries: [...draft.entries, newEntryDraft(newKey())] });
+    setEnd((n) => n + 1);
+  };
+  const proposeFrom = (columnId: string) => {
+    setFromColumn(columnId);
+    const column = columns.find((c) => c.value === columnId)?.column;
+    setDraft(newValueMapDraft(draft.name, draft.target, draft.description, column));
+  };
+
+  const submit = async () => {
+    const [first] = check.issues;
+    if (first !== undefined) {
+      setError(t(`valueMaps.issues.${first}`));
+      return;
+    }
+    setSaving(true);
+    const saved = valueMapOf(draft, valueMap?.id ?? newId(), valueMap);
+    const failed = await onSave([
+      valueMap === undefined ? createValueMap(saved) : updateValueMap(saved, versions),
+    ]);
+    setSaving(false);
+    setError(failed);
+  };
+
+  return (
+    <Modal
+      opened
+      onClose={onClose}
+      size="90%"
+      title={
+        valueMap === undefined
+          ? t("valueMaps.editor.newTitle")
+          : t("valueMaps.editor.title", { name: valueMap.name })
+      }
+    >
+      <Stack gap="sm">
+        <Group grow align="flex-start">
+          <TextInput
+            label={t("valueMaps.name")}
+            description={t("valueMaps.nameHint")}
+            withAsterisk
+            value={draft.name}
+            error={
+              check.issues.includes("nameInvalid") && draft.name !== ""
+                ? t("valueMaps.issues.nameInvalid")
+                : check.issues.includes("nameTaken")
+                  ? t("valueMaps.issues.nameTaken")
+                  : undefined
+            }
+            onChange={(e) => {
+              setDraft({ ...draft, name: e.currentTarget.value });
+            }}
+          />
+          <NativeSelect
+            label={t("valueMaps.target")}
+            description={t("valueMaps.targetHint")}
+            value={draft.target}
+            data={VALUE_MAP_TARGETS.map((target) => ({
+              value: target,
+              label: t(`valueMaps.targets.${target}`),
+            }))}
+            onChange={(e) => {
+              setDraft({ ...draft, target: e.currentTarget.value as ValueMapTarget });
+            }}
+          />
+          {valueMap === undefined && (
+            <NativeSelect
+              label={t("valueMaps.editor.fromColumn")}
+              description={t("valueMaps.editor.fromColumnHint")}
+              value={fromColumn}
+              data={[
+                { value: "", label: t("valueMaps.editor.noColumn") },
+                ...columns.map(({ value, label }) => ({ value, label })),
+              ]}
+              onChange={(e) => {
+                proposeFrom(e.currentTarget.value);
+              }}
+            />
+          )}
+        </Group>
+        <TextInput
+          label={t("valueMaps.description")}
+          value={draft.description}
+          onChange={(e) => {
+            setDraft({ ...draft, description: e.currentTarget.value });
+          }}
+        />
+        {valueMap !== undefined && (
+          <Text size="sm" c="dimmed">
+            {uses.length === 0
+              ? t("valueMaps.notUsed")
+              : t("valueMaps.editor.usedBy", {
+                  rows: uses
+                    .map((u) =>
+                      u.column === undefined ? u.row.code : `${u.row.code} (${u.column.name})`,
+                    )
+                    .join(", "),
+                })}
+          </Text>
+        )}
+        {uncovered.length > 0 && (
+          <Alert
+            color="yellow"
+            title={t("valueMaps.editor.uncovered", { count: uncovered.length })}
+          >
+            <Group justify="space-between" wrap="nowrap">
+              <Text size="sm" lineClamp={2}>
+                {uncovered.map((v) => v.code).join(", ")}
+              </Text>
+              <Button
+                size="xs"
+                variant="light"
+                onClick={() => {
+                  setDraft(withValues(draft, uncovered, newKey));
+                }}
+              >
+                {t("valueMaps.editor.addUncovered")}
+              </Button>
+            </Group>
+          </Alert>
+        )}
+        <Group justify="space-between">
+          <Group gap="sm">
+            <TextInput
+              aria-label={t("valueMaps.editor.filter")}
+              placeholder={t("valueMaps.editor.filter")}
+              size="xs"
+              value={filter}
+              onChange={(e) => {
+                setFilter(e.currentTarget.value);
+              }}
+            />
+            <Checkbox
+              size="xs"
+              label={t("valueMaps.editor.onlyToFix")}
+              checked={onlyToFix}
+              onChange={(e) => {
+                setOnlyToFix(e.currentTarget.checked);
+              }}
+            />
+          </Group>
+          <Text size="xs" c="dimmed">
+            {t("valueMaps.editor.shown", { shown: shown.length, count: draft.entries.length })}
+          </Text>
+        </Group>
+        <EntryList
+          draft={draft}
+          shown={shown}
+          issues={check.entries}
+          unknown={unknown}
+          end={end}
+          onEntry={setEntry}
+          onRemove={removeEntry}
+        />
+        <Group justify="space-between">
+          <Button size="xs" variant="subtle" onClick={addEntry}>
+            {t("valueMaps.editor.addEntry")}
+          </Button>
+          <Group gap="xs">
+            {error !== undefined && (
+              <Text size="sm" c="red" role="alert">
+                {error}
+              </Text>
+            )}
+            <Button variant="default" onClick={onClose}>
+              {t("columns.cancel")}
+            </Button>
+            <Button loading={saving} onClick={() => void submit()}>
+              {t("valueMaps.save")}
+            </Button>
+          </Group>
+        </Group>
+      </Stack>
+    </Modal>
+  );
+}
+
+interface EntryListProps {
+  readonly draft: ValueMapDraft;
+  /** The positions of the entries the filter shows. */
+  readonly shown: readonly number[];
+  readonly issues: readonly (EntryIssue | undefined)[];
+  readonly unknown: readonly boolean[];
+  /** Changes when an entry is added at the end, to show it. */
+  readonly end: number;
+  readonly onEntry: (i: number, change: Partial<EntryDraft>) => void;
+  readonly onRemove: (i: number) => void;
+}
+
+/**
+ * The entries, virtualized. A component of its own inside the dialog: the dialog's content mounts
+ * after the editor, and the virtualizer needs its scroll element when it mounts.
+ */
+function EntryList({ draft, shown, issues, unknown, end, onEntry, onRemove }: EntryListProps) {
+  const { t } = useTranslation();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // React Compiler cannot memoize TanStack Virtual's API and skips this component, as the grid:
+  // the virtual entries must follow every scroll.
+  // eslint-disable-next-line react-hooks/incompatible-library
+  const virtualizer = useVirtualizer({
+    count: shown.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ENTRY_HEIGHT,
+    getItemKey: (index) => draft.entries[shown[index] ?? -1]?.key ?? index,
+    overscan: 6,
+  });
+  useEffect(() => {
+    if (end > 0) virtualizer.scrollToIndex(shown.length - 1, { align: "end" });
+    // Only an added entry scrolls the list.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [end]);
+  const coding = takesCoding(draft.target);
+  const actionLabel = (action: EntryAction) => t(`valueMaps.actions.${action}`);
+
+  return (
+    <Box
+      ref={scrollRef}
+      role="list"
+      aria-label={t("valueMaps.editor.entries")}
+      style={{ height: LIST_HEIGHT, overflowY: "auto" }}
+    >
+      <div style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
+        {virtualizer.getVirtualItems().map((item) => {
+          const i = shown[item.index];
+          const entry = i === undefined ? undefined : draft.entries[i];
+          if (i === undefined || entry === undefined) return null;
+          const n = String(i + 1);
+          const issue = issues[i];
+          const actions =
+            entry.action === "setElement"
+              ? [...EDITABLE_ACTIONS, "setElement" as const]
+              : EDITABLE_ACTIONS;
+          return (
+            <Box
+              key={item.key}
+              role="listitem"
+              aria-label={t("valueMaps.editor.entry", { n })}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                right: 0,
+                height: ENTRY_HEIGHT,
+                transform: `translateY(${String(item.start)}px)`,
+              }}
+            >
+              <Group gap="xs" wrap="nowrap" align="center">
+                <TextInput
+                  size="xs"
+                  aria-label={t("valueMaps.editor.sourceValue", { n })}
+                  placeholder={t("valueMaps.editor.sourceValuePlaceholder")}
+                  style={{ flex: 1 }}
+                  value={entry.sourceValue}
+                  onChange={(e) => {
+                    onEntry(i, { sourceValue: e.currentTarget.value });
+                  }}
+                />
+                <TextInput
+                  size="xs"
+                  aria-label={t("valueMaps.editor.sourceLabel", { n })}
+                  placeholder={t("valueMaps.editor.sourceLabelPlaceholder")}
+                  style={{ flex: 1.5 }}
+                  value={entry.sourceLabel}
+                  onChange={(e) => {
+                    onEntry(i, { sourceLabel: e.currentTarget.value });
+                  }}
+                />
+                <NativeSelect
+                  size="xs"
+                  aria-label={t("valueMaps.editor.action", { n })}
+                  style={{ flex: 1 }}
+                  value={entry.action}
+                  disabled={entry.action === "setElement"}
+                  data={actions.map((a) => ({ value: a, label: actionLabel(a) }))}
+                  onChange={(e) => {
+                    onEntry(i, { action: e.currentTarget.value as EntryAction });
+                  }}
+                />
+                {entry.action !== "use" ? (
+                  <Text size="xs" c="dimmed" style={{ flex: coding ? 4.5 : 1.5 }}>
+                    {t(`valueMaps.actionHints.${entry.action}`)}
+                  </Text>
+                ) : coding ? (
+                  <>
+                    <TextInput
+                      size="xs"
+                      aria-label={t("valueMaps.editor.system", { n })}
+                      placeholder={t("valueMaps.editor.systemPlaceholder")}
+                      style={{ flex: 2 }}
+                      value={entry.system}
+                      onChange={(e) => {
+                        onEntry(i, { system: e.currentTarget.value });
+                      }}
+                    />
+                    <TextInput
+                      size="xs"
+                      aria-label={t("valueMaps.editor.code", { n })}
+                      placeholder={t("valueMaps.editor.codePlaceholder")}
+                      style={{ flex: 1 }}
+                      value={entry.code}
+                      onChange={(e) => {
+                        onEntry(i, { code: e.currentTarget.value });
+                      }}
+                    />
+                    <TextInput
+                      size="xs"
+                      aria-label={t("valueMaps.editor.display", { n })}
+                      placeholder={t("valueMaps.editor.displayPlaceholder")}
+                      style={{ flex: 1.5 }}
+                      value={entry.display}
+                      onChange={(e) => {
+                        onEntry(i, { display: e.currentTarget.value });
+                      }}
+                    />
+                  </>
+                ) : draft.target === "boolean" ? (
+                  <NativeSelect
+                    size="xs"
+                    aria-label={t("valueMaps.editor.value", { n })}
+                    style={{ flex: 1.5 }}
+                    value={entry.value}
+                    data={[
+                      { value: "", label: t("transforms.choose") },
+                      { value: "true", label: "true" },
+                      { value: "false", label: "false" },
+                    ]}
+                    onChange={(e) => {
+                      onEntry(i, { value: e.currentTarget.value });
+                    }}
+                  />
+                ) : (
+                  <TextInput
+                    size="xs"
+                    aria-label={t("valueMaps.editor.value", { n })}
+                    placeholder={t("valueMaps.editor.valuePlaceholder")}
+                    style={{ flex: 1.5 }}
+                    value={entry.value}
+                    onChange={(e) => {
+                      onEntry(i, { value: e.currentTarget.value });
+                    }}
+                  />
+                )}
+                <ActionIcon
+                  variant="subtle"
+                  color="red"
+                  aria-label={t("valueMaps.editor.removeEntry", { n })}
+                  onClick={() => {
+                    onRemove(i);
+                  }}
+                >
+                  ×
+                </ActionIcon>
+              </Group>
+              {issue !== undefined ? (
+                <Text size="xs" c="red">
+                  {t(`valueMaps.issues.${issue}`)}
+                </Text>
+              ) : unknown[i] === true ? (
+                <Text size="xs" c="orange">
+                  {t("valueMaps.editor.unknownValue")}
+                </Text>
+              ) : null}
+            </Box>
+          );
+        })}
+      </div>
+    </Box>
+  );
+}

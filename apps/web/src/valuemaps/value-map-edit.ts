@@ -1,0 +1,400 @@
+/**
+ * The value map editor (E1, #44): a map from the values of a source column to FHIR codes (or to
+ * a `code` or `boolean` value), with what to do for each value. The editor works on drafts, text
+ * fields as typed, and builds the map back only when nothing blocks saving.
+ *
+ * Strict: a value outside the column's allowed values, a repeated value or an incomplete target is
+ * reported, never dropped or guessed. Values are stored in canonical form (NFC, trimmed), as the
+ * integrity rules compare them. An entry left as it was is saved back exactly as it was; a coding
+ * typed or changed here is `manual`: entered by hand, not checked by a terminology server.
+ */
+import {
+  type Coding,
+  type Column,
+  type MappingRow,
+  type ProjectFile,
+  type ValueMap,
+  type ValueMapEntry,
+  canonicalText,
+  objectKey,
+  rowValueMaps,
+} from "@cindermed/model";
+import { isCanonical } from "../import/code-table";
+import type { StoreChange } from "../storage/project-store";
+
+type Versions = ReadonlyMap<string, string>;
+export type ValueMapTarget = ValueMap["target"];
+
+export const VALUE_MAP_TARGETS: readonly ValueMapTarget[] = [
+  "CodeableConcept",
+  "Coding",
+  "code",
+  "boolean",
+  "Quantity.unit",
+];
+
+/** The actions the editor sets; `setElement` (E6) is kept as it is and shown, not edited. */
+export type EntryAction = ValueMapEntry["action"]["kind"];
+export const EDITABLE_ACTIONS: readonly EntryAction[] = ["use", "skipInstance", "absent"];
+
+export interface EntryDraft {
+  /** A key that stays with the entry while it is edited (React lists, focus). */
+  readonly key: string;
+  readonly sourceValue: string;
+  readonly sourceLabel: string;
+  readonly action: EntryAction;
+  /** The coding, for the targets CodeableConcept, Coding and Quantity.unit. */
+  readonly system: string;
+  readonly code: string;
+  readonly display: string;
+  /** The value, for the targets code and boolean ("true" or "false"). */
+  readonly value: string;
+  readonly description: string;
+  /** The entry as it was saved, kept for what the editor does not show. */
+  readonly original?: ValueMapEntry;
+}
+
+export interface ValueMapDraft {
+  readonly name: string;
+  readonly target: ValueMapTarget;
+  readonly description: string;
+  readonly entries: readonly EntryDraft[];
+}
+
+/** Whether the target is a coding (system, code, display) rather than a plain value. */
+export const takesCoding = (target: ValueMapTarget): boolean =>
+  target !== "code" && target !== "boolean";
+
+const isCoding = (target: ValueMapEntry["target"]): target is Coding =>
+  target !== undefined && "code" in target;
+
+export function entryDraft(entry: ValueMapEntry, key: string): EntryDraft {
+  const coding = isCoding(entry.target) ? entry.target : undefined;
+  const value =
+    entry.target !== undefined && "value" in entry.target ? String(entry.target.value) : "";
+  return {
+    key,
+    sourceValue: entry.sourceValue,
+    sourceLabel: entry.sourceLabel ?? "",
+    action: entry.action.kind,
+    system: coding?.system ?? "",
+    code: coding?.code ?? "",
+    display: coding?.display ?? "",
+    value,
+    description: entry.description ?? "",
+    original: entry,
+  };
+}
+
+/** An empty entry, to use a code for the value (and label) given. */
+export function newEntryDraft(key: string, sourceValue = "", sourceLabel = ""): EntryDraft {
+  return {
+    key,
+    sourceValue,
+    sourceLabel,
+    action: "use",
+    system: "",
+    code: "",
+    display: "",
+    value: "",
+    description: "",
+  };
+}
+
+export function valueMapDraft(valueMap: ValueMap): ValueMapDraft {
+  return {
+    name: valueMap.name,
+    target: valueMap.target,
+    description: valueMap.description ?? "",
+    entries: valueMap.entries.map((entry, i) => entryDraft(entry, `e${String(i)}`)),
+  };
+}
+
+/** The allowed values of a column that are not missing values, in the column's order. */
+export function columnValues(column: Column): { code: string; label: string }[] {
+  const missing = new Set((column.missingValues ?? []).map(canonicalText));
+  const seen = new Set<string>();
+  return (column.allowedValues ?? []).flatMap((allowed) => {
+    const code = canonicalText(allowed.code);
+    if (code === "" || missing.has(code) || seen.has(code)) return [];
+    seen.add(code);
+    return [{ code, label: allowed.label ?? "" }];
+  });
+}
+
+/**
+ * The draft of a new map: one entry for each allowed value of the column when one is given, or a
+ * single empty entry (a map has at least one).
+ */
+export function newValueMapDraft(
+  name: string,
+  target: ValueMapTarget,
+  description: string,
+  column?: Column,
+): ValueMapDraft {
+  const values = column === undefined ? [] : columnValues(column);
+  return {
+    name,
+    target,
+    description,
+    entries:
+      values.length === 0
+        ? [newEntryDraft("e0")]
+        : values.map((v, i) => newEntryDraft(`e${String(i)}`, v.code, v.label)),
+  };
+}
+
+export type EntryIssue =
+  | "sourceValueMissing"
+  | "sourceValueRepeated"
+  | "systemMissing"
+  | "systemInvalid"
+  | "codeMissing"
+  | "valueMissing"
+  | "booleanInvalid";
+
+export type MapIssue = "nameInvalid" | "nameTaken" | "noEntries" | "entriesInvalid";
+
+export interface ValueMapCheck {
+  readonly issues: readonly MapIssue[];
+  /** The first issue of each entry, by position. */
+  readonly entries: readonly (EntryIssue | undefined)[];
+}
+
+const VALUE_MAP_NAME = /^[a-z][A-Za-z0-9]*$/;
+
+function targetIssue(draft: EntryDraft, target: ValueMapTarget): EntryIssue | undefined {
+  if (draft.action !== "use") return undefined;
+  if (takesCoding(target)) {
+    const system = draft.system.trim();
+    if (system === "") return "systemMissing";
+    if (!isCanonical(system)) return "systemInvalid";
+    if (draft.code.trim() === "") return "codeMissing";
+    return undefined;
+  }
+  const value = draft.value.trim();
+  if (value === "") return "valueMissing";
+  if (target === "boolean" && value !== "true" && value !== "false") return "booleanInvalid";
+  return undefined;
+}
+
+/**
+ * What blocks saving the map. Names are compared without case: two maps whose names differ only
+ * in case would give ConceptMaps that clash on a file system that ignores case.
+ */
+export function valueMapCheck(
+  project: ProjectFile,
+  draft: ValueMapDraft,
+  valueMapId?: string,
+): ValueMapCheck {
+  const issues: MapIssue[] = [];
+  const name = draft.name.trim();
+  if (!VALUE_MAP_NAME.test(name)) issues.push("nameInvalid");
+  else if (
+    project.valueMaps.some(
+      (v) => v.id !== valueMapId && v.name.toLowerCase() === name.toLowerCase(),
+    )
+  )
+    issues.push("nameTaken");
+  if (draft.entries.length === 0) issues.push("noEntries");
+
+  const seen = new Set<string>();
+  const entries = draft.entries.map((entry): EntryIssue | undefined => {
+    const value = canonicalText(entry.sourceValue);
+    if (value === "") return "sourceValueMissing";
+    if (seen.has(value)) return "sourceValueRepeated";
+    seen.add(value);
+    return targetIssue(entry, draft.target);
+  });
+  if (entries.some((issue) => issue !== undefined)) issues.push("entriesInvalid");
+  return { issues, entries };
+}
+
+function codingOf(draft: EntryDraft): Coding {
+  const original = draft.original?.target;
+  const system = draft.system.trim();
+  const code = draft.code.trim();
+  const display = draft.display.trim();
+  if (
+    isCoding(original) &&
+    original.system === system &&
+    original.code === code &&
+    (original.display ?? "") === display
+  )
+    return original;
+  return {
+    system,
+    code,
+    ...(display === "" ? {} : { display }),
+    verification: { status: "manual" },
+  };
+}
+
+function actionOf(draft: EntryDraft): ValueMapEntry["action"] {
+  const original = draft.original?.action;
+  if (original?.kind === draft.action) return original;
+  if (draft.action === "setElement") throw new Error("setElement is not set by this editor");
+  return { kind: draft.action };
+}
+
+/** The entry of the draft; call only when `valueMapCheck` finds no issue for it. */
+export function entryOf(draft: EntryDraft, target: ValueMapTarget): ValueMapEntry {
+  if (draft.original !== undefined && unchanged(draft, draft.original, target))
+    return draft.original;
+  const label = draft.sourceLabel.trim();
+  const description = draft.description.trim();
+  const value = draft.value.trim();
+  const entry: ValueMapEntry = {
+    sourceValue: canonicalText(draft.sourceValue),
+    ...(label === "" ? {} : { sourceLabel: label }),
+    ...(draft.action !== "use"
+      ? {}
+      : {
+          target: takesCoding(target)
+            ? codingOf(draft)
+            : { value: target === "boolean" ? value === "true" : value },
+        }),
+    action: actionOf(draft),
+    ...(description === "" ? {} : { description }),
+  };
+  return entry;
+}
+
+const FIELDS = ["sourceValue", "sourceLabel", "action", "description"] as const;
+
+/** Whether the draft shows its entry as it was saved, under the same kind of target. */
+function unchanged(draft: EntryDraft, original: ValueMapEntry, target: ValueMapTarget): boolean {
+  const before = entryDraft(original, draft.key);
+  if (FIELDS.some((field) => draft[field] !== before[field])) return false;
+  if (draft.action !== "use") return true;
+  return takesCoding(target)
+    ? isCoding(original.target) &&
+        draft.system === before.system &&
+        draft.code === before.code &&
+        draft.display === before.display
+    : original.target !== undefined &&
+        "value" in original.target &&
+        typeof original.target.value === (target === "boolean" ? "boolean" : "string") &&
+        draft.value === before.value;
+}
+
+/**
+ * The map of the draft; call only when `valueMapCheck` finds no issue. What the editor does not
+ * show (provenance, review) is kept from the map as it was; a new map is the user's.
+ */
+export function valueMapOf(draft: ValueMapDraft, id: string, previous?: ValueMap): ValueMap {
+  const [first, ...rest] = draft.entries.map((entry) => entryOf(entry, draft.target));
+  if (first === undefined) throw new Error("a value map has at least one entry");
+  const description = draft.description.trim();
+  return {
+    id,
+    name: draft.name.trim(),
+    ...(description === "" ? {} : { description }),
+    target: draft.target,
+    entries: [first, ...rest],
+    ...(previous === undefined
+      ? { provenance: { kind: "user" as const } }
+      : {
+          ...(previous.provenance === undefined ? {} : { provenance: previous.provenance }),
+          ...(previous.review === undefined ? {} : { review: previous.review }),
+        }),
+  };
+}
+
+export interface ValueMapUse {
+  readonly row: MappingRow;
+  readonly column: Column | undefined;
+}
+
+/** The mapping rows that use the map, each with the column it reads the values from. */
+export function valueMapUses(project: ProjectFile, valueMapId: string): ValueMapUse[] {
+  const columns = new Map(project.sources.flatMap((s) => s.columns.map((c) => [c.id, c] as const)));
+  return project.mappings.flatMap((row) =>
+    rowValueMaps(row)
+      .filter((use) => use.valueMapId === valueMapId)
+      .map((use) => ({
+        row,
+        column: use.columnId === undefined ? undefined : columns.get(use.columnId),
+      })),
+  );
+}
+
+const distinctColumns = (uses: readonly ValueMapUse[]): Column[] => [
+  ...new Map(
+    uses.flatMap((u) => (u.column === undefined ? [] : [[u.column.id, u.column] as const])),
+  ).values(),
+];
+
+/**
+ * The allowed values of the columns using the map that no entry covers (integrity rule 6,
+ * `VALUE_MAP_INCOMPLETE`), in column order, each once.
+ */
+export function uncoveredValues(
+  uses: readonly ValueMapUse[],
+  draft: ValueMapDraft,
+): { code: string; label: string }[] {
+  const covered = new Set(draft.entries.map((e) => canonicalText(e.sourceValue)));
+  const found = new Map<string, string>();
+  for (const column of distinctColumns(uses)) {
+    for (const value of columnValues(column)) {
+      if (!covered.has(value.code) && !found.has(value.code)) found.set(value.code, value.label);
+    }
+  }
+  return [...found].map(([code, label]) => ({ code, label }));
+}
+
+/**
+ * The entries whose value is not an allowed (or missing) value of a column using the map (rule 6,
+ * `VALUE_MAP_SOURCE_VALUE_UNKNOWN`), by position. Columns without allowed values are not judged.
+ */
+export function unknownValues(uses: readonly ValueMapUse[], draft: ValueMapDraft): boolean[] {
+  const judged = distinctColumns(uses).filter((c) => c.allowedValues !== undefined);
+  return draft.entries.map((entry) => {
+    const value = canonicalText(entry.sourceValue);
+    if (value === "") return false;
+    return judged.some(
+      (column) =>
+        ![...(column.allowedValues ?? []).map((a) => a.code), ...(column.missingValues ?? [])]
+          .map(canonicalText)
+          .includes(value),
+    );
+  });
+}
+
+/** The draft with an entry added for each value given, labels as the column has them. */
+export function withValues(
+  draft: ValueMapDraft,
+  values: readonly { code: string; label: string }[],
+  newKey: () => string,
+): ValueMapDraft {
+  return {
+    ...draft,
+    entries: [...draft.entries, ...values.map((v) => newEntryDraft(newKey(), v.code, v.label))],
+  };
+}
+
+export function createValueMap(valueMap: ValueMap): StoreChange {
+  return { op: "create", kind: "valueMap", value: valueMap };
+}
+
+export function updateValueMap(valueMap: ValueMap, versions: Versions): StoreChange {
+  const readVersion = versions.get(objectKey("valueMap", valueMap.id));
+  return {
+    op: "update",
+    kind: "valueMap",
+    id: valueMap.id,
+    value: valueMap,
+    ...(readVersion === undefined ? {} : { readVersion }),
+  };
+}
+
+/** The map deleted; the rows that used it stay, and validation reports them. */
+export function deleteValueMap(valueMap: ValueMap, versions: Versions): StoreChange {
+  const readVersion = versions.get(objectKey("valueMap", valueMap.id));
+  return {
+    op: "delete",
+    kind: "valueMap",
+    id: valueMap.id,
+    ...(readVersion === undefined ? {} : { readVersion }),
+  };
+}
