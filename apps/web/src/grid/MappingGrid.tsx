@@ -36,6 +36,7 @@ import { PathPicker } from "../picker/PathPicker";
 import { ReferenceEditor } from "../references/ReferenceEditor";
 import { withSlice } from "../slices/slices";
 import { TransformEditor } from "../transforms/TransformEditor";
+import { ValueMapEditor } from "../valuemaps/ValueMapEditor";
 import type { BrowserDefinitions } from "../validation/index-fetch";
 import { type CellAddress, type CellFinding, cellFindings } from "./findings";
 import {
@@ -397,6 +398,25 @@ export function MappingGrid({
     else if (mapping.transform.kind === "expression") setNotice(t("transforms.expression"));
     else setTransforming({ rowId: mapping.id });
   };
+  /** The value map editor (E1): from the Values cell of a value map row. */
+  const [editingMap, setEditingMap] = useState<string>();
+  const editedMap = project.valueMaps.find((v) => v.id === editingMap);
+  const VALUES = COLUMNS.findIndex((c) => c.id === "values");
+  /**
+   * The Values cell of a value map row opens its map (the cell shows the map); every other dialog
+   * cell opens the transform editor.
+   */
+  const editDialog = (rowIndex: number, col: number) => {
+    const transform = rowAt(rowIndex)?.mapping?.transform;
+    const valueMapId =
+      col === VALUES &&
+      transform?.kind === "valueMap" &&
+      project.valueMaps.some((v) => v.id === transform.valueMapId)
+        ? transform.valueMapId
+        : undefined;
+    if (valueMapId === undefined) editTransform(rowIndex);
+    else setEditingMap(valueMapId);
+  };
   /** The reference editor (F1): on a reference row, or on a new one. */
   const [referencing, setReferencing] = useState<MappingRow>();
   const addReference = () => {
@@ -533,7 +553,7 @@ export function MappingGrid({
   const edit = (rowIndex: number, col: number) => {
     const row = rowAt(rowIndex);
     if (isDialog(col)) {
-      editTransform(rowIndex);
+      editDialog(rowIndex, col);
       return;
     }
     if (col !== ELEMENT || definitions === undefined || row === undefined) {
@@ -588,7 +608,7 @@ export function MappingGrid({
         if (id !== undefined) toggleSelected(id);
       },
       F2: () => {
-        if (isDialog(col)) editTransform(row);
+        if (isDialog(col)) editDialog(row, col);
         else startEditing(row, col);
       },
     };
@@ -1086,6 +1106,27 @@ export function MappingGrid({
           onSave={(row) => saveTransform(row, "constant" in transforming)}
           onClose={() => {
             setTransforming(undefined);
+            gridRef.current?.focus();
+          }}
+        />
+      )}
+      {editedMap !== undefined && (
+        <ValueMapEditor
+          key={editedMap.id}
+          project={project}
+          versions={versions}
+          valueMap={editedMap}
+          newId={() => store.newId("valueMap")}
+          onSave={async (changes) => {
+            const failed = answer(await store.apply(changes));
+            if (failed === undefined) {
+              setEditingMap(undefined);
+              gridRef.current?.focus();
+            }
+            return failed;
+          }}
+          onClose={() => {
+            setEditingMap(undefined);
             gridRef.current?.focus();
           }}
         />

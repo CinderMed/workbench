@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { type FileAccess, blobAccess } from "../storage/file-access";
 import { MappingGrid } from "../grid/MappingGrid";
 import { RolesPanel } from "../roles/RolesPanel";
+import { ValueMapsPanel } from "../valuemaps/ValueMapsPanel";
 import { RowDetail } from "../grid/RowDetail";
 import { FindingsList } from "../validation/FindingsList";
 import type { BrowserDefinitions } from "../validation/index-fetch";
@@ -374,6 +375,9 @@ export function ProjectView({
           <Tabs.Tab value="roles">
             {t("local.tabRoles", { count: project.instances.length })}
           </Tabs.Tab>
+          <Tabs.Tab value="valueMaps">
+            {t("valueMaps.tab", { count: project.valueMaps.length })}
+          </Tabs.Tab>
           {comments !== undefined && <Tabs.Tab value="comments">{t("comments.tab")}</Tabs.Tab>}
         </Tabs.List>
         <Tabs.Panel value="grid" pt="sm">
@@ -418,6 +422,9 @@ export function ProjectView({
             onLoaded={onLoaded}
             {...(definitions === undefined ? {} : { definitions })}
           />
+        </Tabs.Panel>
+        <Tabs.Panel value="valueMaps" pt="sm">
+          <ValueMapsPanel project={project} versions={versions} store={store} onLoaded={onLoaded} />
         </Tabs.Panel>
       </Tabs>
     </Stack>
