@@ -1,5 +1,21 @@
 # @cindermed/web
 
+## 0.8.0
+
+### Minor Changes
+
+- a36e989: The Roles tab draws the reference graph of screen 6 (F5, module 6 subset, #262). Each role is a box coloured by its table and each reference an arrow labelled with its element. Arrows are dashed when automatic, and an arrow to another table names its relation. A role comes after the roles it points to, and a role with no reference in or out is marked. A click or Enter on a box opens the role. A list of the references is there for screen readers.
+- 8d33544: References between roles (F1–F3, #33–#35):
+
+  - **Automatic references (F2).** The context of a role fills its `subject` (or `patient`) and `encounter` with automatic reference rows, previewed in the role editor and saved with the role. When the context changes, they move or go. Rows written by hand are never changed.
+  - **Resolution (F3).** A reference resolves when the target's id columns are among the role's own, through the only relation that reaches them for a role of another table. A per-visit Observation points to the visit's Encounter; a Condition made once per patient doesn't. No reference is made otherwise.
+  - **Reference rows in the grid (F1).** **Add reference row** points a role's element to a role the element allows, through a relation for a role of another table. A relation that misses the target's id is refused, and the dialog warns when one resource could point to several targets.
+
+- a5791f5: Roles say how many resources they make, their context and when they are created (C2–C4, #28–#30): one per row or one per group of key columns (starting from the table's row key); the Patient and Encounter roles of the context, proposed when there is only one; and a guided creation condition, rules on the table's columns (is not empty, is, is not, is one of, …) joined by all or any, with the allowed values of categorical columns as choices. A condition the guide cannot show is kept as it is.
+- 0aa5052: Roles (C1, #27): a role's resource type is chosen from the resource types of the project's FHIR version, and its optional profile from the profiles of that type in the project's packages; a role also takes a description. The Roles tab shows each role's type and profile, how many resources it makes and when it is created, and filters the roles.
+- 39120dc: Roles take fixed values and an id rule (C5, C6, #31, #32): constant elements such as `status = final` or a concept code, chosen with the path picker and typed like a constant (codes typed by hand show "not checked"); and the rule of the stable ids, fixed text then key columns, hashed or readable, with a preview of the ids' shape and length and the FHIR limits checked. Values and rules not changed are saved back exactly as they were.
+- 57f08c6: Relations between tables are declared in the Source tab (B11, #110): the table that points, the table pointed to and their paired columns, proposed from the key of the table pointed to and matched by name; many to one or one to one. Pairs need columns of the same type, used once; the dialog names the roles whose ids the relation cannot rebuild, and the list shows how many references use each relation, which can be edited or deleted.
+
 ## 0.7.0
 
 ### Minor Changes
