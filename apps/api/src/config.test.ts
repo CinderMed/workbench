@@ -71,6 +71,26 @@ describe("readServerConfig", () => {
     expect(readServerConfig({})).not.toHaveProperty("trustProxy");
   });
 
+  it("reads the terminology providers, keys only from the environment (E2)", () => {
+    expect(readServerConfig({})).not.toHaveProperty("terminology");
+    expect(readServerConfig({ BIOPORTAL_API_KEY: "", LOINC_USERNAME: "" })).not.toHaveProperty(
+      "terminology",
+    );
+    expect(readServerConfig({ BIOPORTAL_API_KEY: "k" }).terminology).toEqual({
+      bioportalApiKey: "k",
+    });
+    expect(
+      readServerConfig({
+        LOINC_USERNAME: "u",
+        LOINC_PASSWORD: "p",
+        LOINC_FHIR_URL: "https://tx.example",
+      }).terminology,
+    ).toEqual({ loinc: { username: "u", password: "p", url: "https://tx.example" } });
+    expect(() => readServerConfig({ LOINC_USERNAME: "u" })).toThrow(
+      "LOINC_USERNAME and LOINC_PASSWORD go together",
+    );
+  });
+
   it.each(["0", "70000", "abc", "3.5"])("rejects PORT=%s", (port) => {
     expect(() => readServerConfig({ PORT: port })).toThrow("PORT must be an integer");
   });

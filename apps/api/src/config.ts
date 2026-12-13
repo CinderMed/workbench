@@ -17,6 +17,19 @@ export interface ServerConfig {
   trustProxy?: string[];
   /** The projects' FHIR definitions (ADR-0030). */
   fhir: FhirConfig;
+  /** Code search and lookup (E2): absent when no provider is configured, so search is off. */
+  terminology?: TerminologySettings;
+}
+
+/**
+ * The terminology providers (E2, N9). The key and the password live only in the server's
+ * environment: never in the database, the UI or an export.
+ */
+export interface TerminologySettings {
+  /** BIOPORTAL_API_KEY. */
+  readonly bioportalApiKey?: string;
+  /** LOINC_USERNAME and LOINC_PASSWORD (a free LOINC account), LOINC_FHIR_URL (default fhir.loinc.org). */
+  readonly loinc?: { readonly username: string; readonly password: string; readonly url?: string };
 }
 
 export interface FhirConfig {
@@ -78,6 +91,24 @@ export function readServerConfig(env: Readonly<Record<string, string | undefined
     ...(registry === undefined ? {} : { registry }),
     offline: offline === "true",
   };
+  const bioportalApiKey = set("BIOPORTAL_API_KEY");
+  const loincUser = set("LOINC_USERNAME");
+  const loincPassword = set("LOINC_PASSWORD");
+  if ((loincUser === undefined) !== (loincPassword === undefined))
+    throw new Error("LOINC_USERNAME and LOINC_PASSWORD go together: set both or neither");
+  const loincUrl = set("LOINC_FHIR_URL");
+  const terminology: TerminologySettings = {
+    ...(bioportalApiKey === undefined ? {} : { bioportalApiKey }),
+    ...(loincUser === undefined || loincPassword === undefined
+      ? {}
+      : {
+          loinc: {
+            username: loincUser,
+            password: loincPassword,
+            ...(loincUrl === undefined ? {} : { url: loincUrl }),
+          },
+        }),
+  };
   return {
     host: env["HOST"] ?? "0.0.0.0",
     port,
@@ -85,5 +116,6 @@ export function readServerConfig(env: Readonly<Record<string, string | undefined
     ...(databaseUrl === undefined ? {} : { databaseUrl }),
     ...(oidc === undefined ? {} : { oidc }),
     ...(trustProxy === undefined ? {} : { trustProxy }),
+    ...(Object.keys(terminology).length === 0 ? {} : { terminology }),
   };
 }

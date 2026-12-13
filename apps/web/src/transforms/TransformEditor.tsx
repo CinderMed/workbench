@@ -19,6 +19,7 @@ import { ValueMapEditor } from "../valuemaps/ValueMapEditor";
 import { type ColumnFit, columnFit, valueMapUses } from "../valuemaps/value-map-edit";
 import { ValueFields } from "../values/ValueFields";
 import { errorKey, kindOfType } from "../values/fhir-value";
+import type { CodeSearch } from "../valuemaps/CodeSearchPanel";
 import {
   CONSTANT_TYPES,
   type EditableKind,
@@ -43,6 +44,8 @@ export interface TransformEditorProps {
   /** Saves a new value map made here (E5); without it, no map is made here. */
   readonly onCreateMap?: (changes: StoreChange[]) => Promise<string | undefined>;
   readonly newMapId?: () => string;
+  /** The code search of the value map editor (E2, the signed-in app). */
+  readonly codeSearch?: CodeSearch | undefined;
 }
 
 /**
@@ -58,6 +61,7 @@ export function TransformEditor({
   onClose,
   onCreateMap,
   newMapId,
+  codeSearch,
 }: TransformEditorProps) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<TransformDraft>(() => draftOf(row, column));
@@ -485,6 +489,7 @@ export function TransformEditor({
               : { column })}
           target={creating === "unit" ? "Quantity.unit" : "CodeableConcept"}
           newId={newMapId}
+          codeSearch={codeSearch}
           onSave={async (changes) => {
             const failed = await onCreateMap(changes);
             const created = changes.find((c) => c.op === "create" && c.kind === "valueMap");

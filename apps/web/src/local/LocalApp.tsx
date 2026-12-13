@@ -20,6 +20,7 @@ import { type FileAccess, blobAccess } from "../storage/file-access";
 import { MappingGrid } from "../grid/MappingGrid";
 import { RolesPanel } from "../roles/RolesPanel";
 import { ValueMapsPanel } from "../valuemaps/ValueMapsPanel";
+import type { CodeSearch } from "../valuemaps/CodeSearchPanel";
 import { RowDetail } from "../grid/RowDetail";
 import { FindingsList } from "../validation/FindingsList";
 import type { BrowserDefinitions } from "../validation/index-fetch";
@@ -271,6 +272,8 @@ export interface ProjectViewProps {
   readonly rowComments?: (mappingId: string) => ReactNode;
   /** How many comments each mapping row has, by id: the grid's comments column. */
   readonly commentCounts?: ReadonlyMap<string, number>;
+  /** The code search of the value map editor (E2, the signed-in app). */
+  readonly codeSearch?: CodeSearch | undefined;
 }
 
 /** The open project: its validation summary, the grid and the roles. */
@@ -285,6 +288,7 @@ export function ProjectView({
   source,
   rowComments,
   commentCounts,
+  codeSearch,
 }: ProjectViewProps) {
   const { t } = useTranslation();
   const state = useValidation(project, validator);
@@ -389,6 +393,7 @@ export function ProjectView({
                 store={store}
                 onLoaded={onLoaded}
                 onActiveRow={setActiveRow}
+                codeSearch={codeSearch}
                 {...(commentCounts === undefined ? {} : { commentCounts })}
                 {...(validation === undefined ? {} : { findings: validation.results })}
                 {...(target === undefined ? {} : { target })}
@@ -424,7 +429,13 @@ export function ProjectView({
           />
         </Tabs.Panel>
         <Tabs.Panel value="valueMaps" pt="sm">
-          <ValueMapsPanel project={project} versions={versions} store={store} onLoaded={onLoaded} />
+          <ValueMapsPanel
+            project={project}
+            versions={versions}
+            store={store}
+            onLoaded={onLoaded}
+            codeSearch={codeSearch}
+          />
         </Tabs.Panel>
       </Tabs>
     </Stack>

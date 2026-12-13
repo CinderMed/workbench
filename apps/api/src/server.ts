@@ -7,6 +7,7 @@ import { connect } from "./db/connect.js";
 import { migrate } from "./db/migrate.js";
 import { MAX_UPLOAD_BYTES } from "./fhir/routes.js";
 import { fhirStore } from "./fhir/store.js";
+import { terminologyFromConfig } from "@cindermed/terminology";
 
 const { version } = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf8"),
@@ -20,11 +21,14 @@ const db =
 if (db !== undefined) await migrate(db);
 
 const { oidc } = config;
+const terminology =
+  config.terminology === undefined ? undefined : terminologyFromConfig(config.terminology);
 const app = await buildApp({
   version,
   logger: { level: process.env["LOG_LEVEL"] ?? "info" },
   ...(db === undefined ? {} : { db }),
   ...(config.trustProxy === undefined ? {} : { trustProxy: config.trustProxy }),
+  ...(terminology === undefined ? {} : { terminology }),
   fhir: fhirStore({
     dataDir: config.fhir.dataDir,
     offline: config.fhir.offline,

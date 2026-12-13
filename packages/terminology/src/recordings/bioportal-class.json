@@ -1,0 +1,6 @@
+{
+  "prefLabel": "Hemoglobin [Mass/volume] in Blood",
+  "notation": "718-7",
+  "@id": "http://purl.bioontology.org/ontology/LNC/718-7",
+  "@type": "http://www.w3.org/2002/07/owl#Class"
+}

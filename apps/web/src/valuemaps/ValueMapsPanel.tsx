@@ -8,6 +8,7 @@ import type { ProjectFile, ValueMap } from "@cindermed/model";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Loaded, ProjectStore, StoreChange } from "../storage/project-store";
+import type { CodeSearch } from "./CodeSearchPanel";
 import { ValueMapEditor } from "./ValueMapEditor";
 import { deleteValueMap, valueMapUses } from "./value-map-edit";
 
@@ -16,11 +17,19 @@ export interface ValueMapsPanelProps {
   readonly versions: ReadonlyMap<string, string>;
   readonly store: Pick<ProjectStore, "apply" | "newId">;
   readonly onLoaded: (loaded: Loaded) => void;
+  /** The code search of the value map editor (E2, the signed-in app). */
+  readonly codeSearch?: CodeSearch | undefined;
 }
 
 type Action = { kind: "new" } | { kind: "edit" | "delete"; valueMap: ValueMap };
 
-export function ValueMapsPanel({ project, versions, store, onLoaded }: ValueMapsPanelProps) {
+export function ValueMapsPanel({
+  project,
+  versions,
+  store,
+  onLoaded,
+  codeSearch,
+}: ValueMapsPanelProps) {
   const { t } = useTranslation();
   const [action, setAction] = useState<Action>();
   const [notice, setNotice] = useState<{ ok: boolean; text: string }>();
@@ -171,6 +180,7 @@ export function ValueMapsPanel({ project, versions, store, onLoaded }: ValueMaps
           versions={versions}
           {...(action.kind === "edit" ? { valueMap: action.valueMap } : {})}
           newId={() => store.newId("valueMap")}
+          codeSearch={codeSearch}
           onSave={(changes) => saveAndClose(changes, t("valueMaps.saved"))}
           onClose={() => {
             setAction(undefined);

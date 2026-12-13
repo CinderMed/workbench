@@ -138,7 +138,7 @@ export function readEntries(
             display: cell(row, "display"),
           }
         : { value: code }),
-      imported: true,
+      untyped: true,
     };
     const value = canonicalText(draft.sourceValue);
     const earlier = first.get(value);

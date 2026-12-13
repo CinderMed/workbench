@@ -26,6 +26,7 @@
     "@cindermed/fhir-defs": "workspace:*",
     "@cindermed/fhir-packages": "workspace:*",
     "@cindermed/model": "workspace:*",
+    "@cindermed/terminology": "workspace:*",
     "@fastify/rate-limit": "11.2.2",
     "@fastify/swagger": "9.9.3",
     "fastify": "5.12.8",

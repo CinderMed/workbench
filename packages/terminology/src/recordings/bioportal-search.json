@@ -1,0 +1,25 @@
+{
+  "page": 1,
+  "pageCount": 1,
+  "totalCount": 3,
+  "prevPage": null,
+  "nextPage": null,
+  "collection": [
+    {
+      "prefLabel": "Hemoglobin [Mass/volume] in Blood",
+      "notation": "718-7",
+      "@id": "http://purl.bioontology.org/ontology/LNC/718-7",
+      "@type": "http://www.w3.org/2002/07/owl#Class"
+    },
+    {
+      "prefLabel": "Hemoglobin [Mass/volume] in Arterial blood",
+      "@id": "http://purl.bioontology.org/ontology/LNC/30350-3",
+      "@type": "http://www.w3.org/2002/07/owl#Class"
+    },
+    {
+      "prefLabel": "Hemoglobin panel",
+      "@id": "http://purl.bioontology.org/ontology/LNC/LP12345-6/group",
+      "@type": "http://www.w3.org/2002/07/owl#Class"
+    }
+  ]
+}
