@@ -6,7 +6,6 @@
  */
 import {
   ActionIcon,
-  Badge,
   Button,
   Checkbox,
   Group,
@@ -21,24 +20,15 @@ import type { Instance, ProjectFile, Source } from "@cindermed/model";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PathPicker } from "../picker/PathPicker";
-import { CONSTANT_TYPES } from "../transforms/transform-form";
 import type { BrowserDefinitions } from "../validation/index-fetch";
-import { ValueFields } from "../values/ValueFields";
-import { EMPTY_VALUE, errorKey, kindOfType } from "../values/fhir-value";
+import { FixedValueList, withoutOriginal } from "../values/FixedValueList";
 import {
   type FixedDraft,
   type IdRuleForm,
-  NEW_FIXED,
   fixedIssues,
   idPreview,
   idRuleIssues,
 } from "./role-values-ids";
-
-function withoutOriginal(draft: FixedDraft): FixedDraft {
-  const copy = { ...draft };
-  delete copy.original;
-  return copy;
-}
 
 export interface RoleValuesIdsProps {
   readonly project: ProjectFile;
@@ -64,16 +54,9 @@ export function RoleValuesIds({
 }: RoleValuesIdsProps) {
   const { t } = useTranslation();
   const [picking, setPicking] = useState<number>();
-  const issues = fixedIssues(fixed);
-  /** An edit: the draft no longer stands for the value as read. */
-  const setOne = (i: number, change: Partial<FixedDraft>) => {
-    onFixed(
-      fixed.map((f, k) => {
-        if (k !== i) return f;
-        const next: FixedDraft = { ...f, ...change };
-        return next.original === undefined ? next : withoutOriginal(next);
-      }),
-    );
+  /** The path chosen in the picker: the draft no longer stands for the value as read. */
+  const setPath = (i: number, path: string) => {
+    onFixed(fixed.map((f, k) => (k === i ? withoutOriginal({ ...f, path }) : f)));
   };
   const columns = source?.columns ?? [];
   const name = (id: string) => columns.find((c) => c.id === id)?.name ?? t("roles.ids.otherTable");
@@ -95,109 +78,13 @@ export function RoleValuesIds({
         <Text size="sm" fw={500}>
           {t("roles.fixed.title")}
         </Text>
-        {fixed.length === 0 && (
-          <Text size="sm" c="dimmed">
-            {t("roles.fixed.none")}
-          </Text>
-        )}
-        {fixed.map((draft, i) => {
-          const n = String(i + 1);
-          const kind = kindOfType(draft.valueType);
-          const issue = issues[i];
-          return (
-            <Stack
-              key={i}
-              gap={4}
-              role="group"
-              aria-label={t("roles.fixed.one", { n })}
-              p="xs"
-              style={{ border: "1px solid var(--mantine-color-default-border)", borderRadius: 6 }}
-            >
-              <Group gap="xs" align="flex-end" wrap="nowrap">
-                <TextInput
-                  label={t("roles.fixed.path")}
-                  placeholder="status"
-                  ff="monospace"
-                  style={{ flex: 1 }}
-                  value={draft.path}
-                  onChange={(e) => {
-                    setOne(i, { path: e.currentTarget.value });
-                  }}
-                />
-                {definitions !== undefined && (
-                  <Button
-                    variant="light"
-                    size="sm"
-                    aria-label={t("roles.fixed.choosePath", { n })}
-                    onClick={() => {
-                      setPicking(i);
-                    }}
-                  >
-                    {t("roles.fixed.choose")}
-                  </Button>
-                )}
-                {draft.kept === undefined && (
-                  <NativeSelect
-                    label={t("roles.fixed.type")}
-                    value={draft.valueType}
-                    data={CONSTANT_TYPES}
-                    onChange={(e) => {
-                      setOne(i, { valueType: e.currentTarget.value, value: EMPTY_VALUE });
-                    }}
-                  />
-                )}
-                <ActionIcon
-                  variant="subtle"
-                  color="red"
-                  aria-label={t("roles.fixed.remove", { n })}
-                  onClick={() => {
-                    onFixed(fixed.filter((_, k) => k !== i));
-                  }}
-                >
-                  ×
-                </ActionIcon>
-              </Group>
-              {draft.kept !== undefined ? (
-                <Text size="sm" c="dimmed">
-                  {t("roles.fixed.kept")}
-                </Text>
-              ) : (
-                kind !== undefined && (
-                  <ValueFields
-                    kind={kind}
-                    value={draft.value}
-                    onChange={(value) => {
-                      setOne(i, { value });
-                    }}
-                  />
-                )
-              )}
-              {kind?.kind === "coding" && (
-                <Group>
-                  <Badge color="gray" variant="light">
-                    {t("roles.fixed.notChecked")}
-                  </Badge>
-                </Group>
-              )}
-              {issue !== undefined && (
-                <Text size="sm" c="red">
-                  {t(errorKey(issue, "roles.fixed.issues"))}
-                </Text>
-              )}
-            </Stack>
-          );
-        })}
-        <Group>
-          <Button
-            size="xs"
-            variant="light"
-            onClick={() => {
-              onFixed([...fixed, NEW_FIXED]);
-            }}
-          >
-            {t("roles.fixed.add")}
-          </Button>
-        </Group>
+        <FixedValueList
+          fixed={fixed}
+          issues={fixedIssues(fixed)}
+          prefix="roles.fixed"
+          onFixed={onFixed}
+          {...(definitions === undefined ? {} : { onChoosePath: setPicking })}
+        />
       </Stack>
 
       <Stack gap="xs">
@@ -370,7 +257,7 @@ export function RoleValuesIds({
             setPicking(undefined);
           }}
           onPick={(path) => {
-            setOne(picking, { path });
+            setPath(picking, path);
             setPicking(undefined);
           }}
         />

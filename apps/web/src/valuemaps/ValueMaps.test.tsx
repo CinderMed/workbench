@@ -254,6 +254,65 @@ describe("the value maps tab (E1)", () => {
   );
 });
 
+describe("value actions (E6)", () => {
+  it(
+    "sets other elements for a value, and also sets one with a code",
+    async () => {
+      const user = userEvent.setup();
+      const { download } = await open(load(metastraProject));
+      await user.click(screen.getByRole("tab", { name: "Value maps · 5" }));
+      await user.click(screen.getByRole("button", { name: "Actions of painLevel" }));
+      await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+      const dialog = await screen.findByRole("dialog", { name: "Value map painLevel" });
+
+      // Entry 5 (-1): set the Observation's status instead of a code.
+      await user.selectOptions(await within(dialog).findByLabelText("Action 5"), "setElement");
+      expect(within(dialog).getByText("Give at least one element to set.")).toBeTruthy();
+      await user.click(within(dialog).getByRole("button", { name: "Elements set by entry 5" }));
+      let sets = await screen.findByRole("dialog", { name: "Elements set by value -1" });
+      await user.click(within(sets).getByRole("button", { name: "+ Element" }));
+      await user.type(within(sets).getByLabelText("Element"), "code.text");
+      expect(
+        within(sets).getByText(
+          "Only a top-level element of the resource can be set, such as status or priority.",
+        ),
+      ).toBeTruthy();
+      await user.clear(within(sets).getByLabelText("Element"));
+      await user.type(within(sets).getByLabelText("Element"), "status");
+      await user.type(within(sets).getByLabelText(/^Value \(code\)/), "cancelled");
+      await user.click(within(sets).getByRole("button", { name: "Done" }));
+      expect(within(dialog).getByText("status = cancelled")).toBeTruthy();
+
+      // Entry 1 (0): the code, and the interpretation too.
+      await user.click(
+        within(dialog).getByRole("button", { name: "Elements also set by entry 1" }),
+      );
+      sets = await screen.findByRole("dialog", { name: "Elements also set by value 0" });
+      await user.click(within(sets).getByRole("button", { name: "+ Element" }));
+      await user.type(within(sets).getByLabelText("Element"), "status");
+      await user.type(within(sets).getByLabelText(/^Value \(code\)/), "final");
+      await user.click(within(sets).getByRole("button", { name: "Done" }));
+      expect(
+        within(dialog).getByRole("button", { name: "Elements also set by entry 1" }).textContent,
+      ).toBe("+ 1 element");
+
+      await user.click(within(dialog).getByRole("button", { name: "Save value map" }));
+      await closed();
+      const pain = mapNamed(await saved(download), "painLevel");
+      expect(pain.entries[4]?.action).toEqual({
+        kind: "setElement",
+        set: [{ path: "status", value: { type: "code", value: "cancelled" } }],
+      });
+      expect(pain.entries[0].action).toEqual({
+        kind: "use",
+        also: [{ path: "status", value: { type: "code", value: "final" } }],
+      });
+      expect(pain.entries[1]).toEqual(mapNamed(load(metastraProject), "painLevel").entries[1]);
+    },
+    SLOW,
+  );
+});
+
 describe("the Values cell of a value map row", () => {
   it(
     "opens the row's value map, while other rows keep the transform editor",

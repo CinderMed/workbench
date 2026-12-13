@@ -5,11 +5,14 @@ import mimic from "../../../../fixtures/fml-examples/mimic-iv-demo/project.json"
 import {
   type EntryDraft,
   type ValueMapDraft,
+  actionsFor,
   columnValues,
   createValueMap,
   deleteValueMap,
   entryOf,
   newValueMapDraft,
+  setIssues,
+  setSummary,
   uncoveredValues,
   unknownValues,
   updateValueMap,
@@ -126,7 +129,7 @@ describe("value map drafts", () => {
     expect(entryOf(entryAt(draft, 0), "boolean").target).toEqual({ value: true });
   });
 
-  it("keeps an action this editor does not set", () => {
+  it("keeps the elements an entry sets when they are not edited", () => {
     const valueMap: ValueMap = {
       id: "vm_x",
       name: "withSet",
@@ -136,15 +139,95 @@ describe("value map drafts", () => {
           sourceValue: "1",
           action: {
             kind: "setElement",
-            set: [{ path: "Observation.status", value: { type: "code", value: "final" } }],
+            set: [{ path: "status", value: { type: "code", value: "final" } }],
           },
         },
       ],
     };
     const draft = editEntry(valueMapDraft(valueMap), 0, { sourceLabel: "one" });
-    expect(valueMapOf(draft, valueMap.id, valueMap).entries[0].action).toEqual(
+    expect(valueMapOf(draft, valueMap.id, valueMap).entries[0].action).toBe(
       valueMap.entries[0].action,
     );
+  });
+});
+
+describe("value actions (E6)", () => {
+  const element = (path: string, code: string): EntryDraft["set"][number] => ({
+    path,
+    valueType: "code",
+    value: { system: "", code: "", display: "", value: code },
+  });
+
+  it("sets other elements instead of a code", () => {
+    const project = metastraProject();
+    const pain = mapOf(project, "vm_painlevel");
+    let draft = editEntry(valueMapDraft(pain), 4, { action: "setElement" });
+    expect(valueMapCheck(project, draft, pain.id).entries[4]).toBe("setMissing");
+
+    draft = editEntry(draft, 4, { set: [element("status", "cancelled")] });
+    expect(valueMapCheck(project, draft, pain.id).issues).toEqual([]);
+    const saved = valueMapOf(draft, pain.id, pain);
+    expect(saved.entries[4]).toEqual({
+      sourceValue: "-1",
+      sourceLabel: pain.entries[4]?.sourceLabel,
+      action: {
+        kind: "setElement",
+        set: [{ path: "status", value: { type: "code", value: "cancelled" } }],
+      },
+    });
+    expect(setSummary(entryAt(draft, 4).set)).toBe("status = cancelled");
+
+    // Saved and opened again, nothing edited: the same entry.
+    const again = valueMapDraft(saved);
+    expect(entryAt(again, 4).set).toHaveLength(1);
+    expect(valueMapOf(again, pain.id, saved).entries[4]).toBe(saved.entries[4]);
+
+    const afterSave = applyChanges(project, [updateValueMap(saved, versions)]);
+    if (!afterSave.ok) throw new Error("not saved");
+    expect(checkIntegrity(afterSave.project).filter((r) => r.severity === "error")).toEqual([]);
+  });
+
+  it("also sets elements with the code, and drops them when the action needs none", () => {
+    const project = metastraProject();
+    const pain = mapOf(project, "vm_painlevel");
+    const draft = editEntry(valueMapDraft(pain), 0, { set: [element("status", "preliminary")] });
+    expect(valueMapOf(draft, pain.id, pain).entries[0].action).toEqual({
+      kind: "use",
+      also: [{ path: "status", value: { type: "code", value: "preliminary" } }],
+    });
+    expect(entryOf(entryAt(draft, 0), "CodeableConcept").target).toBe(pain.entries[0].target);
+
+    const absent = editEntry(draft, 0, { action: "absent" });
+    expect(valueMapOf(absent, pain.id, pain).entries[0].action).toEqual({ kind: "absent" });
+  });
+
+  it("reports the elements that cannot be set", () => {
+    const project = metastraProject();
+    const pain = mapOf(project, "vm_painlevel");
+    const sets = [
+      element("", "x"),
+      element("status", "final"),
+      element("status", "final"),
+      element("code.text", "x"),
+      element("component[nrs]", "x"),
+      { ...element("priority", ""), valueType: "code" },
+    ];
+    expect(setIssues(sets)).toEqual([
+      "pathMissing",
+      undefined,
+      "pathRepeated",
+      "notTopLevel",
+      "notTopLevel",
+      "valueRequired",
+    ]);
+    const draft = editEntry(valueMapDraft(pain), 0, { set: [element("code.text", "x")] });
+    expect(valueMapCheck(project, draft, pain.id).entries[0]).toBe("setInvalid");
+  });
+
+  it("does not offer setting elements from a unit", () => {
+    expect(actionsFor("CodeableConcept")).toEqual(["use", "skipInstance", "setElement", "absent"]);
+    expect(actionsFor("Quantity.unit")).toEqual(["use", "skipInstance", "absent"]);
+    expect(actionsFor("Quantity.unit", "setElement")).toContain("setElement");
   });
 });
 

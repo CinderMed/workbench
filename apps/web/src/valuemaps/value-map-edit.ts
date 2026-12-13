@@ -1,7 +1,9 @@
 /**
  * The value map editor (E1, #44): a map from the values of a source column to FHIR codes (or to
- * a `code` or `boolean` value), with what to do for each value. The editor works on drafts, text
- * fields as typed, and builds the map back only when nothing blocks saving.
+ * a `code` or `boolean` value), with what to do for each value (E6, #48): use the code, skip the
+ * resource, set other elements instead, or leave the element out; a used code can also set other
+ * elements. The editor works on drafts, text fields as typed, and builds the map back only when
+ * nothing blocks saving.
  *
  * Strict: a value outside the column's allowed values, a repeated value or an incomplete target is
  * reported, never dropped or guessed. Values are stored in canonical form (NFC, trimmed), as the
@@ -20,6 +22,13 @@ import {
   rowValueMaps,
 } from "@cindermed/model";
 import { isCanonical } from "../import/code-table";
+import {
+  type FixedDraft,
+  type FixedIssue,
+  fixedDraftOf,
+  fixedIssues,
+  fixedValuesOf,
+} from "../roles/role-values-ids";
 import type { StoreChange } from "../storage/project-store";
 
 type Versions = ReadonlyMap<string, string>;
@@ -33,9 +42,22 @@ export const VALUE_MAP_TARGETS: readonly ValueMapTarget[] = [
   "Quantity.unit",
 ];
 
-/** The actions the editor sets; `setElement` (E6) is kept as it is and shown, not edited. */
+/** What a value does (E6): use the code, skip the resource, set other elements, leave out. */
 export type EntryAction = ValueMapEntry["action"]["kind"];
-export const EDITABLE_ACTIONS: readonly EntryAction[] = ["use", "skipInstance", "absent"];
+const ACTIONS: readonly EntryAction[] = ["use", "skipInstance", "setElement", "absent"];
+
+/**
+ * The actions offered for a target. A unit (`Quantity.unit`) only gives the unit of a quantity:
+ * setting other elements from it is not offered (an entry saved with them keeps them).
+ */
+export function actionsFor(target: ValueMapTarget, current?: EntryAction): EntryAction[] {
+  return ACTIONS.filter(
+    (action) => action !== "setElement" || target !== "Quantity.unit" || current === action,
+  );
+}
+
+/** Whether the elements a value sets (`also`, `set`) can be edited for this target. */
+export const setsElements = (target: ValueMapTarget): boolean => target !== "Quantity.unit";
 
 export interface EntryDraft {
   /** A key that stays with the entry while it is edited (React lists, focus). */
@@ -50,6 +72,11 @@ export interface EntryDraft {
   /** The value, for the targets code and boolean ("true" or "false"). */
   readonly value: string;
   readonly description: string;
+  /**
+   * The elements the value sets: `set` of a `setElement` action, `also` of a `use` action. They
+   * stay while the action changes, and count only for those two.
+   */
+  readonly set: readonly FixedDraft[];
   /** The entry as it was saved, kept for what the editor does not show. */
   readonly original?: ValueMapEntry;
 }
@@ -82,6 +109,12 @@ export function entryDraft(entry: ValueMapEntry, key: string): EntryDraft {
     display: coding?.display ?? "",
     value,
     description: entry.description ?? "",
+    set: (entry.action.kind === "setElement"
+      ? entry.action.set
+      : entry.action.kind === "use"
+        ? (entry.action.also ?? [])
+        : []
+    ).map(fixedDraftOf),
     original: entry,
   };
 }
@@ -98,6 +131,7 @@ export function newEntryDraft(key: string, sourceValue = "", sourceLabel = ""): 
     display: "",
     value: "",
     description: "",
+    set: [],
   };
 }
 
@@ -151,7 +185,9 @@ export type EntryIssue =
   | "systemInvalid"
   | "codeMissing"
   | "valueMissing"
-  | "booleanInvalid";
+  | "booleanInvalid"
+  | "setMissing"
+  | "setInvalid";
 
 export type MapIssue = "nameInvalid" | "nameTaken" | "noEntries" | "entriesInvalid";
 
@@ -163,19 +199,40 @@ export interface ValueMapCheck {
 
 const VALUE_MAP_NAME = /^[a-z][A-Za-z0-9]*$/;
 
+export type SetIssue = FixedIssue | "notTopLevel";
+
+/**
+ * The first issue of each element a value sets. Only top-level elements of the role (`status`,
+ * `priority`) can be set: the generator writes `res.status = …` and nothing deeper.
+ */
+export function setIssues(set: readonly FixedDraft[]): (SetIssue | undefined)[] {
+  return fixedIssues(set).map((issue, i) => {
+    if (issue === "pathMissing" || issue === "pathRepeated") return issue;
+    const path = set[i]?.path.trim() ?? "";
+    return TOP_LEVEL.test(path) ? issue : "notTopLevel";
+  });
+}
+
+const TOP_LEVEL = /^[a-z][A-Za-z0-9]*$/;
+
 function targetIssue(draft: EntryDraft, target: ValueMapTarget): EntryIssue | undefined {
+  const setInvalid = () => setIssues(draft.set).some((issue) => issue !== undefined);
+  if (draft.action === "setElement") {
+    if (draft.set.length === 0) return "setMissing";
+    return setInvalid() ? "setInvalid" : undefined;
+  }
   if (draft.action !== "use") return undefined;
   if (takesCoding(target)) {
     const system = draft.system.trim();
     if (system === "") return "systemMissing";
     if (!isCanonical(system)) return "systemInvalid";
     if (draft.code.trim() === "") return "codeMissing";
-    return undefined;
+  } else {
+    const value = draft.value.trim();
+    if (value === "") return "valueMissing";
+    if (target === "boolean" && value !== "true" && value !== "false") return "booleanInvalid";
   }
-  const value = draft.value.trim();
-  if (value === "") return "valueMissing";
-  if (target === "boolean" && value !== "true" && value !== "false") return "booleanInvalid";
-  return undefined;
+  return setInvalid() ? "setInvalid" : undefined;
 }
 
 /**
@@ -231,10 +288,51 @@ function codingOf(draft: EntryDraft): Coding {
 }
 
 function actionOf(draft: EntryDraft): ValueMapEntry["action"] {
+  const action = builtAction(draft);
   const original = draft.original?.action;
-  if (original?.kind === draft.action) return original;
-  if (draft.action === "setElement") throw new Error("setElement is not set by this editor");
+  return original !== undefined && sameValue(action, original) ? original : action;
+}
+
+function builtAction(draft: EntryDraft): ValueMapEntry["action"] {
+  const set = fixedValuesOf(draft.set);
+  if (draft.action === "setElement") {
+    const [first, ...rest] = set;
+    if (first === undefined) throw new Error("a setElement action sets at least one element");
+    return { kind: "setElement", set: [first, ...rest] };
+  }
+  if (draft.action === "use")
+    return set.length === 0 ? { kind: "use" } : { kind: "use", also: set };
   return { kind: draft.action };
+}
+
+/** Whether two JSON values are the same, whatever the order of their keys. */
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  return (
+    keysA.length === keysB.length &&
+    keysA.every((key) =>
+      sameValue((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]),
+    )
+  );
+}
+
+/** The elements a value sets, in words: `status = unknown, priority = routine`. */
+export function setSummary(set: readonly FixedDraft[]): string {
+  return set
+    .map((item) => {
+      const value =
+        item.kept !== undefined
+          ? item.valueType
+          : item.value.code !== ""
+            ? item.value.code
+            : item.value.value;
+      return `${item.path.trim()} = ${value.trim()}`;
+    })
+    .join(", ");
 }
 
 /** The entry of the draft; call only when `valueMapCheck` finds no issue for it. */
@@ -266,6 +364,7 @@ const FIELDS = ["sourceValue", "sourceLabel", "action", "description"] as const;
 function unchanged(draft: EntryDraft, original: ValueMapEntry, target: ValueMapTarget): boolean {
   const before = entryDraft(original, draft.key);
   if (FIELDS.some((field) => draft[field] !== before[field])) return false;
+  if (!sameValue(builtAction(draft), original.action)) return false;
   if (draft.action !== "use") return true;
   return takesCoding(target)
     ? isCoding(original.target) &&
