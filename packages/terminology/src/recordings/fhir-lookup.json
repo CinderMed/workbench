@@ -1,0 +1,8 @@
+{
+  "resourceType": "Parameters",
+  "parameter": [
+    { "name": "name", "valueString": "LOINC" },
+    { "name": "version", "valueString": "2.81" },
+    { "name": "display", "valueString": "Hemoglobin [Mass/volume] in Blood" }
+  ]
+}

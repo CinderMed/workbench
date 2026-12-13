@@ -826,6 +826,20 @@
       "preview": "First entries of the file",
       "target": "Code or value",
       "apply": "Import"
+    },
+    "search": {
+      "title": "Search codes",
+      "system": "Code system",
+      "text": "Text or code in {{system}}",
+      "run": "Search",
+      "tooShort": "Type at least 2 characters.",
+      "chooseEntry": "Select an entry to assign a code to it.",
+      "assignsTo": "A code goes to entry {{n}}.",
+      "none": "No codes found.",
+      "results": "Codes found",
+      "assign": "Assign {{code}} to entry {{n}}",
+      "assignShort": "Assign",
+      "failed": "The code search is not available now. Type the code by hand, or try again later."
     }
   },
   "relations": {

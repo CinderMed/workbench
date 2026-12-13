@@ -1,0 +1,21 @@
+{
+  "resourceType": "ValueSet",
+  "url": "http://loinc.org/vs",
+  "status": "active",
+  "expansion": {
+    "identifier": "urn:uuid:00000000-0000-4000-8000-000000000001",
+    "timestamp": "2026-12-01T10:00:00Z",
+    "total": 3,
+    "contains": [
+      {
+        "system": "http://loinc.org",
+        "version": "2.81",
+        "code": "718-7",
+        "display": "Hemoglobin [Mass/volume] in Blood"
+      },
+      { "system": "http://loinc.org", "version": "2.81", "code": "LA6111-4", "display": "0" },
+      { "system": "http://example.org/other", "code": "x", "display": "Not LOINC" },
+      { "system": "http://loinc.org", "display": "No code" }
+    ]
+  }
+}

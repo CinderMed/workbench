@@ -174,6 +174,35 @@ describe("a project in the signed-in app (#221)", () => {
     });
   });
 
+  it("searches codes in the value map editor through the API when the server has the service (E2)", async () => {
+    const server = fakeServer(project);
+    vi.mocked(server.api.terminology).mockResolvedValue({
+      search: true,
+      systems: ["http://loinc.org"],
+    });
+    vi.mocked(server.api.searchCodes).mockResolvedValue([
+      { system: "http://loinc.org", code: "LA6111-4", display: "Zero" },
+    ]);
+    renderScreen(server);
+    await userEvent.click(await screen.findByRole("tab", { name: /^Value maps/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Actions of painLevel" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Edit" }));
+    const panel = await screen.findByRole("search", { name: "Search codes" });
+    await userEvent.type(within(panel).getByRole("textbox", { name: /^Text or code/ }), "zero");
+    await userEvent.click(within(panel).getByRole("button", { name: "Search" }));
+    expect(await within(panel).findByText("LA6111-4")).toBeTruthy();
+    expect(server.api.searchCodes).toHaveBeenCalledWith("zero", "http://loinc.org");
+  });
+
+  it("has no code search when the server has no terminology service (E2)", async () => {
+    renderScreen(fakeServer(project));
+    await userEvent.click(await screen.findByRole("tab", { name: /^Value maps/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Actions of painLevel" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Edit" }));
+    await screen.findByRole("list", { name: "Entries" });
+    expect(screen.queryByRole("search")).toBeNull();
+  });
+
   it("says when the project cannot be opened", async () => {
     const server = fakeServer(project);
     vi.mocked(server.api.loadProject).mockRejectedValueOnce(new Error("no project prj_metastra"));

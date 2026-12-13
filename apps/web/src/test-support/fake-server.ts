@@ -89,6 +89,8 @@ export function fakeServer(start: ProjectFile) {
     fhirPackages: vi.fn(),
     uploadFhirPackage: vi.fn(),
     removeFhirPackage: vi.fn(),
+    terminology: vi.fn(() => Promise.resolve({ search: false, systems: [] })),
+    searchCodes: vi.fn(),
     batch: vi.fn((_p: string, changes: readonly BatchChange[]) => {
       try {
         batch(changes);

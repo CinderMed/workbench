@@ -161,6 +161,23 @@ export interface ApiClient {
   readonly uploadFhirPackage: (project: string, tarball: Blob) => Promise<UploadedPackage>;
   /** Removes an uploaded FHIR package (owners only). */
   readonly removeFhirPackage: (project: string, id: string, version: string) => Promise<void>;
+  /** Whether the server can search codes, and in which systems (E2). */
+  readonly terminology: () => Promise<TerminologyStatus>;
+  /** Codes whose display or code matches the text (E2), through the server's providers. */
+  readonly searchCodes: (text: string, system: string, limit?: number) => Promise<FoundCode[]>;
+}
+
+export interface TerminologyStatus {
+  readonly search: boolean;
+  readonly systems: readonly string[];
+}
+
+/** A code found by a search: canonical system, code, display and version. */
+export interface FoundCode {
+  readonly system: string;
+  readonly code: string;
+  readonly display?: string;
+  readonly version?: string;
 }
 
 /** The access token of the signed-in user, or null to sign in again. */
@@ -312,6 +329,17 @@ export function createApiClient(token: TokenSource, options: ApiOptions = {}): A
         "DELETE",
         `/projects/${encodeURIComponent(p)}/fhir-packages/${encodeURIComponent(id)}/${encodeURIComponent(version)}`,
       );
+    },
+    terminology: () => json<TerminologyStatus>("GET", "/terminology"),
+    searchCodes: async (text, system, limit) => {
+      const query = new URLSearchParams({
+        q: text,
+        system,
+        ...(limit === undefined ? {} : { limit: String(limit) }),
+      });
+      return (
+        await json<{ results: FoundCode[] }>("GET", `/terminology/search?${query.toString()}`)
+      ).results;
     },
     withdrawInvitation: async (p, email) => {
       await call(

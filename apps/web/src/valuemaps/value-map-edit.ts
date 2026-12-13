@@ -78,10 +78,11 @@ export interface EntryDraft {
    */
   readonly set: readonly FixedDraft[];
   /**
-   * Imported from a file (E1b): its coding is saved without a verification status (not checked
-   * yet), not as `manual`. Typing in its code fields makes it a code entered by hand.
+   * Not typed by hand: imported from a file (E1b) or chosen in a code search (E2). Its coding is
+   * saved without a verification status (not checked yet), not as `manual`. Typing in its code
+   * fields makes it a code entered by hand.
    */
-  readonly imported?: boolean;
+  readonly untyped?: boolean;
   /** The entry as it was saved, kept for what the editor does not show. */
   readonly original?: ValueMapEntry;
 }
@@ -288,7 +289,7 @@ function codingOf(draft: EntryDraft): Coding {
     system,
     code,
     ...(display === "" ? {} : { display }),
-    ...(draft.imported === true ? {} : { verification: { status: "manual" as const } }),
+    ...(draft.untyped === true ? {} : { verification: { status: "manual" as const } }),
   };
 }
 

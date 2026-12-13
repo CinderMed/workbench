@@ -1,5 +1,6 @@
 import rateLimit from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
+import type { TerminologyService } from "@cindermed/terminology";
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
 import { type Authenticate, refuseAll, userOf } from "./auth.js";
 import type { Db } from "./db/connect.js";
@@ -10,6 +11,7 @@ import { commentRoutes } from "./projects/comments.js";
 import { historyRoutes } from "./projects/history.js";
 import { memberRoutes } from "./projects/members.js";
 import { projectRoutes } from "./projects/routes.js";
+import { terminologyRoutes } from "./terminology/routes.js";
 
 export interface HealthResponse {
   status: "ok";
@@ -33,6 +35,8 @@ export interface AppOptions {
   trustProxy?: string[];
   /** The projects' FHIR definitions and uploaded packages (ADR-0030). Without it, no FHIR routes. */
   fhir?: FhirStore;
+  /** Code search and lookup (E2). Without it, the terminology routes say that search is off. */
+  terminology?: TerminologyService;
 }
 
 /** Routes that answer without a caller. */
@@ -131,6 +135,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     historyRoutes(app, db);
     commentRoutes(app, db);
     if (options.fhir !== undefined) fhirRoutes(app, db, options.fhir);
+    terminologyRoutes(app, options.terminology);
   }
 
   return app;

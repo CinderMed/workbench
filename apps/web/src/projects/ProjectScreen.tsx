@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import type { ApiClient, ApiComment, Role } from "../api/client";
 import { SourcePanel } from "../import/SourcePanel";
 import { ProjectView } from "../local/LocalApp";
+import type { CodeSearch } from "../valuemaps/CodeSearchPanel";
 import { CommentsPanel } from "./CommentsPanel";
 import { RowComments } from "./RowComments";
 import { ApiStore } from "../storage/api-store";
@@ -145,6 +146,26 @@ export function ProjectScreen({
     return counts;
   }, [comments]);
 
+  /** The code search of the value maps (E2), when the server has a terminology service. */
+  const [codeSearch, setCodeSearch] = useState<CodeSearch>();
+  useEffect(() => {
+    let current = true;
+    api.terminology().then(
+      (status) => {
+        if (current && status.search && status.systems.length > 0)
+          setCodeSearch({
+            systems: status.systems,
+            search: (text, system) => api.searchCodes(text, system),
+          });
+      },
+      // Without the service the editor simply has no search: codes are typed by hand.
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [api]);
+
   const opened = state.kind === "open" ? state.loaded.project : undefined;
   const summaryKey = opened === undefined ? "" : JSON.stringify(projectSummary(opened));
   useEffect(() => {
@@ -171,6 +192,7 @@ export function ProjectScreen({
           validator={validator}
           {...(definitions === undefined ? {} : { definitions })}
           commentCounts={commentCounts}
+          codeSearch={codeSearch}
           rowComments={(mappingId) => (
             <RowComments
               mappingId={mappingId}

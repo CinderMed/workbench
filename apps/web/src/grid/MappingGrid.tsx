@@ -53,6 +53,7 @@ import {
 import { type Grouping, type Line, gridLines } from "./groups";
 import { type GridRow, gridRows, roleName, valuesSummary } from "./rows";
 import { ROLE_COLOR, STATUS_COLORS } from "../theme";
+import type { CodeSearch } from "../valuemaps/CodeSearchPanel";
 
 export const ROW_HEIGHT = 40;
 
@@ -112,6 +113,8 @@ export interface MappingGridProps {
   readonly onActiveRow?: (mappingId: string | undefined) => void;
   /** How many comments each mapping row has, by id (the signed-in app). */
   readonly commentCounts?: ReadonlyMap<string, number>;
+  /** The code search of the value map editor (E2, the signed-in app). */
+  readonly codeSearch?: CodeSearch | undefined;
 }
 
 /**
@@ -129,6 +132,7 @@ export function MappingGrid({
   definitions,
   onActiveRow,
   commentCounts,
+  codeSearch,
 }: MappingGridProps) {
   const detailsId = useId();
   const { t } = useTranslation();
@@ -1134,6 +1138,7 @@ export function MappingGrid({
           onSave={(row) => saveTransform(row, "constant" in transforming)}
           onCreateMap={async (changes) => answer(await store.apply(changes))}
           newMapId={() => store.newId("valueMap")}
+          codeSearch={codeSearch}
           onClose={() => {
             setTransforming(undefined);
             gridRef.current?.focus();
@@ -1147,6 +1152,7 @@ export function MappingGrid({
           versions={versions}
           valueMap={editedMap}
           newId={() => store.newId("valueMap")}
+          codeSearch={codeSearch}
           onSave={async (changes) => {
             const failed = answer(await store.apply(changes));
             if (failed === undefined) {

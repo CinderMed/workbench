@@ -25,6 +25,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoreChange } from "../storage/project-store";
 import { FixedValueList } from "../values/FixedValueList";
+import { type CodeSearch, CodeSearchPanel } from "./CodeSearchPanel";
 import { ImportEntriesDialog } from "./ImportEntriesDialog";
 import {
   type EntryAction,
@@ -69,6 +70,8 @@ export interface ValueMapEditorProps {
   /** Saves the changes: undefined when saved, else why not. */
   readonly onSave: (changes: StoreChange[]) => Promise<string | undefined>;
   readonly onClose: () => void;
+  /** The code search (E2): only in the signed-in app, when the server has a terminology service. */
+  readonly codeSearch?: CodeSearch | undefined;
 }
 
 /** The columns whose allowed values can propose the entries of a new map. */
@@ -88,6 +91,7 @@ export function ValueMapEditor({
   newId,
   onSave,
   onClose,
+  codeSearch,
 }: ValueMapEditorProps) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<ValueMapDraft>(() =>
@@ -137,6 +141,9 @@ export function ValueMapEditor({
   /** The entry whose elements are edited (E6), by position. */
   const [setting, setSetting] = useState<number>();
   const settingEntry = setting === undefined ? undefined : draft.entries[setting];
+  /** The entry a code found by the search goes to (E2), by key: it survives removals. */
+  const [selected, setSelected] = useState<string>();
+  const selectedAt = draft.entries.findIndex((e) => e.key === selected);
   /** Bumped when an entry is added: the list shows its end. */
   const [end, setEnd] = useState(0);
 
@@ -310,16 +317,39 @@ export function ValueMapEditor({
             {t("valueMaps.editor.shown", { shown: shown.length, count: draft.entries.length })}
           </Text>
         </Group>
-        <EntryList
-          draft={draft}
-          shown={shown}
-          issues={check.entries}
-          unknown={unknown}
-          end={end}
-          onEntry={setEntry}
-          onRemove={removeEntry}
-          onSets={setSetting}
-        />
+        <Group align="flex-start" wrap="nowrap" gap="md">
+          <Box style={{ flex: 1, minWidth: 0 }}>
+            <EntryList
+              draft={draft}
+              shown={shown}
+              issues={check.entries}
+              unknown={unknown}
+              end={end}
+              selected={selected}
+              onSelect={setSelected}
+              onEntry={setEntry}
+              onRemove={removeEntry}
+              onSets={setSetting}
+            />
+          </Box>
+          {codeSearch !== undefined && takesCoding(draft.target) && (
+            <CodeSearchPanel
+              codeSearch={codeSearch}
+              entry={selectedAt < 0 ? undefined : selectedAt + 1}
+              onAssign={(found) => {
+                if (selectedAt < 0) return;
+                // A code chosen in the search is not typed by hand: it is verified, not "manual".
+                setEntry(selectedAt, {
+                  action: "use",
+                  system: found.system,
+                  code: found.code,
+                  display: found.display ?? "",
+                  untyped: true,
+                });
+              }}
+            />
+          )}
+        </Group>
         {importing && (
           <ImportEntriesDialog
             project={project}
@@ -415,6 +445,9 @@ interface EntryListProps {
   readonly unknown: readonly boolean[];
   /** Changes when an entry is added at the end, to show it. */
   readonly end: number;
+  /** The key of the selected entry, which the code search assigns to. */
+  readonly selected?: string | undefined;
+  readonly onSelect?: (key: string) => void;
   readonly onEntry: (i: number, change: Partial<EntryDraft>) => void;
   readonly onRemove: (i: number) => void;
   /** Opens the elements the entry sets. */
@@ -431,6 +464,8 @@ function EntryList({
   issues,
   unknown,
   end,
+  selected,
+  onSelect,
   onEntry,
   onRemove,
   onSets,
@@ -475,7 +510,11 @@ function EntryList({
               key={item.key}
               role="listitem"
               aria-label={t("valueMaps.editor.entry", { n })}
+              aria-current={entry.key === selected ? true : undefined}
+              onFocusCapture={() => onSelect?.(entry.key)}
               style={{
+                background:
+                  entry.key === selected ? "var(--mantine-primary-color-light)" : undefined,
                 position: "absolute",
                 top: 0,
                 left: 0,
@@ -544,7 +583,7 @@ function EntryList({
                       style={{ flex: 2 }}
                       value={entry.system}
                       onChange={(e) => {
-                        onEntry(i, { system: e.currentTarget.value, imported: false });
+                        onEntry(i, { system: e.currentTarget.value, untyped: false });
                       }}
                     />
                     <TextInput
@@ -554,7 +593,7 @@ function EntryList({
                       style={{ flex: 1 }}
                       value={entry.code}
                       onChange={(e) => {
-                        onEntry(i, { code: e.currentTarget.value, imported: false });
+                        onEntry(i, { code: e.currentTarget.value, untyped: false });
                       }}
                     />
                     <TextInput
@@ -564,7 +603,7 @@ function EntryList({
                       style={{ flex: 1.5 }}
                       value={entry.display}
                       onChange={(e) => {
-                        onEntry(i, { display: e.currentTarget.value, imported: false });
+                        onEntry(i, { display: e.currentTarget.value, untyped: false });
                       }}
                     />
                   </>

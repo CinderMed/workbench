@@ -58,6 +58,8 @@ function fakeApi(start: ProjectSummary[] = []) {
     fhirPackages: vi.fn(),
     uploadFhirPackage: vi.fn(),
     removeFhirPackage: vi.fn(),
+    terminology: vi.fn(() => Promise.resolve({ search: false, systems: [] })),
+    searchCodes: vi.fn(),
   };
   return { api, imported };
 }

@@ -55,6 +55,7 @@ services:
       BIOPORTAL_API_KEY: ${BIOPORTAL_API_KEY:-}
       LOINC_USERNAME: ${LOINC_USERNAME:-}
       LOINC_PASSWORD: ${LOINC_PASSWORD:-}
+      LOINC_FHIR_URL: ${LOINC_FHIR_URL:-}
       MATCHBOX_URL: ${MATCHBOX_URL:-}
       FHIR_PACKAGE_REGISTRY: ${FHIR_PACKAGE_REGISTRY:-https://packages.fhir.org}
       # The FHIR package cache, uploaded packages and built definition indexes (ADR-0030).
