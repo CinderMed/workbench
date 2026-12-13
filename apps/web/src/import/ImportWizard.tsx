@@ -78,14 +78,13 @@ import {
   type Delimiter,
   ENCODINGS,
   type Encoding,
+  MAX_TEXT_BYTES,
   detectDelimiter,
   detectEncoding,
   readDelimited,
 } from "./text-file";
 import { type Workbook, XlsxError, openWorkbook } from "./xlsx";
 
-/** Largest text file read: the workbench works on a dictionary or sample rows (N1). */
-export const MAX_TEXT_BYTES = 50 * 1024 * 1024;
 /** Rows shown in the preview. */
 const PREVIEW_ROWS = 20;
 

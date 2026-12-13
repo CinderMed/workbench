@@ -722,7 +722,8 @@
       "valueMissing": "Type the value.",
       "booleanInvalid": "Choose true or false.",
       "setMissing": "Give at least one element to set.",
-      "setInvalid": "An element this value sets is incomplete: open it to see why."
+      "setInvalid": "An element this value sets is incomplete: open it to see why.",
+      "actionUnknown": "The action is not one of use, skip or absent (an empty cell means use)."
     },
     "editor": {
       "title": "Value map {{name}}",
@@ -763,7 +764,9 @@
       "also_other": "+ {{count}} elements",
       "alsoOf": "Elements also set by entry {{n}}",
       "shared_one": "Used by {{count}} row.",
-      "shared_other": "Shared by {{count}} rows: a change applies to all of them."
+      "shared_other": "Shared by {{count}} rows: a change applies to all of them.",
+      "markAbsent": "Mark them absent",
+      "importEntries": "Import entries…"
     },
     "sets": {
       "titleSet": "Elements set by value {{value}}",
@@ -786,6 +789,43 @@
         "typeUnsupported": "Choose a value type.",
         "notTopLevel": "Only a top-level element of the resource can be set, such as status or priority."
       }
+    },
+    "import": {
+      "title": "Import entries from a file",
+      "hint": "A CSV, TSV or Excel file with one row per source value, headers in the first row: the source value, and optionally its label, code system, code, display and action (use, skip or absent; empty means use). The entries go into this map; it is saved when you save it.",
+      "file": "File (CSV, TSV or Excel)",
+      "noColumn": "— not in the file —",
+      "parts": {
+        "sourceValue": "Source value",
+        "sourceLabel": "Label",
+        "system": "Code system",
+        "code": "Code",
+        "display": "Display",
+        "action": "Action",
+        "value": "Value"
+      },
+      "fixedSystem": "Code system for every row",
+      "fixedSystemHint": "Used when the file has no code system column.",
+      "mode": "Merge or replace",
+      "merge": "Merge with the entries",
+      "replace": "Replace the entries",
+      "needsSourceValue": "Choose the column of the source values.",
+      "needsCode": "Choose the column of the codes, or of the actions.",
+      "read_one": "{{count}} entry read from {{rows}} rows.",
+      "read_other": "{{count}} entries read from {{rows}} rows.",
+      "repeated_one": "{{count}} repeated row counted once.",
+      "repeated_other": "{{count}} repeated rows counted once.",
+      "issues_one": "{{count}} row to fix in the file or the choices",
+      "issues_other": "{{count}} rows to fix in the file or the choices",
+      "rowIssue": "Row {{row}}: {{issue}}",
+      "conflicts_one": "{{count}} source value with different content in different rows",
+      "conflicts_other": "{{count}} source values with different content in different rows",
+      "conflict": "{{value}}: rows {{rows}}",
+      "mergeSummary": "The import adds {{added}} entries, changes {{changed}} and keeps {{kept}} as they are.",
+      "replaceSummary": "The import replaces the {{removed}} entries of the map with {{added}}.",
+      "preview": "First entries of the file",
+      "target": "Code or value",
+      "apply": "Import"
     }
   },
   "relations": {

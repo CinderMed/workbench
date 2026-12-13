@@ -375,6 +375,93 @@ describe("shared maps (E5)", () => {
   );
 });
 
+describe("bulk import of entries (E1b)", () => {
+  it(
+    "imports entries from a CSV file, merged into the map, after the code system is given",
+    async () => {
+      const user = userEvent.setup();
+      const { download } = await open(load(metastraProject));
+      await user.click(screen.getByRole("tab", { name: "Value maps · 5" }));
+      await user.click(screen.getByRole("button", { name: "Actions of painLevel" }));
+      await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+      const editor = await screen.findByRole("dialog", { name: "Value map painLevel" });
+      await user.click(within(editor).getByRole("button", { name: "Import entries…" }));
+      const dialog = await screen.findByRole("dialog", { name: "Import entries from a file" });
+      const input = dialog.querySelector<HTMLInputElement>('input[type="file"]');
+      if (input === null) throw new Error("no file input");
+      const csv = [
+        "value,label,code,action",
+        "0,no pain,373067005,",
+        "2,moderate,6736007,",
+        "3,severe,,skip",
+      ];
+      await user.upload(input, new File([csv.join("\n")], "pain.csv", { type: "text/csv" }));
+
+      expect(
+        await within(dialog).findByText("2 rows to fix in the file or the choices"),
+      ).toBeTruthy();
+      expect(within(dialog).getByText("Row 2: Type the code system.")).toBeTruthy();
+      expect(within(dialog).getByRole("button", { name: "Import" })).toHaveProperty(
+        "disabled",
+        true,
+      );
+
+      await user.type(
+        within(dialog).getByLabelText(/^Code system for every row/),
+        "http://snomed.info/sct",
+      );
+      expect(
+        within(dialog).getByText("The import adds 0 entries, changes 3 and keeps 2 as they are."),
+      ).toBeTruthy();
+      const preview = within(dialog).getByRole("table", { name: "First entries of the file" });
+      expect(within(preview).getAllByRole("row")).toHaveLength(4);
+      await user.click(within(dialog).getByRole("button", { name: "Import" }));
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog", { name: "Import entries from a file" })).toBeNull();
+      });
+
+      expect(within(editor).getByLabelText("Action 4")).toHaveProperty("value", "skipInstance");
+      await user.click(within(editor).getByRole("button", { name: "Save value map" }));
+      await closed();
+      const pain = mapNamed(await saved(download), "painLevel");
+      expect(pain.entries.map((e) => e.sourceValue)).toEqual(["0", "1", "2", "3", "-1"]);
+      expect(pain.entries[2]).toEqual({
+        sourceValue: "2",
+        sourceLabel: "moderate",
+        target: { system: "http://snomed.info/sct", code: "6736007" },
+        action: { kind: "use" },
+      });
+      expect(pain.entries[3]?.action).toEqual({ kind: "skipInstance" });
+    },
+    SLOW,
+  );
+
+  it(
+    "marks the values the map does not cover absent in one action",
+    async () => {
+      const user = userEvent.setup();
+      const { download } = await open(load(metastraProject));
+      await user.click(screen.getByRole("tab", { name: "Value maps · 5" }));
+      await user.click(screen.getByRole("button", { name: "Actions of spineLevel" }));
+      await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+      const editor = await screen.findByRole("dialog", { name: "Value map spineLevel" });
+      await user.click(within(editor).getByRole("button", { name: "Remove entry 1" }));
+      await user.click(within(editor).getByRole("button", { name: "Remove entry 1" }));
+      expect(within(editor).getByText("2 allowed values have no entry")).toBeTruthy();
+      await user.click(within(editor).getByRole("button", { name: "Mark them absent" }));
+      expect(within(editor).queryByText(/allowed values? ha(s|ve) no entry/)).toBeNull();
+      await user.click(within(editor).getByRole("button", { name: "Save value map" }));
+      await closed();
+      const spine = mapNamed(await saved(download), "spineLevel");
+      expect(spine.entries.slice(2)).toEqual([
+        { sourceValue: "1", sourceLabel: "C1", action: { kind: "absent" } },
+        { sourceValue: "2", sourceLabel: "C2", action: { kind: "absent" } },
+      ]);
+    },
+    SLOW,
+  );
+});
+
 describe("the Values cell of a value map row", () => {
   it(
     "opens the row's value map, while other rows keep the transform editor",
