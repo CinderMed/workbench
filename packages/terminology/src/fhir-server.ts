@@ -4,7 +4,14 @@
  * text filter on the system's implicit ValueSet, lookup with `CodeSystem/$lookup`. Answer codes
  * (`LA…`) are codes of `http://loinc.org` too.
  */
-import { DEFAULT_TIMEOUT, type Fetch, field, getJson, text } from "./http.js";
+import {
+  DEFAULT_TIMEOUT,
+  type Fetch,
+  field,
+  getJson,
+  text,
+  withoutTrailingSlashes,
+} from "./http.js";
 import {
   LOINC,
   type LookupResult,
@@ -38,7 +45,7 @@ function saysNotFound(body: unknown): boolean {
 }
 
 export function fhirServer(options: FhirServerOptions = {}): TerminologyProvider {
-  const base = (options.url ?? LOINC_FHIR_URL).replace(/\/+$/, "");
+  const base = withoutTrailingSlashes(options.url ?? LOINC_FHIR_URL);
   const fetch = options.fetch ?? globalThis.fetch;
   const timeout = options.timeout ?? DEFAULT_TIMEOUT;
   const headers: Record<string, string> =

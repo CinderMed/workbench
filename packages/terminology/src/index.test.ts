@@ -1,3 +1,4 @@
+import { withoutTrailingSlashes } from "./http.js";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -49,6 +50,16 @@ const timingOut: Fetch = () => {
 describe("@cindermed/terminology", () => {
   it("exposes its package name", () => {
     expect(packageName).toBe("@cindermed/terminology");
+  });
+});
+
+describe("server URLs", () => {
+  it("drop their trailing slashes in linear time, however many there are", () => {
+    expect(withoutTrailingSlashes("https://fhir.example.org/r4///")).toBe(
+      "https://fhir.example.org/r4",
+    );
+    expect(withoutTrailingSlashes("https://fhir.example.org")).toBe("https://fhir.example.org");
+    expect(withoutTrailingSlashes("/".repeat(100_000))).toBe("");
   });
 });
 

@@ -4,7 +4,14 @@
  * `http://purl.bioontology.org/ontology/LNC/<code>` with the code as `notation`. The API key goes
  * in the `Authorization` header (`apikey token=…`), never in the URL, so it stays out of logs.
  */
-import { DEFAULT_TIMEOUT, type Fetch, field, getJson, text } from "./http.js";
+import {
+  DEFAULT_TIMEOUT,
+  type Fetch,
+  field,
+  getJson,
+  text,
+  withoutTrailingSlashes,
+} from "./http.js";
 import {
   LOINC,
   type LookupResult,
@@ -37,7 +44,7 @@ function codingOf(system: string, item: unknown): TermCoding | undefined {
 }
 
 export function bioPortal(options: BioPortalOptions): TerminologyProvider {
-  const base = (options.url ?? BIOPORTAL_URL).replace(/\/+$/, "");
+  const base = withoutTrailingSlashes(options.url ?? BIOPORTAL_URL);
   const fetch = options.fetch ?? globalThis.fetch;
   const timeout = options.timeout ?? DEFAULT_TIMEOUT;
   const headers = { authorization: `apikey token=${options.apiKey}` };

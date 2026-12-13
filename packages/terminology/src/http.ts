@@ -51,3 +51,10 @@ export function field(value: unknown, name: string): unknown {
 
 export const text = (value: unknown): string | undefined =>
   typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
+
+/** The URL without its trailing slashes; a loop, linear in the URL's length (no backtracking regex). */
+export function withoutTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === "/") end--;
+  return url.slice(0, end);
+}
