@@ -262,10 +262,14 @@ describe.skipIf(!withDatabase)("codes checked when saved through the API (E4)", 
       payload: project,
     });
     const { id } = imported.json<{ id: string }>();
-    const read = async (mapId: string) =>
-      (await app.inject({ url: `/api/projects/${id}/entities/valueMap/${mapId}`, headers })).json<
-        ValueMap & { version: string }
-      >();
+    const read = async (mapId: string) => {
+      const response = await app.inject({
+        url: `/api/projects/${id}/entities/valueMap/${mapId}`,
+        headers,
+      });
+      const { value, version } = response.json<{ value: ValueMap; version: string }>();
+      return { ...value, version };
+    };
 
     const painLevel = project.valueMaps.find((v) => v.name === "painLevel");
     if (painLevel === undefined) throw new Error("fixture changed");
@@ -278,7 +282,7 @@ describe.skipIf(!withDatabase)("codes checked when saved through the API (E4)", 
     };
     const batch = await app.inject({
       method: "POST",
-      url: `/api/projects/${id}/entities::batch`,
+      url: `/api/projects/${id}/entities:batch`,
       headers,
       payload: {
         changes: [
