@@ -6,10 +6,12 @@ import {
   type EntryDraft,
   type ValueMapDraft,
   actionsFor,
+  columnFit,
   columnValues,
   createValueMap,
   deleteValueMap,
   entryOf,
+  freeValueMapName,
   newValueMapDraft,
   setIssues,
   setSummary,
@@ -332,6 +334,39 @@ describe("value map coverage", () => {
       ["-1", "use"],
     ]);
     expect(newValueMapDraft("empty", "code", "").entries).toHaveLength(1);
+  });
+});
+
+describe("shared maps (E5)", () => {
+  it("tells how a map fits a column", () => {
+    const project = metastraProject();
+    const osteo = columnOf(project, "col_osteo_yn");
+    expect(columnFit(mapOf(project, "vm_osteo_status"), osteo)).toEqual({
+      missing: [],
+      unknown: 0,
+    });
+    expect(columnFit(mapOf(project, "vm_painlevel"), osteo)).toEqual({ missing: [], unknown: 2 });
+    expect(columnFit(mapOf(project, "vm_gender"), osteo)).toEqual({
+      missing: ["1", "0", "-1"],
+      unknown: 2,
+    });
+    const free = { ...osteo };
+    delete free.allowedValues;
+    expect(columnFit(mapOf(project, "vm_gender"), free)).toBeUndefined();
+  });
+
+  it("proposes a name no other map has", () => {
+    const project = metastraProject();
+    expect(freeValueMapName(project, "pain level")).toBe("painLevelCodes");
+    const taken = {
+      ...project,
+      valueMaps: [
+        ...project.valueMaps,
+        { ...mapOf(project, "vm_gender"), id: "vm_a", name: "painLevelCodes" },
+        { ...mapOf(project, "vm_gender"), id: "vm_b", name: "PainLevelCodes2" },
+      ],
+    };
+    expect(freeValueMapName(taken, "pain level")).toBe("painLevelCodes3");
   });
 });
 

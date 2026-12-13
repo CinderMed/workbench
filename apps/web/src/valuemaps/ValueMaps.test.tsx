@@ -313,6 +313,68 @@ describe("value actions (E6)", () => {
   );
 });
 
+describe("shared maps (E5)", () => {
+  it(
+    "offers the maps that fit the column first, says which rows share one, and makes a new one",
+    async () => {
+      const user = userEvent.setup();
+      const { grid, download } = await open(load(metastraProject));
+      await user.dblClick(cell(grid, "R-011", 5));
+      const dialog = await screen.findByRole("dialog", {
+        name: "Transform of R-011 (cond_osteoporosis_yn)",
+      });
+      const select = within(dialog).getByLabelText("Value map");
+      const options = within(select)
+        .getAllByRole("option")
+        .map((o) => o.textContent);
+      expect(options[1]).toBe("osteoStatus → CodeableConcept (3 values) · covers every value");
+      expect(options).toContain(
+        "painLevel → CodeableConcept (5 values) · 2 values not in the column",
+      );
+      expect(within(dialog).queryByText(/^Shared with/)).toBeNull();
+
+      await user.selectOptions(select, "vm_painlevel");
+      expect(
+        within(dialog).getByText("Shared with row R-006: a change to the map applies there too."),
+      ).toBeTruthy();
+
+      // A new map, proposed from the column's allowed values.
+      await user.click(within(dialog).getByRole("button", { name: "New value map…" }));
+      const editor = await screen.findByRole("dialog", { name: "New value map" });
+      expect(within(editor).getByLabelText(/^Name/)).toHaveProperty(
+        "value",
+        "condOsteoporosisYnCodes",
+      );
+      expect(within(editor).getByText("3 of 3 entries")).toBeTruthy();
+      await user.selectOptions(within(editor).getByLabelText(/^Target/), "code");
+      for (const [n, value] of [
+        ["1", "yes"],
+        ["2", "no"],
+        ["3", "unknown"],
+      ] as const)
+        await user.type(within(editor).getByLabelText(`Value ${n}`), value);
+      await user.click(within(editor).getByRole("button", { name: "Save value map" }));
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog", { name: "New value map" })).toBeNull();
+      });
+      const created = within(dialog).getByLabelText<HTMLSelectElement>("Value map");
+      expect(created.selectedOptions[0]?.textContent).toBe(
+        "condOsteoporosisYnCodes → code (3 values) · covers every value",
+      );
+      await user.click(within(dialog).getByRole("button", { name: "Save" }));
+      await closed();
+
+      const project = await saved(download);
+      const map = mapNamed(project, "condOsteoporosisYnCodes");
+      expect(project.mappings.find((m) => m.code === "R-011")?.transform).toEqual({
+        kind: "valueMap",
+        valueMapId: map.id,
+      });
+    },
+    SLOW,
+  );
+});
+
 describe("the Values cell of a value map row", () => {
   it(
     "opens the row's value map, while other rows keep the transform editor",
