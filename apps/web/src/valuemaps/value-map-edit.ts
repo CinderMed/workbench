@@ -273,18 +273,43 @@ export function valueMapCheck(
   return { issues, entries };
 }
 
-function codingOf(draft: EntryDraft): Coding {
+/** The saved coding of the entry, when its fields still hold it (unchanged in the editor). */
+function savedCoding(draft: EntryDraft): Coding | undefined {
   const original = draft.original?.target;
+  return isCoding(original) &&
+    original.system === draft.system.trim() &&
+    original.code === draft.code.trim() &&
+    (original.display ?? "") === draft.display.trim()
+    ? original
+    : undefined;
+}
+
+/** What the terminology check said of a saved code (E4); `unchecked` when it has no result. */
+export type CodeCheck =
+  | { readonly status: "verified" | "notFound" | "manual" | "unchecked" }
+  | { readonly status: "displayMismatch"; readonly serverDisplay?: string };
+
+/**
+ * The check of the entry's code as saved, or undefined when there is none to show: no code, or a
+ * code changed in the editor, which is checked again when the map is saved.
+ */
+export function codeCheck(draft: EntryDraft): CodeCheck | undefined {
+  const saved = draft.action === "use" ? savedCoding(draft) : undefined;
+  if (saved === undefined) return undefined;
+  const verification = saved.verification;
+  if (verification === undefined) return { status: "unchecked" };
+  if (verification.status !== "displayMismatch") return { status: verification.status };
+  return verification.serverDisplay === undefined
+    ? { status: "displayMismatch" }
+    : { status: "displayMismatch", serverDisplay: verification.serverDisplay };
+}
+
+function codingOf(draft: EntryDraft): Coding {
+  const saved = savedCoding(draft);
+  if (saved !== undefined) return saved;
   const system = draft.system.trim();
   const code = draft.code.trim();
   const display = draft.display.trim();
-  if (
-    isCoding(original) &&
-    original.system === system &&
-    original.code === code &&
-    (original.display ?? "") === display
-  )
-    return original;
   return {
     system,
     code,

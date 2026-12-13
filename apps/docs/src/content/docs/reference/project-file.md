@@ -37,6 +37,8 @@ The allowed values of a `categorical` or `multipleChoice` column are also checke
 
 A value map can be used only by a `categorical`, `multipleChoice` or `boolean` column (`VALUE_MAP_COLUMN_TYPE_NOT_ALLOWED` otherwise: declare the column categorical), and it needs an entry for every allowed value of the column that is not a missing value (`VALUE_MAP_INCOMPLETE`). An entry can give a code or an action: skip the resource (`skipInstance`), set another element (`setElement`) or treat the value as missing (`absent`).
 
+Every Coding can carry `verification`, the result of the terminology check: `verified`, `displayMismatch` (with the server's display in `serverDisplay`), `notFound` or `manual` (entered by hand, in a system the server cannot check), and `checkedAt`. The API of the signed-in app writes it when a new or changed code is saved; the validator only reads it. A code the server does not have is an error (`TERMINOLOGY_CODE_NOT_FOUND`), a display that is not the server's a warning (`TERMINOLOGY_DISPLAY_MISMATCH`). The local mode and the CLI never call a terminology server.
+
 `project.output.onInvalidValue` sets what the conversion does with a value that does not fit its column, such as `31/02/2023` in a date column or `sì` in a column that allows only `Sì` and `No`:
 
 | Value            | What happens                                                |

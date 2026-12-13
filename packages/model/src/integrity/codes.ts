@@ -65,6 +65,16 @@ export const IntegrityCode = {
    * table, so its values cannot get the offset FHIR requires (ADR-0024).
    */
   TIME_ZONE_MISSING: "TIME_ZONE_MISSING",
+  /**
+   * Rule 11 (E4): the terminology server said the system has no such code when the code was saved
+   * (`verification.status: notFound`).
+   */
+  TERMINOLOGY_CODE_NOT_FOUND: "TERMINOLOGY_CODE_NOT_FOUND",
+  /**
+   * Rule 11 (E4): the code exists, but its display is not the one the terminology server gives
+   * (`verification.status: displayMismatch`, the server's display in `serverDisplay`).
+   */
+  TERMINOLOGY_DISPLAY_MISMATCH: "TERMINOLOGY_DISPLAY_MISMATCH",
 } as const;
 
 export type IntegrityCode = (typeof IntegrityCode)[keyof typeof IntegrityCode];

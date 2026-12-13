@@ -30,11 +30,13 @@ import { ImportEntriesDialog } from "./ImportEntriesDialog";
 import {
   type EntryAction,
   type EntryDraft,
+  type CodeCheck,
   type EntryIssue,
   VALUE_MAP_TARGETS,
   type ValueMapDraft,
   type ValueMapTarget,
   actionsFor,
+  codeCheck,
   createValueMap,
   freeValueMapName,
   newEntryDraft,
@@ -606,6 +608,7 @@ function EntryList({
                         onEntry(i, { display: e.currentTarget.value, untyped: false });
                       }}
                     />
+                    <CodeCheckMark check={codeCheck(entry)} n={n} />
                   </>
                 ) : draft.target === "boolean" ? (
                   <NativeSelect
@@ -672,5 +675,39 @@ function EntryList({
         })}
       </div>
     </Box>
+  );
+}
+
+const CHECK_MARKS: Record<CodeCheck["status"], { mark: string; color: string }> = {
+  verified: { mark: "✓", color: "teal" },
+  displayMismatch: { mark: "≠", color: "orange" },
+  notFound: { mark: "✕", color: "red" },
+  manual: { mark: "✎", color: "dimmed" },
+  unchecked: { mark: "?", color: "dimmed" },
+};
+
+/** What the terminology server said of the entry's saved code (E4), as a mark with its words. */
+function CodeCheckMark({ check, n }: { check: CodeCheck | undefined; n: string }) {
+  const { t } = useTranslation();
+  const label =
+    check === undefined
+      ? undefined
+      : check.status === "displayMismatch" && check.serverDisplay !== undefined
+        ? t("valueMaps.check.displayMismatchWith", { n, display: check.serverDisplay })
+        : t(`valueMaps.check.${check.status}`, { n });
+  const { mark, color } = CHECK_MARKS[check?.status ?? "unchecked"];
+  return (
+    <Text
+      size="sm"
+      c={color}
+      w={16}
+      ta="center"
+      role={check === undefined ? undefined : "img"}
+      aria-label={label}
+      title={label}
+      style={{ visibility: check === undefined ? "hidden" : "visible" }}
+    >
+      {mark}
+    </Text>
   );
 }
