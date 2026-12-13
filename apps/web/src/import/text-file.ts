@@ -7,6 +7,9 @@
 import { decodeInput, parseCsv } from "@cindermed/normalizer";
 
 /** The encodings the normalization accepts (normalization.schema.json, `input.encoding`). */
+/** Largest text file read: the workbench works on a dictionary or sample rows (N1). */
+export const MAX_TEXT_BYTES = 50 * 1024 * 1024;
+
 export const ENCODINGS = ["utf-8", "utf-8-bom", "windows-1252", "iso-8859-1"] as const;
 export type Encoding = (typeof ENCODINGS)[number];
 

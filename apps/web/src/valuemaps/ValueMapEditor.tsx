@@ -3,7 +3,8 @@
  * line each (the source value and its label, the action, the code). The entries are virtualized,
  * so a map of a few thousand codes stays quick; a filter finds an entry, or the ones to fix.
  * Above them, the rows that use the map and the allowed values of their columns still without an
- * entry, which one button adds. The elements an entry sets (E6) open in a dialog of their own.
+ * entry, which one button adds, or marks absent (E1b). The elements an entry sets (E6) open in a
+ * dialog of their own; entries can be imported from a file (E1b).
  */
 import {
   ActionIcon,
@@ -24,6 +25,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoreChange } from "../storage/project-store";
 import { FixedValueList } from "../values/FixedValueList";
+import { ImportEntriesDialog } from "./ImportEntriesDialog";
 import {
   type EntryAction,
   type EntryDraft,
@@ -47,6 +49,7 @@ import {
   valueMapDraft,
   valueMapOf,
   valueMapUses,
+  withAbsent,
   withValues,
 } from "./value-map-edit";
 
@@ -129,6 +132,8 @@ export function ValueMapEditor({
     });
   }, [draft.entries, filter, onlyToFix, check.entries, unknown]);
 
+  /** The import of entries from a file (E1b). */
+  const [importing, setImporting] = useState(false);
   /** The entry whose elements are edited (E6), by position. */
   const [setting, setSetting] = useState<number>();
   const settingEntry = setting === undefined ? undefined : draft.entries[setting];
@@ -268,6 +273,16 @@ export function ValueMapEditor({
               >
                 {t("valueMaps.editor.addUncovered")}
               </Button>
+              <Button
+                size="xs"
+                variant="light"
+                color="gray"
+                onClick={() => {
+                  setDraft(withAbsent(draft, uncovered, newKey));
+                }}
+              >
+                {t("valueMaps.editor.markAbsent")}
+              </Button>
             </Group>
           </Alert>
         )}
@@ -305,6 +320,21 @@ export function ValueMapEditor({
           onRemove={removeEntry}
           onSets={setSetting}
         />
+        {importing && (
+          <ImportEntriesDialog
+            project={project}
+            draft={draft}
+            onImport={(next) => {
+              setDraft(next);
+              setFilter("");
+              setOnlyToFix(false);
+              setImporting(false);
+            }}
+            onClose={() => {
+              setImporting(false);
+            }}
+          />
+        )}
         {settingEntry !== undefined && setting !== undefined && (
           <Modal
             opened
@@ -344,9 +374,20 @@ export function ValueMapEditor({
           </Modal>
         )}
         <Group justify="space-between">
-          <Button size="xs" variant="subtle" onClick={addEntry}>
-            {t("valueMaps.editor.addEntry")}
-          </Button>
+          <Group gap="xs">
+            <Button size="xs" variant="subtle" onClick={addEntry}>
+              {t("valueMaps.editor.addEntry")}
+            </Button>
+            <Button
+              size="xs"
+              variant="subtle"
+              onClick={() => {
+                setImporting(true);
+              }}
+            >
+              {t("valueMaps.editor.importEntries")}
+            </Button>
+          </Group>
           <Group gap="xs">
             {error !== undefined && (
               <Text size="sm" c="red" role="alert">
@@ -503,7 +544,7 @@ function EntryList({
                       style={{ flex: 2 }}
                       value={entry.system}
                       onChange={(e) => {
-                        onEntry(i, { system: e.currentTarget.value });
+                        onEntry(i, { system: e.currentTarget.value, imported: false });
                       }}
                     />
                     <TextInput
@@ -513,7 +554,7 @@ function EntryList({
                       style={{ flex: 1 }}
                       value={entry.code}
                       onChange={(e) => {
-                        onEntry(i, { code: e.currentTarget.value });
+                        onEntry(i, { code: e.currentTarget.value, imported: false });
                       }}
                     />
                     <TextInput
@@ -523,7 +564,7 @@ function EntryList({
                       style={{ flex: 1.5 }}
                       value={entry.display}
                       onChange={(e) => {
-                        onEntry(i, { display: e.currentTarget.value });
+                        onEntry(i, { display: e.currentTarget.value, imported: false });
                       }}
                     />
                   </>

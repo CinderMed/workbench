@@ -77,6 +77,11 @@ export interface EntryDraft {
    * stay while the action changes, and count only for those two.
    */
   readonly set: readonly FixedDraft[];
+  /**
+   * Imported from a file (E1b): its coding is saved without a verification status (not checked
+   * yet), not as `manual`. Typing in its code fields makes it a code entered by hand.
+   */
+  readonly imported?: boolean;
   /** The entry as it was saved, kept for what the editor does not show. */
   readonly original?: ValueMapEntry;
 }
@@ -283,7 +288,7 @@ function codingOf(draft: EntryDraft): Coding {
     system,
     code,
     ...(display === "" ? {} : { display }),
-    verification: { status: "manual" },
+    ...(draft.imported === true ? {} : { verification: { status: "manual" as const } }),
   };
 }
 
@@ -450,16 +455,22 @@ export function uncoveredValues(
  * `VALUE_MAP_SOURCE_VALUE_UNKNOWN`), by position. Columns without allowed values are not judged.
  */
 export function unknownValues(uses: readonly ColumnUse[], draft: ValueMapDraft): boolean[] {
-  const judged = distinctColumns(uses).filter((c) => c.allowedValues !== undefined);
+  // One set per column, so a map of thousands of entries stays quick (E1b).
+  const allowed = distinctColumns(uses).flatMap((column) =>
+    column.allowedValues === undefined
+      ? []
+      : [
+          new Set(
+            [...column.allowedValues.map((a) => a.code), ...(column.missingValues ?? [])].map(
+              canonicalText,
+            ),
+          ),
+        ],
+  );
   return draft.entries.map((entry) => {
     const value = canonicalText(entry.sourceValue);
     if (value === "") return false;
-    return judged.some(
-      (column) =>
-        ![...(column.allowedValues ?? []).map((a) => a.code), ...(column.missingValues ?? [])]
-          .map(canonicalText)
-          .includes(value),
-    );
+    return allowed.some((values) => !values.has(value));
   });
 }
 
@@ -503,6 +514,27 @@ export function withValues(
   return {
     ...draft,
     entries: [...draft.entries, ...values.map((v) => newEntryDraft(newKey(), v.code, v.label))],
+  };
+}
+
+/**
+ * The draft with an `absent` entry for each value given (E1b): the values the map does not cover
+ * are treated as missing, which satisfies the coverage rule (`VALUE_MAP_INCOMPLETE`) in one step.
+ */
+export function withAbsent(
+  draft: ValueMapDraft,
+  values: readonly { code: string; label: string }[],
+  newKey: () => string,
+): ValueMapDraft {
+  return {
+    ...draft,
+    entries: [
+      ...draft.entries,
+      ...values.map((v) => ({
+        ...newEntryDraft(newKey(), v.code, v.label),
+        action: "absent" as const,
+      })),
+    ],
   };
 }
 
