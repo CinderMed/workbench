@@ -1,7 +1,7 @@
 import { type ProjectFile, isProjectFile } from "@cindermed/model";
 import { describe, expect, it } from "vitest";
 import metastraProject from "../../../../fixtures/fml-examples/metastra/project.json";
-import { NONE, NO_FILTER, bulkRows, filterRows, isFiltered } from "./filters";
+import { NONE, NO_FILTER, bulkRows, filterRows, isFiltered, valueMapRefused } from "./filters";
 import { gridRows } from "./rows";
 
 const load = (document: unknown): ProjectFile => {
@@ -71,5 +71,27 @@ describe("filters and bulk actions (D8)", () => {
     expect(bulkRows([first, second], { kind: "role", roleId: first.instanceId })).toEqual(
       first.instanceId === second.instanceId ? [] : [{ ...second, instanceId: first.instanceId }],
     );
+  });
+
+  it("puts a value map on the rows that can use one, and lists those that cannot (E5)", () => {
+    const project = metastra();
+    const row = (code: string) => {
+      const found = project.mappings.find((m) => m.code === code);
+      if (found === undefined) throw new Error(code);
+      return found;
+    };
+    const rows = ["R-003", "R-006", "R-011"].map(row);
+    expect(valueMapRefused(project, rows).map((r) => r.code)).toEqual(["R-003"]);
+    const constant = structuredClone(row("R-006"));
+    delete (constant as Partial<typeof constant>).columnId;
+    expect(valueMapRefused(project, [constant])).toHaveLength(1);
+
+    const changed = bulkRows([row("R-006"), row("R-011")], {
+      kind: "valueMap",
+      valueMapId: "vm_painlevel",
+    });
+    expect(changed.map((r) => [r.code, r.transform])).toEqual([
+      ["R-011", { kind: "valueMap", valueMapId: "vm_painlevel" }],
+    ]);
   });
 });

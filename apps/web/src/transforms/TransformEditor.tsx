@@ -14,6 +14,9 @@ import type { Column, Instance, MappingRow, ProjectFile } from "@cindermed/model
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { roleName } from "../grid/rows";
+import type { StoreChange } from "../storage/project-store";
+import { ValueMapEditor } from "../valuemaps/ValueMapEditor";
+import { type ColumnFit, columnFit, valueMapUses } from "../valuemaps/value-map-edit";
 import { ValueFields } from "../values/ValueFields";
 import { errorKey, kindOfType } from "../values/fhir-value";
 import {
@@ -37,6 +40,9 @@ export interface TransformEditorProps {
   /** Saves the row; resolves to why it was not saved, or undefined. */
   readonly onSave: (row: MappingRow) => Promise<string | undefined>;
   readonly onClose: () => void;
+  /** Saves a new value map made here (E5); without it, no map is made here. */
+  readonly onCreateMap?: (changes: StoreChange[]) => Promise<string | undefined>;
+  readonly newMapId?: () => string;
 }
 
 /**
@@ -50,6 +56,8 @@ export function TransformEditor({
   roles,
   onSave,
   onClose,
+  onCreateMap,
+  newMapId,
 }: TransformEditorProps) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<TransformDraft>(() => draftOf(row, column));
@@ -63,20 +71,86 @@ export function TransformEditor({
   const others = tableColumns(project, column).filter((c) => c.id !== column?.id);
   const columnName = (id: string) =>
     tableColumns(project, column).find((c) => c.id === id)?.name ?? id;
-  const mapLabel = (id: string) => {
-    const map = project.valueMaps.find((v) => v.id === id);
-    return map === undefined
-      ? id
-      : t("transforms.valueMapOption", {
+  /** A new value map being made here (E5): for the row's values, or for the unit column's. */
+  const [creating, setCreating] = useState<"valueMap" | "unit">();
+  /**
+   * The maps to choose for a column's values (E5): those that cover all its allowed values first,
+   * each with how it fits the column; then by name.
+   */
+  const mapChoices = (forColumn: Column | undefined) => {
+    const fits = project.valueMaps.map((map) => ({
+      map,
+      fit: forColumn === undefined ? undefined : columnFit(map, forColumn),
+    }));
+    const fitting = (fit: ColumnFit | undefined) => fit?.missing.length === 0 && fit.unknown === 0;
+    fits.sort(
+      (a, b) =>
+        Number(fitting(b.fit)) - Number(fitting(a.fit)) || a.map.name.localeCompare(b.map.name),
+    );
+    return [
+      { value: "", label: t("transforms.choose") },
+      ...fits.map(({ map, fit }) => {
+        const label = t("transforms.valueMapOption", {
           name: map.name,
           target: map.target,
           count: map.entries.length,
         });
+        const how =
+          fit === undefined
+            ? ""
+            : fitting(fit)
+              ? t("transforms.valueMapFit.all")
+              : fit.missing.length > 0
+                ? t("transforms.valueMapFit.missing", { count: fit.missing.length })
+                : t("transforms.valueMapFit.unknown", { count: fit.unknown });
+        return { value: map.id, label: how === "" ? label : `${label} · ${how}` };
+      }),
+    ];
   };
-  const mapChoices = [
-    { value: "", label: t("transforms.choose") },
-    ...project.valueMaps.map((v) => ({ value: v.id, label: mapLabel(v.id) })),
-  ];
+  const unitColumn = tableColumns(project, column).find((c) => c.id === draft.unitColumnId);
+  /** What the chosen map means here: the other rows that share it, the values it misses. */
+  const mapNotes = (valueMapId: string, forColumn: Column | undefined) => {
+    const map = project.valueMaps.find((v) => v.id === valueMapId);
+    if (map === undefined) return null;
+    const others = valueMapUses(project, map.id).filter((u) => u.row.id !== row.id);
+    const fit = forColumn === undefined ? undefined : columnFit(map, forColumn);
+    return (
+      <>
+        {others.length > 0 && (
+          <Text size="xs" c="dimmed">
+            {t("transforms.valueMapShared", {
+              count: others.length,
+              rows: [...new Set(others.map((u) => u.row.code))].join(", "),
+            })}
+          </Text>
+        )}
+        {fit !== undefined && fit.missing.length > 0 && (
+          <Alert color="yellow" py={6}>
+            {t("transforms.valueMapMissing", {
+              count: fit.missing.length,
+              values: fit.missing.join(", "),
+              name: map.name,
+            })}
+          </Alert>
+        )}
+      </>
+    );
+  };
+  const newMapButton = (kind: "valueMap" | "unit") =>
+    onCreateMap !== undefined &&
+    newMapId !== undefined && (
+      <Group>
+        <Button
+          size="xs"
+          variant="light"
+          onClick={() => {
+            setCreating(kind);
+          }}
+        >
+          {t("transforms.newValueMap")}
+        </Button>
+      </Group>
+    );
   const valueKind = kindOfType(draft.valueType);
   const isNew = roles !== undefined;
 
@@ -128,17 +202,23 @@ export function TransformEditor({
           </>
         );
       case "valueMap":
-        return project.valueMaps.length === 0 ? (
-          <Alert color="orange">{t("transforms.noValueMaps")}</Alert>
-        ) : (
-          <NativeSelect
-            label={t("transforms.field.valueMap")}
-            value={draft.valueMapId}
-            data={mapChoices}
-            onChange={(event) => {
-              set({ valueMapId: event.currentTarget.value });
-            }}
-          />
+        return (
+          <>
+            {project.valueMaps.length === 0 ? (
+              <Alert color="orange">{t("transforms.noValueMaps")}</Alert>
+            ) : (
+              <NativeSelect
+                label={t("transforms.field.valueMap")}
+                value={draft.valueMapId}
+                data={mapChoices(column)}
+                onChange={(event) => {
+                  set({ valueMapId: event.currentTarget.value });
+                }}
+              />
+            )}
+            {mapNotes(draft.valueMapId, column)}
+            {newMapButton("valueMap")}
+          </>
         );
       case "quantity":
         return (
@@ -188,15 +268,19 @@ export function TransformEditor({
                   }}
                 />
                 {draft.unitMode === "column" ? (
-                  <NativeSelect
-                    label={t("transforms.field.unitValueMap")}
-                    description={t("transforms.field.unitValueMapHint")}
-                    value={draft.unitValueMapId}
-                    data={mapChoices}
-                    onChange={(event) => {
-                      set({ unitValueMapId: event.currentTarget.value });
-                    }}
-                  />
+                  <>
+                    <NativeSelect
+                      label={t("transforms.field.unitValueMap")}
+                      description={t("transforms.field.unitValueMapHint")}
+                      value={draft.unitValueMapId}
+                      data={mapChoices(unitColumn)}
+                      onChange={(event) => {
+                        set({ unitValueMapId: event.currentTarget.value });
+                      }}
+                    />
+                    {mapNotes(draft.unitValueMapId, unitColumn)}
+                    {newMapButton("unit")}
+                  </>
                 ) : (
                   <TextInput
                     label={t("transforms.field.unitSystem")}
@@ -388,6 +472,36 @@ export function TransformEditor({
           </Group>
         </Stack>
       </form>
+      {creating !== undefined && onCreateMap !== undefined && newMapId !== undefined && (
+        <ValueMapEditor
+          project={project}
+          versions={NO_VERSIONS}
+          {...(creating === "unit"
+            ? unitColumn === undefined
+              ? {}
+              : { column: unitColumn }
+            : column === undefined
+              ? {}
+              : { column })}
+          target={creating === "unit" ? "Quantity.unit" : "CodeableConcept"}
+          newId={newMapId}
+          onSave={async (changes) => {
+            const failed = await onCreateMap(changes);
+            const created = changes.find((c) => c.op === "create" && c.kind === "valueMap");
+            if (failed === undefined && created !== undefined && "value" in created) {
+              const id = (created.value as { id: string }).id;
+              set(creating === "unit" ? { unitValueMapId: id } : { valueMapId: id });
+              setCreating(undefined);
+            }
+            return failed;
+          }}
+          onClose={() => {
+            setCreating(undefined);
+          }}
+        />
+      )}
     </Modal>
   );
 }
+
+const NO_VERSIONS: ReadonlyMap<string, string> = new Map();

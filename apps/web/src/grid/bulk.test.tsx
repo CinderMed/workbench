@@ -145,4 +145,42 @@ describe("filters and bulk actions (D8)", () => {
       expect(selectedCodes(grid)).toEqual([]);
     });
   });
+
+  it("puts one value map on several rows, and refuses rows that cannot use one (E5)", async () => {
+    const user = userEvent.setup();
+    const { grid, saved } = await open();
+    const cellOf = (code: string) => {
+      const found = within(rowOf(grid, code)).getAllByRole("gridcell")[1];
+      if (found === undefined) throw new Error(code);
+      return found;
+    };
+    await user.click(cellOf("R-006"));
+    await user.keyboard(" ");
+    await user.keyboard("{Control>}");
+    await user.click(cellOf("R-011"));
+    await user.click(cellOf("R-003"));
+    await user.keyboard("{/Control}");
+    expect(selectedCodes(grid).sort()).toEqual(["R-003", "R-006", "R-011"]);
+
+    // R-003 reads a date: the whole action is refused.
+    await user.selectOptions(screen.getByLabelText("Set value map…"), "vm_painlevel");
+    expect(
+      await screen.findByText(
+        "Row R-003 cannot use a value map: it has no column, or its column is not categorical, multiple-choice or boolean. Nothing was changed.",
+      ),
+    ).toBeTruthy();
+    expect(await saved()).toEqual(load(metastraProject));
+
+    await user.keyboard("{Control>}");
+    await user.click(cellOf("R-003"));
+    await user.keyboard("{/Control}");
+    // R-006 uses painLevel already: only R-011 changes.
+    await user.selectOptions(screen.getByLabelText("Set value map…"), "vm_painlevel");
+    expect(await screen.findByText("1 row updated.")).toBeTruthy();
+    const project = await saved();
+    expect(project.mappings.find((m) => m.code === "R-011")?.transform).toEqual({
+      kind: "valueMap",
+      valueMapId: "vm_painlevel",
+    });
+  });
 });

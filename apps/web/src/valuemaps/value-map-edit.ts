@@ -21,7 +21,7 @@ import {
   objectKey,
   rowValueMaps,
 } from "@cindermed/model";
-import { isCanonical } from "../import/code-table";
+import { isCanonical, proposedValueMapName } from "../import/code-table";
 import {
   type FixedDraft,
   type FixedIssue,
@@ -418,7 +418,10 @@ export function valueMapUses(project: ProjectFile, valueMapId: string): ValueMap
   );
 }
 
-const distinctColumns = (uses: readonly ValueMapUse[]): Column[] => [
+/** What coverage needs of a use: the column the values come from. */
+type ColumnUse = Pick<ValueMapUse, "column">;
+
+const distinctColumns = (uses: readonly ColumnUse[]): Column[] => [
   ...new Map(
     uses.flatMap((u) => (u.column === undefined ? [] : [[u.column.id, u.column] as const])),
   ).values(),
@@ -429,7 +432,7 @@ const distinctColumns = (uses: readonly ValueMapUse[]): Column[] => [
  * `VALUE_MAP_INCOMPLETE`), in column order, each once.
  */
 export function uncoveredValues(
-  uses: readonly ValueMapUse[],
+  uses: readonly ColumnUse[],
   draft: ValueMapDraft,
 ): { code: string; label: string }[] {
   const covered = new Set(draft.entries.map((e) => canonicalText(e.sourceValue)));
@@ -446,7 +449,7 @@ export function uncoveredValues(
  * The entries whose value is not an allowed (or missing) value of a column using the map (rule 6,
  * `VALUE_MAP_SOURCE_VALUE_UNKNOWN`), by position. Columns without allowed values are not judged.
  */
-export function unknownValues(uses: readonly ValueMapUse[], draft: ValueMapDraft): boolean[] {
+export function unknownValues(uses: readonly ColumnUse[], draft: ValueMapDraft): boolean[] {
   const judged = distinctColumns(uses).filter((c) => c.allowedValues !== undefined);
   return draft.entries.map((entry) => {
     const value = canonicalText(entry.sourceValue);
@@ -458,6 +461,37 @@ export function unknownValues(uses: readonly ValueMapUse[], draft: ValueMapDraft
           .includes(value),
     );
   });
+}
+
+export interface ColumnFit {
+  /** The allowed values of the column that the map has no entry for. */
+  readonly missing: readonly string[];
+  /** How many entries are for values the column does not allow. */
+  readonly unknown: number;
+}
+
+/**
+ * How a map fits a column, to reuse it there (E5): the column's allowed values without an entry
+ * and the entries the column does not allow. Undefined for a column without allowed values,
+ * which cannot be judged.
+ */
+export function columnFit(valueMap: ValueMap, column: Column): ColumnFit | undefined {
+  if (column.allowedValues === undefined) return undefined;
+  const draft = valueMapDraft(valueMap);
+  const uses = [{ column }];
+  return {
+    missing: uncoveredValues(uses, draft).map((v) => v.code),
+    unknown: unknownValues(uses, draft).filter(Boolean).length,
+  };
+}
+
+/** A name for a new map of a column that no other map has: `painCodes`, then `painCodes2`. */
+export function freeValueMapName(project: ProjectFile, columnName: string): string {
+  const base = proposedValueMapName(columnName);
+  const taken = new Set(project.valueMaps.map((v) => v.name.toLowerCase()));
+  let name = base;
+  for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${base}${String(n)}`;
+  return name;
 }
 
 /** The draft with an entry added for each value given, labels as the column has them. */

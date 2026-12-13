@@ -18,7 +18,7 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import type { ProjectFile, ValueMap } from "@cindermed/model";
+import type { Column, ProjectFile, ValueMap } from "@cindermed/model";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,6 +33,7 @@ import {
   type ValueMapTarget,
   actionsFor,
   createValueMap,
+  freeValueMapName,
   newEntryDraft,
   newValueMapDraft,
   setIssues,
@@ -58,6 +59,9 @@ export interface ValueMapEditorProps {
   readonly versions: ReadonlyMap<string, string>;
   /** The map to edit; without it, a new map. */
   readonly valueMap?: ValueMap;
+  /** For a new map: the column whose allowed values propose its entries, and its target. */
+  readonly column?: Column;
+  readonly target?: ValueMapTarget;
   readonly newId: () => string;
   /** Saves the changes: undefined when saved, else why not. */
   readonly onSave: (changes: StoreChange[]) => Promise<string | undefined>;
@@ -76,15 +80,28 @@ export function ValueMapEditor({
   project,
   versions,
   valueMap,
+  column,
+  target,
   newId,
   onSave,
   onClose,
 }: ValueMapEditorProps) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<ValueMapDraft>(() =>
-    valueMap === undefined ? newValueMapDraft("", "CodeableConcept", "") : valueMapDraft(valueMap),
+    valueMap !== undefined
+      ? valueMapDraft(valueMap)
+      : column !== undefined
+        ? newValueMapDraft(
+            freeValueMapName(project, column.name),
+            target ?? "CodeableConcept",
+            "",
+            column,
+          )
+        : newValueMapDraft("", target ?? "CodeableConcept", ""),
   );
-  const [fromColumn, setFromColumn] = useState("");
+  const [fromColumn, setFromColumn] = useState(
+    column?.allowedValues !== undefined && column.allowedValues.length > 0 ? column.id : "",
+  );
   const [filter, setFilter] = useState("");
   const [onlyToFix, setOnlyToFix] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -229,6 +246,9 @@ export function ValueMapEditor({
                     .join(", "),
                 })}
           </Text>
+        )}
+        {uses.length > 1 && (
+          <Alert color="blue" py={6} title={t("valueMaps.editor.shared", { count: uses.length })} />
         )}
         {uncovered.length > 0 && (
           <Alert

@@ -366,7 +366,7 @@
     "needsRow": "Choose the row's role and element first: the transform is set on a saved row.",
     "expression": "Expert expressions are not edited here: they come in a later version.",
     "noRoles": "Add a role for this table first: a constant row writes to a role.",
-    "noValueMaps": "The project has no value maps yet. Value maps are edited in a later version; until then they come from the project file.",
+    "noValueMaps": "The project has no value maps yet: make one for this column.",
     "valueMapOption": "{{name}} → {{target}} ({{count}} values)",
     "unitFixed": "Fixed unit",
     "unitColumn": "Unit from a column",
@@ -417,7 +417,19 @@
       "repeatNeedsMultipleChoice": "One repetition per value needs a multiple-choice column.",
       "roleRequired": "Choose the role.",
       "pathRequired": "Give the element."
-    }
+    },
+    "newValueMap": "New value map…",
+    "valueMapFit": {
+      "all": "covers every value",
+      "missing_one": "{{count}} value missing",
+      "missing_other": "{{count}} values missing",
+      "unknown_one": "{{count}} value not in the column",
+      "unknown_other": "{{count}} values not in the column"
+    },
+    "valueMapShared_one": "Shared with row {{rows}}: a change to the map applies there too.",
+    "valueMapShared_other": "Shared with {{count}} rows ({{rows}}): a change to the map applies to all of them.",
+    "valueMapMissing_one": "{{name}} has no entry for {{values}}: add it in the Value maps tab.",
+    "valueMapMissing_other": "{{name}} has no entry for {{count}} values of this column ({{values}}): add them in the Value maps tab."
   },
   "filters": {
     "status": "Status",
@@ -440,7 +452,10 @@
     "clear": "Clear selection",
     "nothing": "The selected rows already have it: nothing to change.",
     "done_one": "{{count}} row updated.",
-    "done_other": "{{count}} rows updated."
+    "done_other": "{{count}} rows updated.",
+    "setValueMap": "Set value map…",
+    "valueMapRefused_one": "Row {{rows}} cannot use a value map: it has no column, or its column is not categorical, multiple-choice or boolean. Nothing was changed.",
+    "valueMapRefused_other": "{{count}} rows cannot use a value map ({{rows}}): they have no column, or their column is not categorical, multiple-choice or boolean. Nothing was changed."
   },
   "projects": {
     "title": "Projects",
@@ -746,7 +761,9 @@
       "also_zero": "+ Also set…",
       "also_one": "+ 1 element",
       "also_other": "+ {{count}} elements",
-      "alsoOf": "Elements also set by entry {{n}}"
+      "alsoOf": "Elements also set by entry {{n}}",
+      "shared_one": "Used by {{count}} row.",
+      "shared_other": "Shared by {{count}} rows: a change applies to all of them."
     },
     "sets": {
       "titleSet": "Elements set by value {{value}}",

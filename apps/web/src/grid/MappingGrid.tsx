@@ -46,6 +46,7 @@ import {
   type RowFilter,
   STATUSES,
   bulkRows,
+  valueMapRefused,
   filterRows,
   isFiltered,
 } from "./filters";
@@ -510,12 +511,22 @@ export function MappingGrid({
   const selectShown = () => {
     setSelected(new Set(shown.flatMap((r) => (r.mapping === undefined ? [] : [r.mapping.id]))));
   };
-  /** A role or a status on every selected row, in one batch: all of them or none. */
+  /** A role, a status or a value map on every selected row, in one batch: all of them or none. */
   const bulk = async (action: BulkAction) => {
-    const changed = bulkRows(
-      project.mappings.filter((m) => selected.has(m.id)),
-      action,
-    );
+    const rows = project.mappings.filter((m) => selected.has(m.id));
+    if (action.kind === "valueMap") {
+      const refused = valueMapRefused(project, rows);
+      if (refused.length > 0) {
+        setNotice(
+          t("bulk.valueMapRefused", {
+            count: refused.length,
+            rows: refused.map((r) => r.code).join(", "),
+          }),
+        );
+        return;
+      }
+    }
+    const changed = bulkRows(rows, action);
     if (changed.length === 0) {
       setNotice(t("bulk.nothing"));
       return;
@@ -883,6 +894,23 @@ export function MappingGrid({
                 if (status !== undefined) void bulk({ kind: "status", status });
               }}
             />
+            {project.valueMaps.length > 0 && (
+              <NativeSelect
+                size="xs"
+                aria-label={t("bulk.setValueMap")}
+                value=""
+                data={[
+                  { value: "", label: t("bulk.setValueMap") },
+                  ...[...project.valueMaps]
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .map((v) => ({ value: v.id, label: v.name })),
+                ]}
+                onChange={(event) => {
+                  const valueMapId = event.currentTarget.value;
+                  if (valueMapId !== "") void bulk({ kind: "valueMap", valueMapId });
+                }}
+              />
+            )}
             <Button
               size="xs"
               variant="subtle"
@@ -1104,6 +1132,8 @@ export function MappingGrid({
           {...(transformColumn === undefined ? {} : { column: transformColumn })}
           {...("constant" in transforming ? { roles: tableRoles } : {})}
           onSave={(row) => saveTransform(row, "constant" in transforming)}
+          onCreateMap={async (changes) => answer(await store.apply(changes))}
+          newMapId={() => store.newId("valueMap")}
           onClose={() => {
             setTransforming(undefined);
             gridRef.current?.focus();
