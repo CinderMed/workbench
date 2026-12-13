@@ -840,6 +840,14 @@
       "assign": "Assign {{code}} to entry {{n}}",
       "assignShort": "Assign",
       "failed": "The code search is not available now. Type the code by hand, or try again later."
+    },
+    "check": {
+      "verified": "Code {{n}}: verified by the terminology server",
+      "displayMismatch": "Code {{n}}: the display is not the terminology server's",
+      "displayMismatchWith": "Code {{n}}: the display is not the terminology server's ({{display}})",
+      "notFound": "Code {{n}}: the terminology server has no such code",
+      "manual": "Code {{n}}: entered by hand, not checked",
+      "unchecked": "Code {{n}}: not checked yet"
     }
   },
   "relations": {

@@ -495,7 +495,7 @@ export async function writeChanges(
 }
 
 /** An object of the applied project as stored: its data (a table without columns) and parent. */
-function objectValue(
+export function objectValue(
   file: ProjectFile,
   kind: EntityKind,
   id: string,

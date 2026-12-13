@@ -130,7 +130,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
         });
       request.user = await userOf(db, identity);
     });
-    projectRoutes(app, db);
+    projectRoutes(app, db, options.terminology);
     memberRoutes(app, db);
     historyRoutes(app, db);
     commentRoutes(app, db);

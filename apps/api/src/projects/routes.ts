@@ -10,12 +10,14 @@ import {
   parseProject,
   serializeProject,
 } from "@cindermed/model";
+import type { TerminologyService } from "@cindermed/terminology";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { User } from "../auth.js";
 import type { Db } from "../db/connect.js";
-import type { EntityKind } from "../db/schema.js";
-import { allow } from "../permissions.js";
+import type { EntityKind, MemberRole } from "../db/schema.js";
+import { allow, can } from "../permissions.js";
 import { ProblemError, notFound, sendProblem } from "../problem.js";
+import { hasCodings, verifyChanges } from "../terminology/verify.js";
 import {
   type VersionedChange,
   type WriteResult,
@@ -210,7 +212,24 @@ function readVersion(request: FastifyRequest): string {
   return match[1];
 }
 
-export function projectRoutes(app: FastifyInstance, db: Db): void {
+export function projectRoutes(
+  app: FastifyInstance,
+  db: Db,
+  terminology?: TerminologyService,
+): void {
+  /**
+   * The changes with their codes checked (E4): before the write, outside its transaction. Only for
+   * a role that may edit, so a refused write never reaches the terminology server.
+   */
+  const checked = async (
+    p: string,
+    role: MemberRole,
+    changes: VersionedChange[],
+  ): Promise<VersionedChange[]> =>
+    can(role, "edit") && hasCodings(changes)
+      ? verifyChanges(changes, (await loadProject(db, p))?.file, { service: terminology })
+      : changes;
+
   app.post(
     "/api/projects::import",
     { schema: { summary: "New project from a project file (H3)", body: { type: "object" } } },
@@ -381,18 +400,26 @@ export function projectRoutes(app: FastifyInstance, db: Db): void {
       const id =
         typeof request.body.value["id"] === "string" ? request.body.value["id"] : newId(kind);
       const value = { ...request.body.value, id };
-      const change = {
-        op: "create",
-        kind,
-        value,
-        ...(request.body.parentId === undefined ? {} : { parentId: request.body.parentId }),
-      } as Change;
+      const [change] = await checked(p, role, [
+        {
+          op: "create",
+          kind,
+          value,
+          ...(request.body.parentId === undefined ? {} : { parentId: request.body.parentId }),
+        } as Change,
+      ]);
+      if (change === undefined) throw new Error("no change");
       const result = await writeChanges(db, p, user, role, [change]);
       if (!result.ok) throw writeProblem(result);
       return reply
         .status(201)
         .header("location", `/api/projects/${p}/entities/${kind}/${id}`)
-        .send({ kind, id, value, version: result.versions.get(objectKey(kind, id)) });
+        .send({
+          kind,
+          id,
+          value: change.op === "delete" ? value : change.value,
+          version: result.versions.get(objectKey(kind, id)),
+        });
     },
   );
 
@@ -414,13 +441,14 @@ export function projectRoutes(app: FastifyInstance, db: Db): void {
       // The change decides what it needs of the role (A5, review-rules.ts).
       const role = await allow(db, p, user, "read");
       const read = readVersion(request);
-      const value = request.body.value;
-      const result = await writeChanges(db, p, user, role, [
-        { op: "update", kind, id, value, readVersion: read } as VersionedChange,
+      const [change] = await checked(p, role, [
+        { op: "update", kind, id, value: request.body.value, readVersion: read } as VersionedChange,
       ]);
+      if (change === undefined) throw new Error("no change");
+      const result = await writeChanges(db, p, user, role, [change]);
       if (!result.ok) throw writeProblem(result);
       const version = result.versions.get(objectKey(kind, id));
-      return { kind, id, value, version };
+      return { kind, id, value: change.op === "delete" ? null : change.value, version };
     },
   );
 
@@ -445,18 +473,22 @@ export function projectRoutes(app: FastifyInstance, db: Db): void {
       // The change decides what it needs of the role (A5, review-rules.ts).
       const role = await allow(db, p, user, "read");
       if (changes.some((c) => c.kind === "project")) await allow(db, p, user, "manage");
-      const prepared: VersionedChange[] = changes.map((c) => {
-        if (c.op === "create") {
-          const id = typeof c.value["id"] === "string" ? c.value["id"] : newId(c.kind);
-          return {
-            op: "create",
-            kind: c.kind,
-            value: { ...c.value, id },
-            ...(c.parentId === undefined ? {} : { parentId: c.parentId }),
-          } as VersionedChange;
-        }
-        return { ...c } as VersionedChange;
-      });
+      const prepared: VersionedChange[] = await checked(
+        p,
+        role,
+        changes.map((c) => {
+          if (c.op === "create") {
+            const id = typeof c.value["id"] === "string" ? c.value["id"] : newId(c.kind);
+            return {
+              op: "create",
+              kind: c.kind,
+              value: { ...c.value, id },
+              ...(c.parentId === undefined ? {} : { parentId: c.parentId }),
+            } as VersionedChange;
+          }
+          return { ...c } as VersionedChange;
+        }),
+      );
       const result = await writeChanges(db, p, user, role, prepared);
       if (!result.ok) throw writeProblem(result);
       return {

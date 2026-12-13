@@ -39,8 +39,9 @@ const FOUND: FoundCode[] = [
   { system: "http://loinc.org", code: "LA6112-2", display: "One" },
 ];
 
-function edit(name: string, codeSearch?: CodeSearch) {
+function edit(name: string, codeSearch?: CodeSearch, change?: (p: ProjectFile) => void) {
   const p = project();
+  change?.(p);
   const onSave = vi.fn<(changes: StoreChange[]) => Promise<string | undefined>>(() =>
     Promise.resolve(undefined),
   );
@@ -133,5 +134,40 @@ describe("the code search of the value map editor (E2)", () => {
     });
     await screen.findByRole("list", { name: "Entries" });
     expect(screen.queryByRole("search")).toBeNull();
+  });
+});
+
+describe("the check of saved codes in the value map editor (E4)", () => {
+  it("shows what the terminology server said of each saved code, until it is changed", async () => {
+    edit("painLevel", undefined, (p) => {
+      const [first, second, third] = mapNamed(p, "painLevel").entries;
+      if (second === undefined || third === undefined) throw new Error("fixture changed");
+      first.target = {
+        system: "http://loinc.org",
+        code: "LA6111-4",
+        display: "None",
+        verification: { status: "displayMismatch", serverDisplay: "Zero" },
+      };
+      second.target = {
+        system: "http://loinc.org",
+        code: "LA6112-2",
+        verification: { status: "verified" },
+      };
+      third.target = {
+        system: "http://loinc.org",
+        code: "0000-0",
+        verification: { status: "notFound" },
+      };
+    });
+    await screen.findByRole("list", { name: "Entries" });
+    const mark = (label: string) => screen.getByRole("img", { name: label });
+    expect(mark("Code 1: the display is not the terminology server's (Zero)")).toBeDefined();
+    expect(mark("Code 2: verified by the terminology server")).toBeDefined();
+    expect(mark("Code 3: the terminology server has no such code")).toBeDefined();
+    expect(mark("Code 4: entered by hand, not checked")).toBeDefined();
+
+    // A code changed in the editor is checked again when saved: its old result goes.
+    await userEvent.type(screen.getByRole("textbox", { name: "Display 1" }), "!");
+    expect(screen.queryByRole("img", { name: /^Code 1:/ })).toBeNull();
   });
 });
