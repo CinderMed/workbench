@@ -688,12 +688,11 @@
       "use": "Use the code",
       "skipInstance": "Skip the resource",
       "absent": "Leave out the element",
-      "setElement": "Set elements"
+      "setElement": "Set other elements"
     },
     "actionHints": {
       "skipInstance": "The role's resource is not created for this value.",
-      "absent": "Treated as a missing value: the element is not written.",
-      "setElement": "Sets other elements; edited in a later version."
+      "absent": "Treated as a missing value: the element is not written."
     },
     "issues": {
       "nameInvalid": "The name starts with a lowercase letter, then letters and digits only.",
@@ -706,7 +705,9 @@
       "systemInvalid": "The code system is a URL or URN: http://snomed.info/sct.",
       "codeMissing": "Type the code.",
       "valueMissing": "Type the value.",
-      "booleanInvalid": "Choose true or false."
+      "booleanInvalid": "Choose true or false.",
+      "setMissing": "Give at least one element to set.",
+      "setInvalid": "An element this value sets is incomplete: open it to see why."
     },
     "editor": {
       "title": "Value map {{name}}",
@@ -738,7 +739,36 @@
       "valuePlaceholder": "Value",
       "removeEntry": "Remove entry {{n}}",
       "addEntry": "Add entry",
-      "unknownValue": "Not an allowed value of the column that uses this map."
+      "unknownValue": "Not an allowed value of the column that uses this map.",
+      "set_one": "1 element…",
+      "set_other": "{{count}} elements…",
+      "setOf": "Elements set by entry {{n}}",
+      "also_zero": "+ Also set…",
+      "also_one": "+ 1 element",
+      "also_other": "+ {{count}} elements",
+      "alsoOf": "Elements also set by entry {{n}}"
+    },
+    "sets": {
+      "titleSet": "Elements set by value {{value}}",
+      "titleAlso": "Elements also set by value {{value}}",
+      "hint": "Top-level elements of the resource of each row that uses the map, such as status = unknown: they are written when the column has this value.",
+      "none": "No elements yet.",
+      "one": "Element {{n}}",
+      "path": "Element",
+      "choose": "Choose…",
+      "choosePath": "Choose element {{n}}",
+      "type": "Value type",
+      "remove": "Remove element {{n}}",
+      "kept": "A quantity, kept as it is.",
+      "notChecked": "not checked",
+      "add": "+ Element",
+      "done": "Done",
+      "issues": {
+        "pathMissing": "Give the element.",
+        "pathRepeated": "Another element of this value has the same path.",
+        "typeUnsupported": "Choose a value type.",
+        "notTopLevel": "Only a top-level element of the resource can be set, such as status or priority."
+      }
     }
   },
   "relations": {

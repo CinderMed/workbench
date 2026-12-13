@@ -3,7 +3,7 @@
  * line each (the source value and its label, the action, the code). The entries are virtualized,
  * so a map of a few thousand codes stays quick; a filter finds an entry, or the ones to fix.
  * Above them, the rows that use the map and the allowed values of their columns still without an
- * entry, which one button adds.
+ * entry, which one button adds. The elements an entry sets (E6) open in a dialog of their own.
  */
 import {
   ActionIcon,
@@ -23,17 +23,21 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StoreChange } from "../storage/project-store";
+import { FixedValueList } from "../values/FixedValueList";
 import {
-  EDITABLE_ACTIONS,
   type EntryAction,
   type EntryDraft,
   type EntryIssue,
   VALUE_MAP_TARGETS,
   type ValueMapDraft,
   type ValueMapTarget,
+  actionsFor,
   createValueMap,
   newEntryDraft,
   newValueMapDraft,
+  setIssues,
+  setSummary,
+  setsElements,
   takesCoding,
   uncoveredValues,
   unknownValues,
@@ -108,6 +112,9 @@ export function ValueMapEditor({
     });
   }, [draft.entries, filter, onlyToFix, check.entries, unknown]);
 
+  /** The entry whose elements are edited (E6), by position. */
+  const [setting, setSetting] = useState<number>();
+  const settingEntry = setting === undefined ? undefined : draft.entries[setting];
   /** Bumped when an entry is added: the list shows its end. */
   const [end, setEnd] = useState(0);
 
@@ -276,7 +283,46 @@ export function ValueMapEditor({
           end={end}
           onEntry={setEntry}
           onRemove={removeEntry}
+          onSets={setSetting}
         />
+        {settingEntry !== undefined && setting !== undefined && (
+          <Modal
+            opened
+            onClose={() => {
+              setSetting(undefined);
+            }}
+            title={t(
+              settingEntry.action === "setElement"
+                ? "valueMaps.sets.titleSet"
+                : "valueMaps.sets.titleAlso",
+              { value: settingEntry.sourceValue.trim() },
+            )}
+            size="lg"
+          >
+            <Stack gap="sm">
+              <Text size="sm" c="dimmed">
+                {t("valueMaps.sets.hint")}
+              </Text>
+              <FixedValueList
+                fixed={settingEntry.set}
+                issues={setIssues(settingEntry.set)}
+                prefix="valueMaps.sets"
+                onFixed={(set) => {
+                  setEntry(setting, { set });
+                }}
+              />
+              <Group justify="flex-end">
+                <Button
+                  onClick={() => {
+                    setSetting(undefined);
+                  }}
+                >
+                  {t("valueMaps.sets.done")}
+                </Button>
+              </Group>
+            </Stack>
+          </Modal>
+        )}
         <Group justify="space-between">
           <Button size="xs" variant="subtle" onClick={addEntry}>
             {t("valueMaps.editor.addEntry")}
@@ -310,13 +356,24 @@ interface EntryListProps {
   readonly end: number;
   readonly onEntry: (i: number, change: Partial<EntryDraft>) => void;
   readonly onRemove: (i: number) => void;
+  /** Opens the elements the entry sets. */
+  readonly onSets: (i: number) => void;
 }
 
 /**
  * The entries, virtualized. A component of its own inside the dialog: the dialog's content mounts
  * after the editor, and the virtualizer needs its scroll element when it mounts.
  */
-function EntryList({ draft, shown, issues, unknown, end, onEntry, onRemove }: EntryListProps) {
+function EntryList({
+  draft,
+  shown,
+  issues,
+  unknown,
+  end,
+  onEntry,
+  onRemove,
+  onSets,
+}: EntryListProps) {
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   // React Compiler cannot memoize TanStack Virtual's API and skips this component, as the grid:
@@ -351,10 +408,7 @@ function EntryList({ draft, shown, issues, unknown, end, onEntry, onRemove }: En
           if (i === undefined || entry === undefined) return null;
           const n = String(i + 1);
           const issue = issues[i];
-          const actions =
-            entry.action === "setElement"
-              ? [...EDITABLE_ACTIONS, "setElement" as const]
-              : EDITABLE_ACTIONS;
+          const actions = actionsFor(draft.target, entry.action);
           return (
             <Box
               key={item.key}
@@ -395,13 +449,28 @@ function EntryList({ draft, shown, issues, unknown, end, onEntry, onRemove }: En
                   aria-label={t("valueMaps.editor.action", { n })}
                   style={{ flex: 1 }}
                   value={entry.action}
-                  disabled={entry.action === "setElement"}
                   data={actions.map((a) => ({ value: a, label: actionLabel(a) }))}
                   onChange={(e) => {
                     onEntry(i, { action: e.currentTarget.value as EntryAction });
                   }}
                 />
-                {entry.action !== "use" ? (
+                {entry.action === "setElement" ? (
+                  <Group gap="xs" wrap="nowrap" style={{ flex: coding ? 4.5 : 1.5, minWidth: 0 }}>
+                    <Button
+                      size="compact-xs"
+                      variant="light"
+                      aria-label={t("valueMaps.editor.setOf", { n })}
+                      onClick={() => {
+                        onSets(i);
+                      }}
+                    >
+                      {t("valueMaps.editor.set", { count: entry.set.length })}
+                    </Button>
+                    <Text size="xs" c="dimmed" truncate ff="monospace">
+                      {setSummary(entry.set)}
+                    </Text>
+                  </Group>
+                ) : entry.action !== "use" ? (
                   <Text size="xs" c="dimmed" style={{ flex: coding ? 4.5 : 1.5 }}>
                     {t(`valueMaps.actionHints.${entry.action}`)}
                   </Text>
@@ -464,6 +533,19 @@ function EntryList({ draft, shown, issues, unknown, end, onEntry, onRemove }: En
                       onEntry(i, { value: e.currentTarget.value });
                     }}
                   />
+                )}
+                {entry.action === "use" && (setsElements(draft.target) || entry.set.length > 0) && (
+                  <Button
+                    size="compact-xs"
+                    variant={entry.set.length === 0 ? "subtle" : "light"}
+                    aria-label={t("valueMaps.editor.alsoOf", { n })}
+                    title={setSummary(entry.set)}
+                    onClick={() => {
+                      onSets(i);
+                    }}
+                  >
+                    {t("valueMaps.editor.also", { count: entry.set.length })}
+                  </Button>
                 )}
                 <ActionIcon
                   variant="subtle"
