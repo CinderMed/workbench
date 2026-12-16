@@ -1,9 +1,9 @@
 /**
- * Tests only: a FHIR data folder with a small stand-in for the R4 core package in its cache, and
- * package tarballs to upload (ADR-0030). Nothing is downloaded.
+ * Tests only: a FHIR data folder with a small stand-in for the R4 core package in its cache, or
+ * the real cache read only, and package tarballs to upload (ADR-0030). Nothing is downloaded.
  */
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { c as create } from "tar";
 
@@ -86,3 +86,16 @@ export const igFiles = (version = "1.0.0", extra: Record<string, unknown> = {}) 
     { "StructureDefinition-MyThing.json": structureDefinition("MyThing", "resource"), ...extra },
     { dependencies: { "hl7.fhir.r4.core": "4.0.1" } },
   );
+
+/** Whether the tests that need the real R4 and R5 core packages run (`FHIR_CORE_PACKAGES=1`). */
+export const corePackages = process.env["FHIR_CORE_PACKAGES"] === "1";
+
+/**
+ * A data folder whose package cache is the user's FHIR package cache (`~/.fhir/packages`), linked
+ * and never written: open it with `offline: true`. Indexes are built in the temporary folder.
+ */
+export async function coreDataDir(): Promise<{ dir: string; remove: () => Promise<void> }> {
+  const dir = await mkdtemp(join(tmpdir(), "cindermed-api-core-"));
+  await symlink(join(homedir(), ".fhir", "packages"), join(dir, "packages"), "dir");
+  return { dir, remove: () => rm(dir, { recursive: true, force: true }) };
+}
