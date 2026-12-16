@@ -1,17 +1,11 @@
 /**
- * Project routes (specification, "REST API", #219): import and JSON export of a project file (H3),
+ * Project routes (specification, "REST API", #219): import of a project file (H3),
  * the project settings, and its objects one by one. Every route checks the caller's role in the
  * project (`allow`, specification "Permissions").
  */
-import {
-  type Change,
-  type ProjectFile,
-  objectKey,
-  parseProject,
-  serializeProject,
-} from "@cindermed/model";
+import { type Change, type ProjectFile, objectKey, parseProject } from "@cindermed/model";
 import type { TerminologyService } from "@cindermed/terminology";
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { User } from "../auth.js";
 import type { Db } from "../db/connect.js";
 import type { EntityKind, MemberRole } from "../db/schema.js";
@@ -318,30 +312,6 @@ export function projectRoutes(
       const stored = await loadProject(db, p);
       if (stored === undefined) throw notFound(`no project ${p}`);
       return { project: stored.file, versions: Object.fromEntries(stored.versions) };
-    },
-  );
-
-  app.post<{ Params: { p: string }; Body: { format?: string } }>(
-    "/api/projects/:p/exports",
-    {
-      schema: {
-        summary: "Export the project",
-        body: {
-          type: "object",
-          required: ["format"],
-          properties: { format: { type: "string", enum: ["json"] } },
-        },
-      },
-    },
-    async (request, reply: FastifyReply) => {
-      const { p } = request.params;
-      await allow(db, p, caller(request), "export");
-      const stored = await loadProject(db, p);
-      if (stored === undefined) throw notFound(`no project ${p}`);
-      return reply
-        .type("application/json")
-        .header("content-disposition", `attachment; filename="${p}.json"`)
-        .send(serializeProject(stored.file));
     },
   );
 

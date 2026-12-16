@@ -23,6 +23,7 @@
     "dev": "node --watch --experimental-strip-types src/server.ts"
   },
   "dependencies": {
+    "@cindermed/export": "workspace:*",
     "@cindermed/fhir-defs": "workspace:*",
     "@cindermed/fhir-packages": "workspace:*",
     "@cindermed/model": "workspace:*",

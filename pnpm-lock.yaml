@@ -226,6 +226,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@cindermed/export':
+        specifier: workspace:*
+        version: link:../../packages/export
       '@cindermed/fhir-defs':
         specifier: workspace:*
         version: link:../../packages/fhir-defs

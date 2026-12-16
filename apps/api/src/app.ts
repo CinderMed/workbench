@@ -4,6 +4,7 @@ import type { TerminologyService } from "@cindermed/terminology";
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
 import { type Authenticate, refuseAll, userOf } from "./auth.js";
 import type { Db } from "./db/connect.js";
+import { exportRoutes } from "./exports/routes.js";
 import { fhirRoutes } from "./fhir/routes.js";
 import type { FhirStore } from "./fhir/store.js";
 import { ProblemError, sendProblem } from "./problem.js";
@@ -134,6 +135,10 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     memberRoutes(app, db);
     historyRoutes(app, db);
     commentRoutes(app, db);
+    exportRoutes(app, db, {
+      version: options.version,
+      ...(options.fhir === undefined ? {} : { fhir: options.fhir }),
+    });
     if (options.fhir !== undefined) fhirRoutes(app, db, options.fhir);
     terminologyRoutes(app, options.terminology);
   }
