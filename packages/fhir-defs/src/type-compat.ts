@@ -3,7 +3,7 @@
  * its transform produces a value of the target element's type. The tables of the specification
  * are encoded here once; ADR-0015 records the choices the specification leaves open.
  */
-import type { Column, FhirValue, MappingRow, ValueMap } from "@cindermed/model";
+import type { Column, FhirValue, MappingRow, ResultFix, ValueMap } from "@cindermed/model";
 import type { FhirDefinitions } from "./definitions.js";
 import { type ResolvedElement, elementTree } from "./element-tree.js";
 
@@ -27,7 +27,7 @@ export type ColumnType = Column["dataType"];
 export type Verdict =
   | { readonly kind: "ok" }
   | { readonly kind: "warn"; readonly why: string }
-  | { readonly kind: "transform"; readonly use: string }
+  | { readonly kind: "transform"; readonly use: string; readonly fix: ResultFix }
   | { readonly kind: "complex" }
   | { readonly kind: "mismatch"; readonly why?: string };
 
@@ -81,11 +81,16 @@ const CODING_COLUMNS: readonly ColumnType[] = ["string", "categorical", "integer
 const CAST_TO_STRING = "a conversion (cast) to string";
 const QUANTITY = "the quantity transform (with a unit)";
 
+/** The transform a rule proposes, as words for the message and as a kind for the fix (#194). */
+type Proposed = readonly [use: string, kind: ResultFix["kind"]];
+const CAST: Proposed = [CAST_TO_STRING, "cast"];
+const QUANTITY_TRANSFORM: Proposed = [QUANTITY, "quantity"];
+
 interface CopyRule {
   readonly ok: readonly string[];
   readonly warn?: Readonly<Record<string, string>>;
   /** Element types reachable through a transform, and which one. */
-  readonly transform?: readonly (readonly [readonly string[] | "quantity", string])[];
+  readonly transform?: readonly (readonly [readonly string[] | "quantity", Proposed])[];
   /** Why other primitive types do not fit, for the cases the specification explains. */
   readonly mismatch?: Readonly<Record<string, string>>;
 }
@@ -107,15 +112,15 @@ const COPY: Readonly<Record<ColumnType, CopyRule>> = {
       decimal: "the integer is written as a decimal",
     },
     transform: [
-      ["quantity", QUANTITY],
-      [["string", "markdown"], CAST_TO_STRING],
+      ["quantity", QUANTITY_TRANSFORM],
+      [["string", "markdown"], CAST],
     ],
   },
   decimal: {
     ok: ["decimal"],
     transform: [
-      ["quantity", QUANTITY],
-      [["string", "markdown"], CAST_TO_STRING],
+      ["quantity", QUANTITY_TRANSFORM],
+      [["string", "markdown"], CAST],
     ],
     mismatch: {
       integer: "an integer would lose the decimals",
@@ -128,18 +133,18 @@ const COPY: Readonly<Record<ColumnType, CopyRule>> = {
     transform: [
       [
         ["code", "string", "Coding", "CodeableConcept"],
-        `${VALUE_MAP} (true and false to codes or text)`,
+        [`${VALUE_MAP} (true and false to codes or text)`, "valueMap"],
       ],
     ],
   },
   date: {
     ok: ["date", "dateTime"],
-    transform: [[["string", "markdown"], CAST_TO_STRING]],
+    transform: [[["string", "markdown"], CAST]],
     mismatch: { instant: "an instant needs a time and a time zone" },
   },
   dateTime: {
     ok: ["dateTime"],
-    transform: [[["string", "markdown"], CAST_TO_STRING]],
+    transform: [[["string", "markdown"], CAST]],
     mismatch: { date: "the time would be lost", instant: "an instant needs a time zone" },
   },
   categorical: {
@@ -148,13 +153,30 @@ const COPY: Readonly<Record<ColumnType, CopyRule>> = {
       code: "the column's values are written as they are: they must be valid codes (see binding)",
       string: "the column's codes are written as they are, not their labels",
     },
-    transform: [[["Coding", "CodeableConcept", "boolean"], VALUE_MAP]],
+    transform: [
+      [
+        ["Coding", "CodeableConcept", "boolean"],
+        [VALUE_MAP, "valueMap"],
+      ],
+    ],
   },
   multipleChoice: {
     ok: [],
     transform: [],
   },
 };
+
+/** The fix of a proposed transform towards an element of this type. */
+function fixOf(kind: ResultFix["kind"], type: string): ResultFix {
+  switch (kind) {
+    case "cast":
+      return { kind: "cast", to: "string" };
+    case "quantity":
+      return { kind: "quantity" };
+    case "valueMap":
+      return { kind: "valueMap", target: type };
+  }
+}
 
 /** How a copy of a column of this type fits an element type. */
 export function copyVerdict(
@@ -164,14 +186,18 @@ export function copyVerdict(
 ): Verdict {
   const type = fhirType(elementType);
   if (column === "multipleChoice")
-    return { kind: "transform", use: `${VALUE_MAP} with repeat eachValue` };
+    return {
+      kind: "transform",
+      use: `${VALUE_MAP} with repeat eachValue`,
+      fix: { kind: "valueMap", target: type, eachValue: true },
+    };
   const rule = COPY[column];
   if (rule.ok.includes(type)) return OK;
   const warn = rule.warn?.[type];
   if (warn !== undefined) return { kind: "warn", why: warn };
-  for (const [targets, use] of rule.transform ?? []) {
+  for (const [targets, [use, kind]] of rule.transform ?? []) {
     if (targets === "quantity" ? isQuantity(defs, type) : targets.includes(type))
-      return { kind: "transform", use };
+      return { kind: "transform", use, fix: fixOf(kind, type) };
   }
   if (isComplex(defs, type)) return { kind: "complex" };
   const why = rule.mismatch?.[type];
@@ -214,6 +240,8 @@ export interface TypeFinding {
   /** The field of the row that is wrong: `path`, `transform`, `transform.to`, `columnId`, … */
   readonly field: string;
   readonly message: string;
+  /** The transform that makes the row fit, for TYPE_NEEDS_TRANSFORM (D7 quick fix, #194). */
+  readonly fix?: ResultFix;
 }
 
 export interface RowContext {
@@ -327,11 +355,14 @@ function tableRowTypes(
         ];
       case "transform":
         return [
-          error(
-            TypeCode.TYPE_NEEDS_TRANSFORM,
-            "transform",
-            `${source} needs ${verdict.use} to be written to ${where}${others}`,
-          ),
+          {
+            ...error(
+              TypeCode.TYPE_NEEDS_TRANSFORM,
+              "transform",
+              `${source} needs ${verdict.use} to be written to ${where}${others}`,
+            ),
+            fix: verdict.fix,
+          },
         ];
       case "complex": {
         const children = compatibleChildren(defs, type, element, elementType);

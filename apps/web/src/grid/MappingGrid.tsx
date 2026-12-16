@@ -39,6 +39,7 @@ import { TransformEditor } from "../transforms/TransformEditor";
 import { ValueMapEditor } from "../valuemaps/ValueMapEditor";
 import type { BrowserDefinitions } from "../validation/index-fetch";
 import { type CellAddress, type CellFinding, cellFindings } from "./findings";
+import { type SuggestedTransform, planFix } from "./type-fix";
 import {
   type BulkAction,
   NONE,
@@ -393,7 +394,9 @@ export function MappingGrid({
 
   /** The transform editor (D5): on a row, or on a new constant row. */
   const [transforming, setTransforming] = useState<
-    { readonly rowId: string } | { readonly constant: MappingRow } | undefined
+    | { readonly rowId: string; readonly suggested?: SuggestedTransform }
+    | { readonly constant: MappingRow }
+    | undefined
   >();
   const tableRoles = roles.filter((r) => r.sourceId === source.id);
   const editTransform = (rowIndex: number) => {
@@ -477,6 +480,17 @@ export function MappingGrid({
       gridRef.current?.focus();
     }
     return failed;
+  };
+  /**
+   * The fix a type check proposes (D7, #194): applied at once when it needs nothing more, else the
+   * transform editor opens on it.
+   */
+  const applyFix = (result: ValidationResult) => {
+    const row = project.mappings.find((m) => m.id === result.id);
+    if (row === undefined || result.fix === undefined) return;
+    const plan = planFix(project, row, result.fix);
+    if ("open" in plan) setTransforming({ rowId: row.id, suggested: plan.open });
+    else if ("apply" in plan) void saveTransform(plan.apply, false);
   };
   const transformRow =
     transforming === undefined
@@ -1135,6 +1149,7 @@ export function MappingGrid({
           row={transformRow}
           {...(transformColumn === undefined ? {} : { column: transformColumn })}
           {...("constant" in transforming ? { roles: tableRoles } : {})}
+          {...("suggested" in transforming ? { suggested: transforming.suggested } : {})}
           onSave={(row) => saveTransform(row, "constant" in transforming)}
           onCreateMap={async (changes) => answer(await store.apply(changes))}
           newMapId={() => store.newId("valueMap")}
@@ -1186,6 +1201,8 @@ export function MappingGrid({
         refusedMessage={activeKey === undefined ? undefined : refused.get(activeKey)?.message}
         finding={activeKey === undefined ? undefined : cells.get(activeKey)}
         cell={activeCell}
+        project={project}
+        onFix={applyFix}
       />
       <Text size="xs" c="dimmed" mt={4}>
         {t("grid.keys")}
@@ -1272,11 +1289,16 @@ function CellDetails({
   cell,
   refusedMessage,
   finding,
+  project,
+  onFix,
 }: {
   readonly id: string;
   readonly cell: string | undefined;
   readonly refusedMessage: string | undefined;
   readonly finding: CellFinding | undefined;
+  readonly project: ProjectFile;
+  /** Applies the fix a result proposes, or opens the editor on it (D7, #194). */
+  readonly onFix: (result: ValidationResult) => void;
 }) {
   const { t } = useTranslation();
   const empty = refusedMessage === undefined && finding === undefined;
@@ -1320,10 +1342,52 @@ function CellDetails({
                 {t(`details.${r.severity}`)}
               </Badge>
               <code>{r.code}</code> {r.message}
+              {r.fix !== undefined && r.objectKind === "mapping" && (
+                <FixButton project={project} result={r} onFix={onFix} />
+              )}
             </Text>
           ))}
         </Stack>
       )}
     </div>
+  );
+}
+
+/** The button of a result's fix (D7, #194): what it does, in words. */
+function FixButton({
+  project,
+  result,
+  onFix,
+}: {
+  readonly project: ProjectFile;
+  readonly result: ValidationResult;
+  readonly onFix: (result: ValidationResult) => void;
+}) {
+  const { t } = useTranslation();
+  const row = project.mappings.find((m) => m.id === result.id);
+  if (row === undefined || result.fix === undefined) return null;
+  const plan = planFix(project, row, result.fix);
+  if ("unknown" in plan) return null;
+  const label =
+    "open" in plan
+      ? plan.open.kind === "quantity"
+        ? t("details.fix.quantity")
+        : t("details.fix.chooseMap", { target: plan.open.mapTarget })
+      : plan.valueMapName !== undefined
+        ? t("details.fix.useMap", { name: plan.valueMapName })
+        : t("details.fix.cast", {
+            to: plan.apply.transform.kind === "cast" ? plan.apply.transform.to : "",
+          });
+  return (
+    <Button
+      size="compact-xs"
+      variant="light"
+      ml={6}
+      onClick={() => {
+        onFix(result);
+      }}
+    >
+      {label}
+    </Button>
   );
 }

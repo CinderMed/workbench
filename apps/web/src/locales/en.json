@@ -282,7 +282,13 @@
     "none": "{{cell}}: no findings.",
     "notSaved": "Not saved",
     "error": "Error",
-    "warning": "Warning"
+    "warning": "Warning",
+    "fix": {
+      "cast": "Convert to {{to}}",
+      "useMap": "Use value map {{name}}",
+      "chooseMap": "Choose a value map to {{target}}…",
+      "quantity": "Use the quantity transform…"
+    }
   },
   "findings": {
     "title": "All findings",

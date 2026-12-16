@@ -10,13 +10,19 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import type { Column, Instance, MappingRow, ProjectFile } from "@cindermed/model";
+import type { Column, Instance, MappingRow, ProjectFile, ValueMap } from "@cindermed/model";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { roleName } from "../grid/rows";
 import type { StoreChange } from "../storage/project-store";
 import { ValueMapEditor } from "../valuemaps/ValueMapEditor";
-import { type ColumnFit, columnFit, valueMapUses } from "../valuemaps/value-map-edit";
+import type { SuggestedTransform } from "../grid/type-fix";
+import {
+  type ColumnFit,
+  VALUE_MAP_TARGETS,
+  columnFit,
+  valueMapUses,
+} from "../valuemaps/value-map-edit";
 import { ValueFields } from "../values/ValueFields";
 import { errorKey, kindOfType } from "../values/fhir-value";
 import type { CodeSearch } from "../valuemaps/CodeSearchPanel";
@@ -46,6 +52,8 @@ export interface TransformEditorProps {
   readonly newMapId?: () => string;
   /** The code search of the value map editor (E2, the signed-in app). */
   readonly codeSearch?: CodeSearch | undefined;
+  /** The transform a type check proposes (D7 quick fix, #194): the editor opens on it. */
+  readonly suggested?: SuggestedTransform | undefined;
 }
 
 /**
@@ -62,9 +70,24 @@ export function TransformEditor({
   onCreateMap,
   newMapId,
   codeSearch,
+  suggested,
 }: TransformEditorProps) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState<TransformDraft>(() => draftOf(row, column));
+  const [draft, setDraft] = useState<TransformDraft>(() => {
+    const first = draftOf(row, column);
+    if (suggested === undefined || !kindsFor(column).includes(suggested.kind)) return first;
+    return {
+      ...first,
+      kind: suggested.kind,
+      repeat: first.repeat || suggested.eachValue === true,
+      // The only map with the element's type, or none: the mapper chooses among the listed ones.
+      valueMapId:
+        suggested.kind === "valueMap" &&
+        project.valueMaps.filter((m) => m.target === suggested.mapTarget).length === 1
+          ? (project.valueMaps.find((m) => m.target === suggested.mapTarget)?.id ?? "")
+          : first.valueMapId,
+    };
+  });
   const [roleId, setRoleId] = useState(row.instanceId);
   const [path, setPath] = useState(row.path);
   const [error, setError] = useState<string | undefined>();
@@ -87,9 +110,14 @@ export function TransformEditor({
       fit: forColumn === undefined ? undefined : columnFit(map, forColumn),
     }));
     const fitting = (fit: ColumnFit | undefined) => fit?.missing.length === 0 && fit.unknown === 0;
+    // The maps with the target a type check asks for come first (D7 quick fix), then those that
+    // cover the column.
+    const matching = (map: ValueMap) => Number(map.target === suggested?.mapTarget);
     fits.sort(
       (a, b) =>
-        Number(fitting(b.fit)) - Number(fitting(a.fit)) || a.map.name.localeCompare(b.map.name),
+        matching(b.map) - matching(a.map) ||
+        Number(fitting(b.fit)) - Number(fitting(a.fit)) ||
+        a.map.name.localeCompare(b.map.name),
     );
     return [
       { value: "", label: t("transforms.choose") },
@@ -487,7 +515,12 @@ export function TransformEditor({
             : column === undefined
               ? {}
               : { column })}
-          target={creating === "unit" ? "Quantity.unit" : "CodeableConcept"}
+          target={
+            creating === "unit"
+              ? "Quantity.unit"
+              : (VALUE_MAP_TARGETS.find((target) => target === suggested?.mapTarget) ??
+                "CodeableConcept")
+          }
           newId={newMapId}
           codeSearch={codeSearch}
           onSave={async (changes) => {
