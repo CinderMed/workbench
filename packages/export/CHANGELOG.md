@@ -1,5 +1,15 @@
 # @cindermed/export
 
+## 0.4.1
+
+### Patch Changes
+
+- Updated dependencies [d9a789b]
+- Updated dependencies [0f5b237]
+  - @cindermed/model@0.8.0
+  - @cindermed/fhir-defs@0.3.0
+  - @cindermed/fml@0.3.2
+
 ## 0.4.0
 
 ### Minor Changes
