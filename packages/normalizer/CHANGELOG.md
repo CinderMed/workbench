@@ -1,5 +1,13 @@
 # @cindermed/normalizer
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [d9a789b]
+- Updated dependencies [0f5b237]
+  - @cindermed/model@0.8.0
+
 ## 0.2.1
 
 ### Patch Changes

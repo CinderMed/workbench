@@ -1,5 +1,17 @@
 # @cindermed/cli
 
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies [d9a789b]
+- Updated dependencies [0f5b237]
+  - @cindermed/model@0.8.0
+  - @cindermed/fhir-defs@0.3.0
+  - @cindermed/export@0.4.1
+  - @cindermed/normalizer@0.2.2
+  - @cindermed/fhir-packages@0.1.1
+
 ## 0.6.0
 
 ### Minor Changes

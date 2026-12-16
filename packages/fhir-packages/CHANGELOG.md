@@ -1,5 +1,12 @@
 # @cindermed/fhir-packages
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [0f5b237]
+  - @cindermed/fhir-defs@0.3.0
+
 ## 0.1.0
 
 ### Minor Changes

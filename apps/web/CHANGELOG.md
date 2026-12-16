@@ -1,5 +1,26 @@
 # @cindermed/web
 
+## 0.9.0
+
+### Minor Changes
+
+- 1c2f6e6: Bulk value map import (E1b): entries imported from a CSV, TSV or Excel file with column mapping, preview, merge or replace and the conflicts that block it; "Mark them absent" completes a map with the allowed values it does not cover.
+- d9a789b: Coding verification (E4): the API looks up every new or changed code of a system it serves when it is saved, fills an empty display and the version, and records `verified`, `displayMismatch` or `notFound`; unchanged codes keep their result, and a save never fails because the terminology server is down. Integrity rule 11 reports `TERMINOLOGY_CODE_NOT_FOUND` (error) and `TERMINOLOGY_DISPLAY_MISMATCH` (warning), and the value map editor marks the result of each saved code. `codingsIn`, `isCoding` and `codingKey` find the Codings of any project object.
+- faefc95: Shared value maps (E5): the transform editor offers first the maps that fit the row's column, says how each fits and which rows share it, and makes a new map for the column; the grid sets one value map on several selected rows at once.
+- 23cc418: Terminology providers (E2): BioPortal search and the LOINC FHIR terminology server, each the fallback of the other, with a 24-hour in-memory cache. The API serves `GET /api/terminology`, `/api/terminology/search` and `/api/terminology/lookup` to signed-in users, with the keys only in its environment; the value map editor of the signed-in app searches codes and assigns one to an entry.
+- 0f5b237: One-click fix of `TYPE_NEEDS_TRANSFORM` (D7, #194): the type check gives the transform a row needs as a structured `fix` on its result (a conversion, a value map with the element's type as target, or the quantity transform), and the grid's details bar applies it at once when it needs nothing more, or opens the transform editor on it with the matching value maps first.
+- 2bf8453: Per-value actions (E6): a value of a value map can set other elements instead of a code, or as well as its code, edited in a dialog of their own; role fixed values and value actions share the same element and value fields.
+- 7aa3408: Value map editor (E1): a Value maps tab lists, creates, edits and deletes the project's value maps; entries are virtualized and filtered, the allowed values without an entry are shown and added in one step, and the Values cell of a value map row opens its map.
+
+### Patch Changes
+
+- Updated dependencies [d9a789b]
+- Updated dependencies [0f5b237]
+  - @cindermed/model@0.8.0
+  - @cindermed/fhir-defs@0.3.0
+  - @cindermed/fml@0.3.2
+  - @cindermed/normalizer@0.2.2
+
 ## 0.8.0
 
 ### Minor Changes

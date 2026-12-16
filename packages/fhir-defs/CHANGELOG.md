@@ -1,5 +1,17 @@
 # @cindermed/fhir-defs
 
+## 0.3.0
+
+### Minor Changes
+
+- 0f5b237: One-click fix of `TYPE_NEEDS_TRANSFORM` (D7, #194): the type check gives the transform a row needs as a structured `fix` on its result (a conversion, a value map with the element's type as target, or the quantity transform), and the grid's details bar applies it at once when it needs nothing more, or opens the transform editor on it with the matching value maps first.
+
+### Patch Changes
+
+- Updated dependencies [d9a789b]
+- Updated dependencies [0f5b237]
+  - @cindermed/model@0.8.0
+
 ## 0.2.1
 
 ### Patch Changes
