@@ -12,6 +12,7 @@ import { SourcePanel } from "../import/SourcePanel";
 import { ProjectView } from "../local/LocalApp";
 import type { CodeSearch } from "../valuemaps/CodeSearchPanel";
 import { CommentsPanel } from "./CommentsPanel";
+import { ExportPanel } from "./ExportPanel";
 import { RowComments } from "./RowComments";
 import { ApiStore } from "../storage/api-store";
 import { ConflictDialog } from "../storage/ConflictDialog";
@@ -49,6 +50,18 @@ export interface ProjectScreenProps {
   readonly definitions?: () => Promise<BrowserDefinitions>;
   /** The project as loaded and after each change, for the header (name, FHIR, source). */
   readonly onOpened?: (summary: ProjectSummary) => void;
+  /** Saves a downloaded file on the user's computer (the Export page). */
+  readonly save?: (name: string, data: Blob) => void;
+}
+
+/** Saves a file through a temporary link. */
+export function browserSave(name: string, data: Blob): void {
+  const url = URL.createObjectURL(data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 /** The roles that may edit the source (specification, "Permissions"). */
@@ -63,6 +76,7 @@ export function ProjectScreen({
   validator,
   definitions,
   onOpened,
+  save = browserSave,
 }: ProjectScreenProps) {
   const { t } = useTranslation();
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -214,6 +228,16 @@ export function ProjectScreen({
               canEdit={role !== undefined && EDITORS.includes(role)}
             />
           }
+          exportPanel={(goTo) => (
+            <ExportPanel
+              api={api}
+              projectId={projectId}
+              project={state.loaded.project}
+              role={role}
+              onGoTo={goTo}
+              save={save}
+            />
+          )}
           comments={
             <CommentsPanel
               api={api}

@@ -274,6 +274,11 @@ export interface ProjectViewProps {
   readonly commentCounts?: ReadonlyMap<string, number>;
   /** The code search of the value map editor (E2, the signed-in app). */
   readonly codeSearch?: CodeSearch | undefined;
+  /**
+   * The Export page, shown as the last tab (the signed-in app, #277), given how to show the cell
+   * of a finding in the grid.
+   */
+  readonly exportPanel?: (goTo: (address: CellAddress) => void) => ReactNode;
 }
 
 /** The open project: its validation summary, the grid and the roles. */
@@ -289,6 +294,7 @@ export function ProjectView({
   rowComments,
   commentCounts,
   codeSearch,
+  exportPanel,
 }: ProjectViewProps) {
   const { t } = useTranslation();
   const state = useValidation(project, validator);
@@ -303,6 +309,11 @@ export function ProjectView({
   const approved = project.mappings.filter((m) => m.review?.status === "approved").length;
   const toReview = project.mappings.filter((m) => m.review?.status === "toReview").length;
   const columns = project.sources.reduce((n, s) => n + s.columns.length, 0);
+  /** Shows a cell in the grid: the grid tab, with the cell selected. */
+  const goTo = (address: CellAddress) => {
+    setTab("grid");
+    setTarget((current) => ({ address, nonce: (current?.nonce ?? 0) + 1 }));
+  };
   return (
     <Stack gap="sm">
       <Group gap="xs" data-testid="validation-summary">
@@ -365,8 +376,7 @@ export function ProjectView({
           results={validation?.results ?? []}
           onChoose={(address) => {
             setListOpen(false);
-            setTab("grid");
-            setTarget((current) => ({ address, nonce: (current?.nonce ?? 0) + 1 }));
+            goTo(address);
           }}
         />
       </Modal>
@@ -383,6 +393,7 @@ export function ProjectView({
             {t("valueMaps.tab", { count: project.valueMaps.length })}
           </Tabs.Tab>
           {comments !== undefined && <Tabs.Tab value="comments">{t("comments.tab")}</Tabs.Tab>}
+          {exportPanel !== undefined && <Tabs.Tab value="export">{t("export.tab")}</Tabs.Tab>}
         </Tabs.List>
         <Tabs.Panel value="grid" pt="sm">
           <Group align="flex-start" gap="md" wrap="nowrap">
@@ -428,6 +439,11 @@ export function ProjectView({
             {...(definitions === undefined ? {} : { definitions })}
           />
         </Tabs.Panel>
+        {exportPanel !== undefined && (
+          <Tabs.Panel value="export" pt="sm">
+            {exportPanel(goTo)}
+          </Tabs.Panel>
+        )}
         <Tabs.Panel value="valueMaps" pt="sm">
           <ValueMapsPanel
             project={project}

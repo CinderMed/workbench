@@ -165,6 +165,61 @@ export interface ApiClient {
   readonly terminology: () => Promise<TerminologyStatus>;
   /** Codes whose display or code matches the text (E2), through the server's providers. */
   readonly searchCodes: (text: string, system: string, limit?: number) => Promise<FoundCode[]>;
+  /** The server's full validation, FHIR level included. */
+  readonly issues: (project: string) => Promise<ServerIssues>;
+  /** Generates the FML and checks it against the grammar, without a download (G10). */
+  readonly verify: (project: string, packageVersion?: string) => Promise<Verification>;
+  /** A download: the FML package, the mapping table or the project file (G7, H1, H3). */
+  readonly exportFile: (project: string, request: ExportRequest) => Promise<ExportedFile>;
+}
+
+/** The outcome of the FHIR level of the server's validation. */
+export type ServerFhirCheck =
+  | { readonly kind: "checked"; readonly fhirVersion: string }
+  | { readonly kind: "notRun" }
+  | { readonly kind: "unavailable"; readonly message: string };
+
+/** The server's full validation of a project (`GET /projects/{p}/issues`). */
+export interface ServerIssues {
+  readonly results: readonly ValidationResult[];
+  readonly fhir: ServerFhirCheck;
+  readonly errors: number;
+  readonly warnings: number;
+}
+
+/** FML generation and grammar check without a download (`POST /projects/{p}/verify`, G10). */
+export type Verification =
+  | {
+      readonly ok: true;
+      readonly package: { readonly name: string; readonly version: string };
+      readonly grammar: { readonly commit: string; readonly result: "passed" };
+      /** One per table; `fml` only for the roles of the FML view (G6). */
+      readonly tables: readonly {
+        readonly source: string;
+        readonly creates: readonly string[];
+        readonly fml?: string;
+      }[];
+      readonly results: readonly ValidationResult[];
+    }
+  | { readonly ok: false; readonly results: readonly ValidationResult[] };
+
+/** What to download (`POST /projects/{p}/exports`). */
+export type ExportRequest =
+  | { readonly format: "fml"; readonly packageVersion?: string }
+  | { readonly format: "csv"; readonly delimiter?: "," | ";" | "\t" }
+  | { readonly format: "xlsx" }
+  | { readonly format: "json" };
+
+/** A downloaded file: its name from the server, and its bytes. */
+export interface ExportedFile {
+  readonly name: string;
+  readonly data: Blob;
+}
+
+/** The file name of a `content-disposition: attachment; filename="…"` header. */
+export function attachmentName(header: string | null, fallback: string): string {
+  const match = header === null ? null : /filename="([^"]*)"/.exec(header);
+  return match?.[1] ?? fallback;
 }
 
 export interface TerminologyStatus {
@@ -247,6 +302,20 @@ export function createApiClient(token: TokenSource, options: ApiOptions = {}): A
       (
         await call("POST", `/projects/${encodeURIComponent(id)}/exports`, { format: "json" })
       ).text(),
+    issues: (p) => json<ServerIssues>("GET", `/projects/${encodeURIComponent(p)}/issues`),
+    verify: (p, packageVersion) =>
+      json<Verification>(
+        "POST",
+        `/projects/${encodeURIComponent(p)}/verify`,
+        packageVersion === undefined ? {} : { packageVersion },
+      ),
+    exportFile: async (p, request) => {
+      const response = await call("POST", `/projects/${encodeURIComponent(p)}/exports`, request);
+      return {
+        name: attachmentName(response.headers.get("content-disposition"), `${p}.${request.format}`),
+        data: await response.blob(),
+      };
+    },
     members: (p) => json<Members>("GET", `/projects/${encodeURIComponent(p)}/members`),
     invite: async (p, email, role) => {
       const body = await json<{ member?: unknown; invitation?: unknown }>(

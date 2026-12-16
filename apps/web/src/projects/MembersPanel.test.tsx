@@ -80,6 +80,9 @@ function fakeApi(): {
     removeFhirPackage: vi.fn(),
     terminology: vi.fn(() => Promise.resolve({ search: false, systems: [] })),
     searchCodes: vi.fn(),
+    issues: vi.fn(),
+    verify: vi.fn(),
+    exportFile: vi.fn(),
   };
   return { api, state };
 }
