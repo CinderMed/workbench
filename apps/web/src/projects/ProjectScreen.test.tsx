@@ -203,6 +203,35 @@ describe("a project in the signed-in app (#221)", () => {
     expect(screen.queryByRole("search")).toBeNull();
   });
 
+  it("has an Export page whose findings open their cell in the grid (#277)", async () => {
+    const server = fakeServer(project);
+    vi.mocked(server.api.me).mockResolvedValue({
+      user: { id: "u1", name: "Ada", email: "ada@example.org" },
+      projects: [{ id: "prj_metastra", name: "Metastra", role: "owner" }],
+    });
+    vi.mocked(server.api.issues).mockResolvedValue({
+      results: [
+        {
+          severity: "error",
+          code: "FHIR_TYPE_MISMATCH",
+          objectKind: "mapping",
+          id: first.id,
+          field: "path",
+          message: "The column's type does not fit the element.",
+        },
+      ],
+      fhir: { kind: "checked", fhirVersion: "4.0.1" },
+      errors: 1,
+      warnings: 0,
+    });
+    renderScreen(server);
+    await userEvent.click(await screen.findByRole("tab", { name: "Export" }));
+    expect(await screen.findByRole("button", { name: "Download FML package" })).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: /Go to the cell of/ }));
+    expect(screen.getByRole("tab", { name: "Grid" }).getAttribute("aria-selected")).toBe("true");
+    expect(await screen.findByRole("grid")).toBeTruthy();
+  });
+
   it("says when the project cannot be opened", async () => {
     const server = fakeServer(project);
     vi.mocked(server.api.loadProject).mockRejectedValueOnce(new Error("no project prj_metastra"));

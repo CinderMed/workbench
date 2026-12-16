@@ -91,6 +91,11 @@ export function fakeServer(start: ProjectFile) {
     removeFhirPackage: vi.fn(),
     terminology: vi.fn(() => Promise.resolve({ search: false, systems: [] })),
     searchCodes: vi.fn(),
+    issues: vi.fn(() =>
+      Promise.resolve({ results: [], fhir: { kind: "notRun" as const }, errors: 0, warnings: 0 }),
+    ),
+    verify: vi.fn(),
+    exportFile: vi.fn(),
     batch: vi.fn((_p: string, changes: readonly BatchChange[]) => {
       try {
         batch(changes);

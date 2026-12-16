@@ -53,6 +53,9 @@ const noProjects: ApiClient = {
   removeFhirPackage: vi.fn(),
   terminology: vi.fn(() => Promise.resolve({ search: false, systems: [] })),
   searchCodes: vi.fn(),
+  issues: vi.fn(),
+  verify: vi.fn(),
+  exportFile: vi.fn(),
 };
 
 function renderApp(auth: AuthClient, href = "http://localhost:8080/", api: ApiClient = noProjects) {

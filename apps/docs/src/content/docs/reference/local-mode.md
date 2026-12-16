@@ -211,6 +211,19 @@ The **Value maps** tab lists the project's value maps: each turns the values of 
 - A map used by several rows says so in the editor: a change applies to all of them.
 - **Delete** asks first, and says how many rows use the map. Those rows stay, with an error, until they use another map.
 
+## Export (signed-in app)
+
+The **Export** tab of the signed-in app runs everything on the server. The local mode has no Export tab: export a project file with `cindermed export` and `cindermed mapping-table` (see the [CLI reference](/workbench/reference/cli/)).
+
+- **Validation** lists every finding of the server's full validation, FHIR checks included. Click a finding to open its cell in the grid; **Check again** runs it after a change made elsewhere.
+- **FML verification** generates the map of every table and checks it against the official FML grammar, without downloading anything. It lists the maps and the roles each one creates, or the errors that block them. **Package version** sets the version written in the package (for example `1.0.0`); left empty, it is an automatic development version.
+- **Downloads**:
+  - **FML package**: maps (FML and JSON), logical models, normalization specifications, ConceptMaps and the manifest in one zip. It is blocked while the project has errors.
+  - **Mapping table**: as CSV (a zip of four files, with a comma, semicolon or tab delimiter) or as one Excel workbook. It is written even when the project has findings; each line lists its own in the Issues column.
+  - **Project file**: the complete project as JSON, to import again or keep in git.
+
+Viewers see the validation only; every other role may verify and export.
+
 ## Smoke test in a browser
 
 A Playwright test checks the local mode end to end in Chromium: it writes the real FHIR R4 definitions of the Metastra example, starts the development server on `127.0.0.1`, opens Metastra, breaks a path and expects the cell to turn red with `PATH_NOT_FOUND` in the details bar, and no error in the browser console. It runs in CI ("E2E (local mode)"); to run it on your computer:
