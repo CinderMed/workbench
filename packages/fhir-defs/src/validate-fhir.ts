@@ -23,6 +23,7 @@ import {
   type ValueMap,
   type ObjectKind,
   type ProjectFile,
+  type ResultFix,
   type ValidationResult,
   rowValueMaps,
 } from "@cindermed/model";
@@ -200,6 +201,7 @@ function result(
   code: string,
   message: string,
   severity: "error" | "warning" = "error",
+  fix?: ResultFix,
 ): ValidationResult {
   return {
     severity,
@@ -208,6 +210,7 @@ function result(
     ...(owner.id === undefined ? {} : { id: owner.id }),
     field,
     message,
+    ...(fix === undefined ? {} : { fix }),
   };
 }
 
@@ -304,7 +307,7 @@ export function validateFhir(project: ProjectFile, defs: FhirDefinitions): Valid
         if (finding !== undefined) findings.push({ ...finding, field: use.value.field });
       }
       for (const f of findings)
-        found.push(result(use.owner, f.field, f.code, f.message, f.severity));
+        found.push(result(use.owner, f.field, f.code, f.message, f.severity, f.fix));
       // Bindings (ADR-0016): only for values that can be written at all.
       if (!findings.some((f) => f.severity === "error"))
         found.push(...bindingResults(defs, context, use, resolved.value));

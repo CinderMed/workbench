@@ -119,6 +119,7 @@ describe("checkRowTypes", () => {
         field: "transform",
         message:
           "R-001: column score (integer) needs the quantity transform (with a unit) to be written to Observation.component[a].valueQuantity (Quantity); use component[a].valueInteger",
+        fix: { kind: "quantity" },
       },
     ]);
     expect(check("code", { kind: "copy" }, "m")[0]?.message).toBe(
@@ -127,6 +128,23 @@ describe("checkRowTypes", () => {
     expect(check("valueBoolean", { kind: "copy" }, "c")[0]?.code).toBe(
       TypeCode.TYPE_NEEDS_TRANSFORM,
     );
+  });
+
+  it("gives the fix a row needs as a structured field, not only in the message (#194)", () => {
+    const fix = (path: string, column: string) => check(path, { kind: "copy" }, column)[0]?.fix;
+    expect(fix("component[a].valueInteger", "i")).toBeUndefined();
+    expect(fix("code", "b")).toEqual({ kind: "valueMap", target: "CodeableConcept" });
+    expect(fix("valueString", "i")).toEqual({ kind: "cast", to: "string" });
+    expect(fix("component[a].valueQuantity", "i")).toEqual({ kind: "quantity" });
+    expect(fix("code", "m")).toEqual({
+      kind: "valueMap",
+      target: "CodeableConcept",
+      eachValue: true,
+    });
+    expect(fix("valueBoolean", "c")).toEqual({ kind: "valueMap", target: "boolean" });
+    // Only TYPE_NEEDS_TRANSFORM carries a fix.
+    expect(fix("code", "s")).toBeUndefined();
+    expect(fix("status", "s")).toBeUndefined();
   });
 
   it("lists the elements of a complex type a column fits", () => {

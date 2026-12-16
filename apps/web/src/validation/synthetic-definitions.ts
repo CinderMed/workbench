@@ -1,6 +1,6 @@
 /**
  * Tests only: a tiny R4 definition index (Patient with `active` and `name`, Observation with its
- * repeating `component`, HumanName, CodeableConcept, Coding and a few primitives) built with
+ * repeating `component` and `value[x]`, HumanName, CodeableConcept, Coding and a few primitives) built with
  * `@cindermed/fhir-defs`, served through an in-memory `fetch`, as the dev server serves
  * `cindermed fhir-index` output. Enough to show the boolean on Patient.name and a named slice.
  */
@@ -122,6 +122,9 @@ export function syntheticDefinitions(
           "Observation.component.code": { min: 1, type: [{ code: "CodeableConcept" }] },
           "Observation.component.value[x]": {
             type: [{ code: "integer" }, { code: "string" }],
+          },
+          "Observation.value[x]": {
+            type: [{ code: "string" }, { code: "integer" }, { code: "CodeableConcept" }],
           },
           ...(options.withReferences === true
             ? {

@@ -21,6 +21,7 @@ export {
 export {
   isValid,
   type ObjectKind,
+  type ResultFix,
   type Severity,
   type ValidationResult,
 } from "./validation-result.js";

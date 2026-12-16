@@ -114,6 +114,9 @@ describe("the picker's tree", () => {
       ["component", "0..*", undefined],
       ["component[nrs]", "0..1", "slc_nrs"],
       ["component[vas]", "0..1", "slc_vas"],
+      ["valueString", "0..1", undefined],
+      ["valueInteger", "0..1", undefined],
+      ["valueCodeableConcept", "0..1", undefined],
     ]);
     expect(
       treeLines(loaded.levels, new Set(["component[nrs]"]), "", slices).map((l) => l.node.path),
@@ -126,6 +129,7 @@ describe("the picker's tree", () => {
         "component[nrs].valueInteger",
         "component[vas]",
         "component[vas].valueInteger",
+        "valueInteger",
       ],
     );
     // Without slices the level is unchanged; a profile slice of the same name is not repeated.

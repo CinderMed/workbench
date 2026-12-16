@@ -20,6 +20,18 @@ export type ObjectKind =
   | "normalization"
   | "manifest";
 
+/**
+ * The change a check proposes to make a row valid (D7 quick fix, #194), next to its message:
+ * clients apply it or open an editor on it, never parse the message.
+ */
+export type ResultFix =
+  /** A conversion (`cast`) of the column to this type. */
+  | { readonly kind: "cast"; readonly to: string }
+  /** The quantity transform: a unit still has to be chosen. */
+  | { readonly kind: "quantity" }
+  /** A value map whose target is the element's type; with `eachValue`, one repetition per value. */
+  | { readonly kind: "valueMap"; readonly target: string; readonly eachValue?: boolean };
+
 export interface ValidationResult {
   severity: Severity;
   /** Stable machine-readable code, e.g. `SCHEMA_VIOLATION`, `DUPLICATE_ID`. */
@@ -30,6 +42,8 @@ export interface ValidationResult {
   /** Dotted path of the offending field inside the object, e.g. `multiplicity.kind`. */
   field?: string;
   message: string;
+  /** The fix the check proposes, when it knows one (D7, #194). */
+  fix?: ResultFix;
 }
 
 /** True when no result has severity `error` (warnings do not block). */
