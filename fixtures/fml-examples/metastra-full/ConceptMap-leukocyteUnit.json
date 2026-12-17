@@ -1,0 +1,48 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "leukocyteUnit",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/leukocyteUnit",
+  "version": "0.1.0",
+  "name": "LeukocyteUnit",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "10^9/L",
+          "target": [
+            {
+              "code": "10*9/L",
+              "equivalence": "equivalent",
+              "display": "10^9/L"
+            }
+          ]
+        },
+        {
+          "code": "2",
+          "display": "%",
+          "target": [
+            {
+              "code": "%",
+              "equivalence": "equivalent",
+              "display": "%"
+            }
+          ]
+        },
+        {
+          "code": "3",
+          "display": "G/l",
+          "target": [
+            {
+              "code": "10*9/L",
+              "equivalence": "equivalent",
+              "display": "G/l"
+            }
+          ]
+        }
+      ],
+      "target": "http://unitsofmeasure.org"
+    }
+  ]
+}

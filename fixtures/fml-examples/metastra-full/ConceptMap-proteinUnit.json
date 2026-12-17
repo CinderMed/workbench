@@ -1,0 +1,37 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "proteinUnit",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/proteinUnit",
+  "version": "0.1.0",
+  "name": "ProteinUnit",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "g/dL",
+          "target": [
+            {
+              "code": "g/dL",
+              "equivalence": "equivalent",
+              "display": "g/dL"
+            }
+          ]
+        },
+        {
+          "code": "2",
+          "display": "g/L",
+          "target": [
+            {
+              "code": "g/L",
+              "equivalence": "equivalent",
+              "display": "g/L"
+            }
+          ]
+        }
+      ],
+      "target": "http://unitsofmeasure.org"
+    }
+  ]
+}

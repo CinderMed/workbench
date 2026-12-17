@@ -1,0 +1,65 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "ambulation",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/ambulation",
+  "version": "0.1.0",
+  "name": "Ambulation",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "0",
+          "display": "autonomous",
+          "target": [
+            {
+              "code": "165252001",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "1",
+          "display": "with crutches/walker",
+          "target": [
+            {
+              "code": "443663000",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "2",
+          "display": "wheelchair/few steps",
+          "target": [
+            {
+              "code": "129015001",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "3",
+          "display": "bedridden",
+          "target": [
+            {
+              "code": "160685001",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "-1",
+          "display": "unknown",
+          "target": [
+            {
+              "code": "261665006",
+              "equivalence": "equivalent"
+            }
+          ]
+        }
+      ],
+      "target": "http://snomed.info/sct"
+    }
+  ]
+}

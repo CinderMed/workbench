@@ -1,0 +1,37 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "ldhUnit",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/ldhUnit",
+  "version": "0.1.0",
+  "name": "LdhUnit",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "mU/ml",
+          "target": [
+            {
+              "code": "mU/mL",
+              "equivalence": "equivalent",
+              "display": "mU/ml"
+            }
+          ]
+        },
+        {
+          "code": "2",
+          "display": "U/L",
+          "target": [
+            {
+              "code": "U/L",
+              "equivalence": "equivalent",
+              "display": "U/L"
+            }
+          ]
+        }
+      ],
+      "target": "http://unitsofmeasure.org"
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "spineLevel",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/spineLevel",
+  "version": "0.1.0",
+  "name": "SpineLevel",
+  "status": "draft",
+  "description": "Spinal levels (SNOMED CT codes from the Metastra sheet, entered by hand).",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "C1",
+          "target": [
+            {
+              "code": "14806007",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "2",
+          "display": "C2",
+          "target": [
+            {
+              "code": "731673003",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "3",
+          "display": "C3",
+          "target": [
+            {
+              "code": "731721006",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "4",
+          "display": "C4",
+          "target": [
+            {
+              "code": "731650006",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "5",
+          "display": "C5",
+          "target": [
+            {
+              "code": "731670000",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "6",
+          "display": "C6",
+          "target": [
+            {
+              "code": "731668009",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "7",
+          "display": "C7",
+          "target": [
+            {
+              "code": "731715007",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "8",
+          "display": "T1",
+          "target": [
+            {
+              "code": "731692001",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "9",
+          "display": "T2",
+          "target": [
+            {
+              "code": "731683004",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "10",
+          "display": "T3",
+          "target": [
+            {
+              "code": "731648003",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "11",
+          "display": "T4",
+          "target": [
+            {
+              "code": "731700006",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "12",
+          "display": "T5",
+          "target": [
+            {
+              "code": "731685006",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "13",
+          "display": "T6",
+          "target": [
+            {
+              "code": "731676006",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "14",
+          "display": "T7",
+          "target": [
+            {
+              "code": "731689000",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "15",
+          "display": "T8",
+          "target": [
+            {
+              "code": "731654002",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "16",
+          "display": "T9",
+          "target": [
+            {
+              "code": "731711003",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "17",
+          "display": "T10",
+          "target": [
+            {
+              "code": "731652003",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "18",
+          "display": "T11",
+          "target": [
+            {
+              "code": "731656000",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "19",
+          "display": "T12",
+          "target": [
+            {
+              "code": "731662005",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "20",
+          "display": "L1",
+          "target": [
+            {
+              "code": "731695004",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "21",
+          "display": "L2",
+          "target": [
+            {
+              "code": "731657009",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "22",
+          "display": "L3",
+          "target": [
+            {
+              "code": "731669001",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "23",
+          "display": "L4",
+          "target": [
+            {
+              "code": "731655001",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "24",
+          "display": "L5",
+          "target": [
+            {
+              "code": "731680001",
+              "equivalence": "equivalent"
+            }
+          ]
+        }
+      ],
+      "target": "http://snomed.info/sct"
+    }
+  ]
+}

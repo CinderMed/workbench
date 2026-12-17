@@ -1,0 +1,32 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "administrativeGender",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/administrativeGender",
+  "version": "0.1.0",
+  "name": "AdministrativeGender",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "Female",
+          "target": [
+            {
+              "code": "female",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "Male",
+          "target": [
+            {
+              "code": "male",
+              "equivalence": "equivalent"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

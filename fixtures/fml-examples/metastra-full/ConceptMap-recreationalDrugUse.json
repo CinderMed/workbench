@@ -1,0 +1,45 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "recreationalDrugUse",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/recreationalDrugUse",
+  "version": "0.1.0",
+  "name": "RecreationalDrugUse",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "yes",
+          "target": [
+            {
+              "code": "424848002",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "0",
+          "display": "no",
+          "target": [
+            {
+              "code": "707848009",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "-1",
+          "display": "unknown",
+          "target": [
+            {
+              "code": "182904002",
+              "equivalence": "equivalent"
+            }
+          ]
+        }
+      ],
+      "target": "http://snomed.info/sct"
+    }
+  ]
+}

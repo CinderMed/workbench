@@ -1,0 +1,55 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "smokingStatus",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/smokingStatus",
+  "version": "0.1.0",
+  "name": "SmokingStatus",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "yes",
+          "target": [
+            {
+              "code": "77176002",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "0",
+          "display": "no",
+          "target": [
+            {
+              "code": "8392000",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "3",
+          "display": "previously",
+          "target": [
+            {
+              "code": "8517006",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "-1",
+          "display": "unknown",
+          "target": [
+            {
+              "code": "160614008",
+              "equivalence": "equivalent"
+            }
+          ]
+        }
+      ],
+      "target": "http://snomed.info/sct"
+    }
+  ]
+}

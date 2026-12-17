@@ -1,0 +1,55 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "alcoholUse",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/alcoholUse",
+  "version": "0.1.0",
+  "name": "AlcoholUse",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "yes",
+          "target": [
+            {
+              "code": "219006",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "0",
+          "display": "no",
+          "target": [
+            {
+              "code": "105542008",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "3",
+          "display": "occasionally",
+          "target": [
+            {
+              "code": "228276006",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "-1",
+          "display": "unknown",
+          "target": [
+            {
+              "code": "160580001",
+              "equivalence": "equivalent"
+            }
+          ]
+        }
+      ],
+      "target": "http://snomed.info/sct"
+    }
+  ]
+}

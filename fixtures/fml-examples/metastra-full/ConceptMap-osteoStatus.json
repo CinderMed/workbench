@@ -1,0 +1,45 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "osteoStatus",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/osteoStatus",
+  "version": "0.1.0",
+  "name": "OsteoStatus",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "yes",
+          "target": [
+            {
+              "code": "confirmed",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "-1",
+          "display": "unknown",
+          "target": [
+            {
+              "code": "unconfirmed",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "0",
+          "display": "no",
+          "target": [
+            {
+              "equivalence": "unmatched",
+              "comment": "skipInstance: this value does not create the resource"
+            }
+          ]
+        }
+      ],
+      "target": "http://terminology.hl7.org/CodeSystem/condition-ver-status"
+    }
+  ]
+}
