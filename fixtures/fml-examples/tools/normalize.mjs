@@ -106,8 +106,10 @@ data.forEach((cells, r) => {
   const obj = { resourceType: spec.logicalModel }, canonVals = {};
   let rejected = false;
   for (const c of spec.columns) {
-    if (!(c.sourceName in raw)) continue;
-    let v = canon(raw[c.sourceName]);
+    // Headers are compared in NFC, trimmed: a sourceName with surrounding spaces still finds its header.
+    const source = canon(c.sourceName);
+    if (!(source in raw)) continue;
+    let v = canon(raw[source]);
     if (v === '' || (c.missingValues ?? []).includes(v)) continue;
     const parts = c.multiValue ? [...new Set(v.split(c.multiValue.separator).map(canon).filter(Boolean))] : [v];
     const conv = [];

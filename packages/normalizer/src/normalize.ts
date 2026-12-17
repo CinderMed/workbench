@@ -146,8 +146,10 @@ export function resolveHashKey(
 }
 
 /**
- * Normalizes one record: `record` maps each (NFC, trimmed) column header to the cell text. Pure and
- * synchronous: the same specification, record and context always give the same outcome.
+ * Normalizes one record: `record` maps each (NFC, trimmed) column header to the cell text. A column's
+ * `sourceName` is compared in the same form, so a name with surrounding spaces (a dictionary often has
+ * them) still finds its header. Pure and synchronous: the same specification, record and context
+ * always give the same outcome.
  */
 export function normalizeRow(
   spec: NormalizationSpec,
@@ -162,7 +164,7 @@ export function normalizeRow(
   let rejected = false;
 
   for (const column of spec.columns) {
-    const cell = record.get(column.sourceName);
+    const cell = record.get(canonicalText(column.sourceName));
     if (cell === undefined) continue;
     const value = canonicalText(cell);
     if (value === "" || (column.missingValues ?? []).includes(value)) continue;

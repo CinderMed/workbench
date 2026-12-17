@@ -151,6 +151,17 @@ describe("normalizeRow", () => {
     });
   });
 
+  it("finds the header of a sourceName with surrounding spaces, as a dictionary may write it", () => {
+    const spaced = specOf([{ name: "kps", sourceName: "kps ", type: "integer" }], {
+      ids: [{ field: "id_T0", literals: ["t"], columns: ["kps"], encoding: "hash" }],
+    });
+    expect(normalize(spaced, '"kps "\n70\n')).toMatchObject({
+      ok: true,
+      issues: [],
+      rows: [{ kps: { kind: "number", text: "70" } }],
+    });
+  });
+
   it("returns a rejected row with reject-row", () => {
     const rejecting = { ...spec, onInvalidValue: "reject-row" as const };
     expect(normalizeRow(rejecting, new Map([["c", "x"]]), { row: 1 })).toMatchObject({
