@@ -1326,5 +1326,15 @@
     "json": "Project file (JSON)",
     "tableHint": "The mapping table lists rows, value maps, roles and columns, with the findings of each line in its Issues column. The project file is the complete project, to import again or keep in git.",
     "failed": "The export failed: {{message}}"
+  },
+  "fml": {
+    "title": "FML view",
+    "verifyFirst": "Verify the FML to see the generated maps.",
+    "readOnly": "Generated code, read only: change the mapping to change it.",
+    "table": "Map of table",
+    "label": "FML map of table {{table}}",
+    "goToRow": "Show row {{code}} in the grid",
+    "showRow": "Show its FML",
+    "noRules": "Row {{code}} writes no rule of its own in the FML."
   }
 }

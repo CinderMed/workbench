@@ -276,9 +276,19 @@ export interface ProjectViewProps {
   readonly codeSearch?: CodeSearch | undefined;
   /**
    * The Export page, shown as the last tab (the signed-in app, #277), given how to show the cell
-   * of a finding in the grid.
+   * of a finding in the grid and the row to show in the FML view (G6).
    */
-  readonly exportPanel?: (goTo: (address: CellAddress) => void) => ReactNode;
+  readonly exportPanel?: (navigation: ExportNavigation) => ReactNode;
+  /** Whether the caller may see the FML view (G6): the row details then link to it. */
+  readonly fmlView?: boolean;
+}
+
+/** What the Export page gets from the project view. */
+export interface ExportNavigation {
+  /** Shows a cell in the grid. */
+  readonly goTo: (address: CellAddress) => void;
+  /** The row whose FML the row details asked for. */
+  readonly fmlFocus: { readonly mappingId: string; readonly nonce: number } | undefined;
 }
 
 /** The open project: its validation summary, the grid and the roles. */
@@ -295,6 +305,7 @@ export function ProjectView({
   commentCounts,
   codeSearch,
   exportPanel,
+  fmlView = false,
 }: ProjectViewProps) {
   const { t } = useTranslation();
   const state = useValidation(project, validator);
@@ -306,6 +317,7 @@ export function ProjectView({
   const [listOpen, setListOpen] = useState(false);
   const [target, setTarget] = useState<{ address: CellAddress; nonce: number } | undefined>();
   const [activeRow, setActiveRow] = useState<string>();
+  const [fmlFocus, setFmlFocus] = useState<{ mappingId: string; nonce: number }>();
   const approved = project.mappings.filter((m) => m.review?.status === "approved").length;
   const toReview = project.mappings.filter((m) => m.review?.status === "toReview").length;
   const columns = project.sources.reduce((n, s) => n + s.columns.length, 0);
@@ -416,6 +428,17 @@ export function ProjectView({
                 project={project}
                 mappingId={activeRow}
                 {...(rowComments === undefined ? {} : { comments: rowComments(activeRow) })}
+                {...(exportPanel !== undefined && fmlView
+                  ? {
+                      onShowFml: () => {
+                        setFmlFocus((current) => ({
+                          mappingId: activeRow,
+                          nonce: (current?.nonce ?? 0) + 1,
+                        }));
+                        setTab("export");
+                      },
+                    }
+                  : {})}
               />
             )}
           </Group>
@@ -441,7 +464,7 @@ export function ProjectView({
         </Tabs.Panel>
         {exportPanel !== undefined && (
           <Tabs.Panel value="export" pt="sm">
-            {exportPanel(goTo)}
+            {exportPanel({ goTo, fmlFocus })}
           </Tabs.Panel>
         )}
         <Tabs.Panel value="valueMaps" pt="sm">

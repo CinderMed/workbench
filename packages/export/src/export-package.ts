@@ -28,7 +28,6 @@ import {
   logicalModel,
   normalizationSpec,
   planTable,
-  printMap,
   printMapWithLines,
   toStructureMap,
   type RuleName,
@@ -106,8 +105,20 @@ export type ExportResult =
       readonly zip: Uint8Array;
       /** Quality warnings; they do not block the export. */
       readonly warnings: ValidationResult[];
+      /**
+       * For each map (by its `.map` path), the innermost rule of each line and the mapping row it
+       * comes from: `lines[n - 1]` is line `n`, `null` outside rules (the FML view, G6).
+       */
+      readonly lines: ReadonlyMap<string, readonly (LineRule | null)[]>;
     }
   | { readonly ok: false; readonly results: ValidationResult[] };
+
+/** The rule of a line of a printed map, and the mapping row whose code starts the rule's name. */
+export interface LineRule {
+  readonly rule: RuleName;
+  /** Absent for rules no row owns (the generator's own, such as the Bundle entries). */
+  readonly mappingId?: string;
+}
 
 const GRAMMAR_SOURCE = "HL7/mapping-language-ig input/images/mapping.g4";
 const json = (value: unknown): string => JSON.stringify(value, null, 2);
@@ -164,6 +175,7 @@ export function exportPackage(projectText: string, options: ExportOptions): Expo
   // Every path the generator writes, resolved with the definitions (ADR-0023).
   const written = writtenPaths(project, options.definitions);
   const text = new Map<string, string>();
+  const lines = new Map<string, (LineRule | null)[]>();
   const tables: ExportManifest["tables"][number][] = [];
   for (const source of project.sources) {
     const planned = planTable(project, source.id);
@@ -177,8 +189,9 @@ export function exportPackage(projectText: string, options: ExportOptions): Expo
       results.push(...map.results);
       continue;
     }
+    const printed = printMapWithLines(map.value);
     results.push(
-      ...checkGrammar(printMapWithLines(map.value), {
+      ...checkGrammar(printed, {
         ownerOf: (rule) => {
           const id = rowOf(project, rule);
           return id === undefined ? undefined : { objectKind: "mapping", id };
@@ -194,7 +207,15 @@ export function exportPackage(projectText: string, options: ExportOptions): Expo
       model: `StructureDefinition-${model.name}.json`,
       normalization: `normalization-${name}.json`,
     };
-    text.set(files.fml, printMap(map.value));
+    text.set(files.fml, printed.text);
+    lines.set(
+      files.fml,
+      printed.lineRules.map((rule) => {
+        if (rule === null) return null;
+        const mappingId = rowOf(project, rule);
+        return mappingId === undefined ? { rule } : { rule, mappingId };
+      }),
+    );
     text.set(
       files.json,
       json(
@@ -300,5 +321,6 @@ export function exportPackage(projectText: string, options: ExportOptions): Expo
     files: bytes,
     zip: deterministicZip(bytes, options.createdAt),
     warnings,
+    lines,
   };
 }

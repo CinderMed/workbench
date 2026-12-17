@@ -4,7 +4,8 @@
  *
  * - `GET /api/projects/{p}/issues`: full validation, FHIR level included.
  * - `POST /api/projects/{p}/verify`: FML generation and grammar check without a download; the FML
- *   of each table only for the roles that may see the FML view (G6).
+ *   of each table, with the lines each rule and mapping row wrote, only for the roles that may see
+ *   the FML view (G6).
  * - `POST /api/projects/{p}/exports`: a download, `fml` (the package zip), `csv` (the mapping
  *   table, a zip of one file per sheet), `xlsx` (the mapping table) or `json` (the project file).
  *
@@ -163,7 +164,9 @@ export function exportRoutes(app: FastifyInstance, db: Db, options: ExportRouteO
       const fmlView = can(role, "expert");
       return {
         ...result,
-        tables: result.tables.map(({ fml, ...table }) => (fmlView ? { ...table, fml } : table)),
+        tables: result.tables.map(({ fml, rules, ...table }) =>
+          fmlView ? { ...table, fml, rules } : table,
+        ),
       };
     },
   );

@@ -222,6 +222,8 @@ The **Export** tab of the signed-in app runs everything on the server. The local
   - **Mapping table**: as CSV (a zip of four files, with a comma, semicolon or tab delimiter) or as one Excel workbook. It is written even when the project has findings; each line lists its own in the Issues column.
   - **Project file**: the complete project as JSON, to import again or keep in git.
 
+- **FML view** (owners and engineers): after a verification, the generated map of each table, read only, with line numbers and highlighting. Each run of lines a mapping row wrote starts with the row's code: click it to show the row in the grid. The other way, **Show its FML** in a row's details opens the Export tab, verifies, and highlights that row's rules.
+
 Viewers see the validation only; every other role may verify and export.
 
 ## Smoke test in a browser

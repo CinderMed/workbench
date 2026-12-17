@@ -12,7 +12,7 @@ import { SourcePanel } from "../import/SourcePanel";
 import { ProjectView } from "../local/LocalApp";
 import type { CodeSearch } from "../valuemaps/CodeSearchPanel";
 import { CommentsPanel } from "./CommentsPanel";
-import { ExportPanel } from "./ExportPanel";
+import { ExportPanel, FML_VIEWERS } from "./ExportPanel";
 import { RowComments } from "./RowComments";
 import { ApiStore } from "../storage/api-store";
 import { ConflictDialog } from "../storage/ConflictDialog";
@@ -228,7 +228,8 @@ export function ProjectScreen({
               canEdit={role !== undefined && EDITORS.includes(role)}
             />
           }
-          exportPanel={(goTo) => (
+          fmlView={role !== undefined && FML_VIEWERS.includes(role)}
+          exportPanel={({ goTo, fmlFocus }) => (
             <ExportPanel
               api={api}
               projectId={projectId}
@@ -236,6 +237,7 @@ export function ProjectScreen({
               role={role}
               onGoTo={goTo}
               save={save}
+              focus={fmlFocus}
             />
           )}
           comments={

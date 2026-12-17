@@ -29,7 +29,8 @@ import {
   type ServerIssues,
   type Verification,
 } from "../api/client";
-import type { CellAddress } from "../grid/findings";
+import { FmlView } from "../fml/FmlView";
+import { type CellAddress, locateFinding } from "../grid/findings";
 import { FindingsList } from "../validation/FindingsList";
 
 /** The roles that may verify and export (specification, "Permissions"). */
@@ -50,7 +51,12 @@ export interface ExportPanelProps {
   readonly onGoTo: (address: CellAddress) => void;
   /** Saves a downloaded file on the user's computer. */
   readonly save: (name: string, data: Blob) => void;
+  /** A row to show in the FML view, from the grid's "Show its FML" (G6). */
+  readonly focus?: { readonly mappingId: string; readonly nonce: number } | undefined;
 }
+
+/** The roles of the FML view (specification, "Permissions"). */
+export const FML_VIEWERS: readonly Role[] = ["owner", "engineer"];
 
 type IssuesState =
   | { kind: "loading" }
@@ -60,13 +66,24 @@ type IssuesState =
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
-export function ExportPanel({ api, projectId, project, role, onGoTo, save }: ExportPanelProps) {
+export function ExportPanel({
+  api,
+  projectId,
+  project,
+  role,
+  onGoTo,
+  save,
+  focus,
+}: ExportPanelProps) {
   const { t } = useTranslation();
   const mayExport = role !== undefined && EXPORTERS.includes(role);
+  const mayViewFml = role !== undefined && FML_VIEWERS.includes(role);
   const [issues, setIssues] = useState<IssuesState>({ kind: "loading" });
   const [version, setVersion] = useState("");
   const [delimiter, setDelimiter] = useState<Delimiter>(",");
-  const [verification, setVerification] = useState<Verification>();
+  // A verification holds for the project it was made on: a change hides it.
+  const [verified, setVerified] = useState<{ project: ProjectFile; result: Verification }>();
+  const verification = verified?.project === project ? verified.result : undefined;
   const [busy, setBusy] = useState<string>();
   const [failure, setFailure] = useState<{ text: string; results?: readonly ValidationResult[] }>();
 
@@ -80,7 +97,6 @@ export function ExportPanel({ api, projectId, project, role, onGoTo, save }: Exp
         (found) => {
           if (!current) return;
           setIssues({ kind: "done", issues: found });
-          setVerification(undefined);
         },
         (error: unknown) => {
           if (current) setIssues({ kind: "failed", message: messageOf(error) });
@@ -119,8 +135,36 @@ export function ExportPanel({ api, projectId, project, role, onGoTo, save }: Exp
 
   const verify = () =>
     run("verify", async () => {
-      setVerification(await api.verify(projectId, packageVersion));
+      setVerified({ project, result: await api.verify(projectId, packageVersion) });
     });
+
+  // A row shown from the grid: verify (again) to show its FML.
+  const focusNonce = focus?.nonce;
+  useEffect(() => {
+    if (focusNonce === undefined || !mayViewFml) return;
+    void Promise.resolve().then(verify);
+    // Only when asked from the grid, not on every edit of the version.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusNonce, mayViewFml]);
+
+  const goToRow = (mappingId: string) => {
+    const address = locateFinding(project, {
+      severity: "warning",
+      code: "FML_VIEW",
+      objectKind: "mapping",
+      id: mappingId,
+      message: "",
+    });
+    if (address !== undefined) onGoTo(address);
+  };
+  const fmlTables =
+    verification?.ok === true
+      ? verification.tables.flatMap((table) =>
+          table.fml === undefined || table.rules === undefined
+            ? []
+            : [{ source: table.source, fml: table.fml, rules: table.rules }],
+        )
+      : [];
 
   const download = (name: string, request: ExportRequest) =>
     run(name, async () => {
@@ -233,6 +277,19 @@ export function ExportPanel({ api, projectId, project, role, onGoTo, save }: Exp
               </Alert>
             )}
           </Stack>
+
+          {mayViewFml && (
+            <Stack gap="xs">
+              <Title order={3}>{t("fml.title")}</Title>
+              {fmlTables.length === 0 ? (
+                <Text size="sm" c="dimmed">
+                  {t("fml.verifyFirst")}
+                </Text>
+              ) : (
+                <FmlView project={project} tables={fmlTables} focus={focus} onGoToRow={goToRow} />
+              )}
+            </Stack>
+          )}
 
           <Stack gap="xs">
             <Title order={3}>{t("export.downloadTitle")}</Title>

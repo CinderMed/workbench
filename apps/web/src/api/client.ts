@@ -187,17 +187,26 @@ export interface ServerIssues {
   readonly warnings: number;
 }
 
+/** Consecutive lines of a map in one rule (1-based, inclusive), and the mapping row of the rule. */
+export interface RuleSpan {
+  readonly from: number;
+  readonly to: number;
+  readonly rule: string;
+  readonly mappingId?: string;
+}
+
 /** FML generation and grammar check without a download (`POST /projects/{p}/verify`, G10). */
 export type Verification =
   | {
       readonly ok: true;
       readonly package: { readonly name: string; readonly version: string };
       readonly grammar: { readonly commit: string; readonly result: "passed" };
-      /** One per table; `fml` only for the roles of the FML view (G6). */
+      /** One per table; `fml` and `rules` only for the roles of the FML view (G6). */
       readonly tables: readonly {
         readonly source: string;
         readonly creates: readonly string[];
         readonly fml?: string;
+        readonly rules?: readonly RuleSpan[];
       }[];
       readonly results: readonly ValidationResult[];
     }

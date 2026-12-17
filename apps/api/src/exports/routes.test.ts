@@ -120,11 +120,16 @@ describe.skipIf(!withDatabase || !corePackages)(
       expect(body.tables[0]?.fml).toBe(
         readFileSync(join(FIXTURES, "metastra/FirstOverview.map"), "utf8"),
       );
-      const engineer = (await verify("dee", p)).json<{ tables: { fml?: string }[] }>();
+      const engineer = (await verify("dee", p)).json<{
+        tables: { fml?: string; rules?: unknown[] }[];
+      }>();
       expect(engineer.tables[0]?.fml).toBeDefined();
+      expect(engineer.tables[0]?.rules?.length).toBeGreaterThan(0);
       const reviewer = await verify("cy", p);
       expect(reviewer.statusCode).toBe(200);
-      expect(reviewer.json<{ tables: { fml?: string }[] }>().tables[0]?.fml).toBeUndefined();
+      const hidden = reviewer.json<{ tables: { fml?: string; rules?: unknown[] }[] }>().tables[0];
+      expect(hidden?.fml).toBeUndefined();
+      expect(hidden?.rules).toBeUndefined();
       expect((await verify("eve", p)).statusCode).toBe(403);
       expect((await verify("ada", p, { packageVersion: "one" })).statusCode).toBe(400);
     }, 120_000);
