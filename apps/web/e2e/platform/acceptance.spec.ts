@@ -155,7 +155,10 @@ test("login, a new project, the Metastra dictionary, three rows mapped and the F
 
   // Three rows in the grid.
   await owner.getByRole("tab", { name: /Grid/ }).click();
-  await owner.getByRole("radio", { name: "FirstOverview" }).click();
+  // The table switcher's radios are hidden behind their labels: click the label, as a user does.
+  const tableRadio = await owner.getByRole("radio", { name: "FirstOverview" }).getAttribute("id");
+  await owner.locator(`label[for="${tableRadio ?? ""}"]`).click();
+  await expect(owner.getByRole("radio", { name: "FirstOverview" })).toBeChecked();
   await mapColumn(owner, "patient_id", "Patient[0] · patient", "identifier.value");
   await mapColumn(owner, "encounter_fo", "Encounter[0] · first visit", "period.start");
   await owner.getByLabel("Section", { exact: true }).selectOption({ label: "Demographic data" });
