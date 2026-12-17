@@ -114,8 +114,18 @@ test("login, a new project, the Metastra dictionary, three rows mapped and the F
   await expect(wizard.getByText("100 variables")).toBeVisible();
   await expect(wizard.getByText("11 sections")).toBeVisible();
   // Every warning fixed as the review proposes.
-  for (const select of await wizard.getByLabel(/^Type (of|for) /).all())
-    if ((await select.inputValue()) === "") await select.selectOption("string");
+  // A fixed type warning leaves the list, so the selects are read again after each choice.
+  const typeSelects = wizard.getByLabel(/^Type (of|for) /);
+  for (;;) {
+    let empty: Locator | undefined;
+    for (const select of await typeSelects.all())
+      if ((await select.inputValue()) === "") {
+        empty = select;
+        break;
+      }
+    if (empty === undefined) break;
+    await empty.selectOption("string");
+  }
   const separator = wizard.getByLabel("Separator of multiple choices");
   if ((await separator.count()) > 0) await separator.selectOption(",");
   const useLabel = wizard.getByRole("button", { name: "Use the label as the code" });
