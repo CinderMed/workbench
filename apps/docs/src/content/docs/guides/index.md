@@ -15,6 +15,6 @@ The worked examples each show one shape:
 
 - [**Metastra**](/workbench/guides/metastra/) (wide table): import a data dictionary, create the resource roles, fill in value maps and export the FML package.
 - [**MOTU**](/workbench/guides/motu/) (several related tables): three tables linked by keys, with references between resources.
-- A long-table example is planned.
+- [**MIMIC-IV**](/workbench/guides/mimic-iv/) (long table): one row per lab result, with a code table, a value in one of three columns and times in a declared zone, compared with MIMIC-IV on FHIR.
 
 Each example is a project file in the repository, checked on every change, so what you read here always works.
