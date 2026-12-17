@@ -1,5 +1,11 @@
 # @cindermed/api
 
+## 1.0.1
+
+### Patch Changes
+
+- @cindermed/export@0.5.1
+
 ## 1.0.0
 
 ### Major Changes
