@@ -1,0 +1,24 @@
+map "http://example.org/fhir/quote-in-values/StructureMap/Patient" = `Patient`
+
+uses "http://example.org/fhir/quote-in-values/StructureDefinition/PatientRow" alias PatientRow as source
+uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
+uses "http://hl7.org/fhir/StructureDefinition/Patient" alias Patient as target
+
+// Main group: one transaction Bundle per normalized record.
+// Each role becomes an entry with PUT on its deterministic id (computed by the normalization).
+group Patient(source src : PatientRow, target bundle : Bundle) {
+  src -> bundle.type = 'transaction' "bundle-type";
+  // Patient[0] · patient — created when: regione in {'Piemonte', 'Valle d'Aosta'}
+  src where ($this.id_Patient0.exists() and $this.regione.where($this = 'Piemonte' or $this.encode('base64') = 'VmFsbGUgZCdBb3N0YQ==').exists()) -> bundle.entry as e, e.resource = create('Patient') as res, e.request as req then {
+    src.id_Patient0 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Patient/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/quote-in-values/Patient/' + $this) "Patient0-id";
+    src then Patient0(src, res) "Patient0-body";
+  } "Patient0";
+}
+
+group Patient0(source src : PatientRow, target res : Patient) {
+  src.patient_id as v -> res.identifier as p, p.value = v "R-001";
+  // R-002: value map sex (one rule per value; ConceptMap exported separately)
+  src.sesso as v where ($this = 'Maschio') -> res.gender = 'male' "R-002-Maschio";
+  src.sesso as v where ($this = 'Femmina') -> res.gender = 'female' "R-002-Femmina";
+  src.sesso as v where ($this.encode('base64') = 'Tm9uIGwnaGEgZGljaGlhcmF0bw==') -> res.gender = 'unknown' "R-002-Non-l-ha-dichiarato";
+}

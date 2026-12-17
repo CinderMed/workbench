@@ -1,0 +1,191 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "PatientRow",
+  "url": "http://example.org/fhir/quote-in-values/StructureDefinition/PatientRow",
+  "version": "0.1.0",
+  "name": "PatientRow",
+  "title": "Normalized row of table Patient",
+  "status": "draft",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": false,
+  "type": "http://example.org/fhir/quote-in-values/StructureDefinition/PatientRow",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Element",
+  "derivation": "specialization",
+  "snapshot": {
+    "element": [
+      {
+        "id": "PatientRow",
+        "path": "PatientRow",
+        "definition": "One row per patient.",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "PatientRow",
+          "min": 0,
+          "max": "*"
+        }
+      },
+      {
+        "id": "PatientRow.patient_id",
+        "path": "PatientRow.patient_id",
+        "short": "Patient ID",
+        "definition": "Patient ID",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "PatientRow.patient_id",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "PatientRow.regione",
+        "path": "PatientRow.regione",
+        "short": "Regione di residenza",
+        "definition": "Region of residence, written in Italian.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "PatientRow.regione",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "PatientRow.sesso",
+        "path": "PatientRow.sesso",
+        "short": "Sesso",
+        "definition": "Administrative sex, answered in Italian.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "PatientRow.sesso",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "PatientRow.id_Patient0",
+        "path": "PatientRow.id_Patient0",
+        "short": "Computed id of Patient[0]",
+        "definition": "Deterministic id of the resource of role Patient[0] (patient), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "PatientRow.id_Patient0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      }
+    ]
+  },
+  "differential": {
+    "element": [
+      {
+        "id": "PatientRow",
+        "path": "PatientRow",
+        "definition": "One row per patient.",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "PatientRow",
+          "min": 0,
+          "max": "*"
+        }
+      },
+      {
+        "id": "PatientRow.patient_id",
+        "path": "PatientRow.patient_id",
+        "short": "Patient ID",
+        "definition": "Patient ID",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "PatientRow.patient_id",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "PatientRow.regione",
+        "path": "PatientRow.regione",
+        "short": "Regione di residenza",
+        "definition": "Region of residence, written in Italian.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "PatientRow.regione",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "PatientRow.sesso",
+        "path": "PatientRow.sesso",
+        "short": "Sesso",
+        "definition": "Administrative sex, answered in Italian.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "PatientRow.sesso",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "PatientRow.id_Patient0",
+        "path": "PatientRow.id_Patient0",
+        "short": "Computed id of Patient[0]",
+        "definition": "Deterministic id of the resource of role Patient[0] (patient), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "PatientRow.id_Patient0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "$schema": "../mapping-project.schema.json",
+  "formatVersion": "1.6.0",
+  "project": {
+    "id": "prj_quote_in_values",
+    "name": "Quote in values",
+    "description": "Golden case (#204): Italian values with an apostrophe in a creation condition (Valle d'Aosta) and in a value map (Non l'ha dichiarato). A registry of the Piemonte and Valle d'Aosta oncology network loads only residents of the two regions.",
+    "fhirVersion": "4.0.1",
+    "packages": [],
+    "canonicalBase": "http://example.org/fhir/quote-in-values",
+    "output": {
+      "bundleType": "transaction",
+      "requestMethod": "PUT",
+      "fullUrlBase": "http://example.org/fhir/quote-in-values",
+      "onInvalidValue": "fail"
+    }
+  },
+  "sources": [
+    {
+      "id": "src_patient",
+      "name": "Patient",
+      "description": "One row per patient.",
+      "rowKey": [
+        "col_patient_id"
+      ],
+      "columns": [
+        {
+          "id": "col_patient_id",
+          "name": "patient_id",
+          "label": "Patient ID",
+          "dataType": "string"
+        },
+        {
+          "id": "col_region",
+          "name": "regione",
+          "label": "Regione di residenza",
+          "description": "Region of residence, written in Italian.",
+          "dataType": "categorical",
+          "allowedValues": [
+            {
+              "code": "Piemonte",
+              "label": "Piemonte"
+            },
+            {
+              "code": "Valle d'Aosta",
+              "label": "Valle d'Aosta"
+            },
+            {
+              "code": "Estero",
+              "label": "abroad"
+            }
+          ]
+        },
+        {
+          "id": "col_sex",
+          "name": "sesso",
+          "label": "Sesso",
+          "description": "Administrative sex, answered in Italian.",
+          "dataType": "categorical",
+          "allowedValues": [
+            {
+              "code": "Maschio",
+              "label": "male"
+            },
+            {
+              "code": "Femmina",
+              "label": "female"
+            },
+            {
+              "code": "Non l'ha dichiarato",
+              "label": "not stated"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "ins_patient0",
+      "resourceType": "Patient",
+      "index": 0,
+      "label": "patient",
+      "sourceId": "src_patient",
+      "multiplicity": {
+        "kind": "perRow"
+      },
+      "createWhen": {
+        "op": "in",
+        "columnId": "col_region",
+        "values": [
+          "Piemonte",
+          "Valle d'Aosta"
+        ]
+      },
+      "idRule": {
+        "parts": [
+          {
+            "literal": "pat"
+          },
+          {
+            "columnId": "col_patient_id"
+          }
+        ],
+        "encoding": "hash"
+      }
+    }
+  ],
+  "mappings": [
+    {
+      "id": "map_0001",
+      "code": "R-001",
+      "columnId": "col_patient_id",
+      "instanceId": "ins_patient0",
+      "path": "identifier.value",
+      "transform": {
+        "kind": "copy"
+      }
+    },
+    {
+      "id": "map_0002",
+      "code": "R-002",
+      "columnId": "col_sex",
+      "instanceId": "ins_patient0",
+      "path": "gender",
+      "transform": {
+        "kind": "valueMap",
+        "valueMapId": "vm_sex"
+      }
+    }
+  ],
+  "valueMaps": [
+    {
+      "id": "vm_sex",
+      "name": "sex",
+      "description": "Italian answers to administrative gender.",
+      "target": "code",
+      "entries": [
+        {
+          "sourceValue": "Maschio",
+          "target": {
+            "value": "male"
+          },
+          "action": {
+            "kind": "use"
+          }
+        },
+        {
+          "sourceValue": "Femmina",
+          "target": {
+            "value": "female"
+          },
+          "action": {
+            "kind": "use"
+          }
+        },
+        {
+          "sourceValue": "Non l'ha dichiarato",
+          "target": {
+            "value": "unknown"
+          },
+          "action": {
+            "kind": "use"
+          }
+        }
+      ]
+    }
+  ]
+}

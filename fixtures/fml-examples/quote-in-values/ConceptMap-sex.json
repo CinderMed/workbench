@@ -1,0 +1,42 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "sex",
+  "url": "http://example.org/fhir/quote-in-values/ConceptMap/sex",
+  "version": "0.1.0",
+  "name": "Sex",
+  "status": "draft",
+  "description": "Italian answers to administrative gender.",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "Maschio",
+          "target": [
+            {
+              "code": "male",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "Femmina",
+          "target": [
+            {
+              "code": "female",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "Non l'ha dichiarato",
+          "target": [
+            {
+              "code": "unknown",
+              "equivalence": "equivalent"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

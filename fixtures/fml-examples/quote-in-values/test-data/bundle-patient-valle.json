@@ -1,0 +1,19 @@
+{
+  "resourceType" : "Bundle",
+  "type" : "transaction",
+  "entry" : [{
+    "fullUrl" : "http://example.org/fhir/quote-in-values/Patient/pat-e2505a26bb5ff0304b7ecf81",
+    "resource" : {
+      "resourceType" : "Patient",
+      "id" : "pat-e2505a26bb5ff0304b7ecf81",
+      "identifier" : [{
+        "value" : "P-001"
+      }],
+      "gender" : "female"
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Patient/pat-e2505a26bb5ff0304b7ecf81"
+    }
+  }]
+}

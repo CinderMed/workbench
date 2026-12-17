@@ -1,0 +1,120 @@
+{
+  "$schema": "../manifest.schema.json",
+  "formatVersion": "1.1.0",
+  "package": {
+    "name": "quote in values-mapping",
+    "version": "0.1.0",
+    "createdAt": "2026-11-12T00:00:00Z",
+    "generator": {
+      "name": "cindermed",
+      "version": "0.0.0"
+    }
+  },
+  "project": {
+    "id": "prj_quote_in_values",
+    "name": "Quote in values",
+    "formatVersion": "1.6.0",
+    "file": "project.json"
+  },
+  "fhirVersion": "4.0.1",
+  "packages": [
+    {
+      "name": "hl7.fhir.r4.core",
+      "version": "4.0.1",
+      "sha256": "ebd7731df7d36b5b7d39d5fb6c9d77b44bb7fe5742f1a2e87f164738c3289d44"
+    }
+  ],
+  "output": {
+    "bundleType": "transaction",
+    "requestMethod": "PUT",
+    "fullUrlBase": "http://example.org/fhir/quote-in-values"
+  },
+  "loadOrder": [
+    [
+      "Patient"
+    ]
+  ],
+  "tables": [
+    {
+      "source": "Patient",
+      "dependsOn": [],
+      "structureMap": {
+        "url": "http://example.org/fhir/quote-in-values/StructureMap/Patient",
+        "fml": "Patient.map",
+        "json": "StructureMap-Patient.json"
+      },
+      "logicalModel": {
+        "url": "http://example.org/fhir/quote-in-values/StructureDefinition/PatientRow",
+        "file": "StructureDefinition-PatientRow.json"
+      },
+      "normalization": "normalization-Patient.json",
+      "creates": [
+        "Patient[0] · patient"
+      ]
+    }
+  ],
+  "conceptMaps": [
+    {
+      "url": "http://example.org/fhir/quote-in-values/ConceptMap/sex",
+      "file": "ConceptMap-sex.json"
+    }
+  ],
+  "verification": {
+    "grammar": {
+      "source": "HL7/mapping-language-ig input/images/mapping.g4",
+      "commit": "8bb04b4",
+      "result": "passed"
+    },
+    "compile": {
+      "result": "skipped"
+    },
+    "checkedAt": "2026-11-12T00:00:00Z"
+  },
+  "files": [
+    {
+      "path": "project.json",
+      "sha256": "8b15d5939c024a337905a3485a963b39cb187ef2169527eb48cdd889f1d2e58f",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "Patient.map",
+      "sha256": "a28bb0a86e8d5ef4ad6210bd5f4012f810d9ad41517495d3a509919570f10825",
+      "mediaType": "text/fhir-mapping"
+    },
+    {
+      "path": "StructureMap-Patient.json",
+      "sha256": "d6481e52dd7adb8e892c590ca706291bc652657b39c79f3ec9c5ff6e1864ddab",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "StructureDefinition-PatientRow.json",
+      "sha256": "4c4fd923d4d532e80f6c888851f77935a1f27a17884fb680978a7d2ef7ce841c",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "normalization-Patient.json",
+      "sha256": "066ebc520b0d35752a4e47a594eceab23ddb2fab48a17d26303d93c7a8adae3c",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "ConceptMap-sex.json",
+      "sha256": "64fdd0d52bf1bea603870c19767dab56607a55b629a7bbd4bd218a40e8a64729",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "schemas/mapping-project.schema.json",
+      "sha256": "15d2df312f0907fd896e426bee385f6c87fe13fd0ead613ce7db2e7494e5b3a7",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "schemas/normalization.schema.json",
+      "sha256": "03bdcfb188945eafc9726b351d316be7f56f8ea908c4d6ab0cd965bd7bb3ac4a",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "schemas/manifest.schema.json",
+      "sha256": "41e268d59e939b97e35db177c127791360d7cd7a12acef0fe377726125b1f43b",
+      "mediaType": "application/json"
+    }
+  ]
+}
