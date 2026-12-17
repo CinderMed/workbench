@@ -137,7 +137,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm build
-      # What npm would receive (#199); publishing stays off and every package stays private.
+      # What npm would receive: the packages are not published (#216) and stay private, but they
+      # stay packable, so publishing could be turned on later.
       - name: Pack the packages and check the tarballs
         run: node tooling/release/pack-check-cli.ts
       - name: Install the tarballs in an empty folder and run the CLI
