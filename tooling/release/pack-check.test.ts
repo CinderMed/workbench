@@ -54,7 +54,7 @@ describe("checkPacked (#199)", () => {
       LICENSE,
     );
     expect(problems).toEqual([
-      "@cindermed/example: not private; publishing is off until a later release (#199)",
+      "@cindermed/example: not private; the packages are not published to npm (#216)",
       "@cindermed/example: package.json has no repository",
       '@cindermed/example: dependencies.@cindermed/model is "workspace:*", not a published version',
       "@cindermed/example: dist/index.d.ts is named but not in the tarball",

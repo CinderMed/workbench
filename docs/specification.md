@@ -623,7 +623,7 @@ workbench/
   apps/
     web/                 React: pages, grid, editors, API calls
     api/                 Fastify: authentication, permissions, persistence, import, export, verification
-    cli/                 `cindermed` command (validate, export); to be published to npm with the domain packages (deferred, #199)
+    cli/                 `cindermed` command (validate, export); run from the repository, not published to npm (decided on 2026-12-17, #216)
     docs/                user documentation site (Astro Starlight): guides, worked examples, reference
   packages/
     model/               JSON Schemas (project 1.5.0, normalization 1.3.0, manifest), generated types, integrity rules
@@ -875,7 +875,7 @@ One organization holds three repositories. The application stays in a single mon
 
 | Repository | Content | Published as |
 | --- | --- | --- |
-| `workbench` | Monorepo: domain packages, `api`, `web`, `cli`, documentation site (`apps/docs`), fixtures | Docker images on GHCR, npm packages (domain packages and `cindermed` CLI, deferred after the MVP, #199), documentation site |
+| `workbench` | Monorepo: domain packages, `api`, `web`, `cli`, documentation site (`apps/docs`), fixtures | Docker images on GHCR, documentation site (the domain packages and the `cindermed` CLI are not published to npm, #216) |
 | `website` | Showcase site: what the workbench does, screenshots, quick start with `docker compose up`, link to the MOTU paper and to the docs, sponsor button | Static site on GitHub Pages, own domain |
 | `.github` | Organization profile README and shared community files: CONTRIBUTING, CODE\_OF\_CONDUCT, SECURITY, issue and PR templates, `FUNDING.yml` | Applied by GitHub to every repository |
 
@@ -915,9 +915,9 @@ Scopes are the packages and apps: `model`, `fhir-defs`, `fml`, `normalizer`, `ex
 | Item | Rule |
 | --- | --- |
 | Tool | Changesets for the pnpm monorepo: every PR that changes a package's behaviour adds a `.changeset/*.md` file with the level (patch, minor, major) and one sentence for the changelog |
-| Domain packages and CLI | Independent semver (`@cindermed/model`, `@cindermed/fml`, …). They stay private: npm publishing (with provenance) is deferred after the MVP, decided on 2026-11-27 (#199). From `v0.5.0` every PR packs them (`pnpm pack`) and checks the tarballs in CI (metadata, no workspace dependencies, only `dist/`, LICENSE and README), and installs them in an empty folder to run the CLI, so turning publishing on is a small change |
+| Domain packages and CLI | Independent semver (`@cindermed/model`, `@cindermed/fml`, …). They stay private and are not published to npm: publishing was deferred after the MVP on 2026-11-27 (#199) and dropped on 2026-12-17 (#216); they are built and used from the repository. From `v0.5.0` every PR packs them (`pnpm pack`) and checks the tarballs in CI (metadata, no workspace dependencies, only `dist/`, LICENSE and README), and installs them in an empty folder to run the CLI, so publishing could be turned on later with a small change |
 | Product | `apps/api` and `apps/web` in one group with a single version: the workbench version (`v0.1.0`, `v0.2.0`, …) |
-| Release | On `main` a workflow opens or updates the "Version Packages" PR; merging it updates versions and `CHANGELOG.md`, creates the `vX.Y.Z` tag and the GitHub Release with notes; publishing the npm packages is deferred (#199) |
+| Release | On `main` a workflow opens or updates the "Version Packages" PR; merging it updates versions and `CHANGELOG.md`, creates the `vX.Y.Z` tag and the GitHub Release with notes; no npm packages are published (#216) |
 | Images | For each tag, Docker images of `api` and `web` pushed to GitHub Container Registry with tags `X.Y.Z` and `sha-<commit>`; `latest` only for stable releases |
 | Before 1.0 | `0.x` versions: every completed module is a minor release (`v0.1.0` = module 1, …); `1.0.0` is the accepted MVP |
 | Contracts | The schemas (project, normalization, manifest) have their own version in `formatVersion`; an incompatible change to a schema is also a major changeset of `@cindermed/model` |
@@ -932,7 +932,7 @@ Scopes are the packages and apps: `model`, `fhir-defs`, `fml`, `normalizer`, `ex
 | `docs.yml` | Every PR (build only) and every release tag | Builds the documentation site, checks links and examples; on a tag deploys it to GitHub Pages |
 | `e2e.yml` | Every push to `main` and nightly | Full Docker Compose and Playwright tests |
 | `nightly.yml` | Nightly and on demand | Long checks kept out of PRs: the normalizer memory test with 1,000,000 generated rows (100,000 in the PR checks) |
-| `release.yml` | Push to `main` | "Version Packages" PR with Changesets; on merge: tag, GitHub Release, images on GHCR (npm publish deferred, #199) |
+| `release.yml` | Push to `main` | "Version Packages" PR with Changesets; on merge: tag, GitHub Release, images on GHCR (no npm publishing, #216) |
 | `codeql.yml` | Weekly and on PRs | Code security analysis |
 | Dependencies | Renovate (or Dependabot) | Weekly grouped updates, with the CI tests |
 
@@ -947,7 +947,7 @@ Scopes are the packages and apps: `model`, `fhir-defs`, `fml`, `normalizer`, `ex
 
 **ADR-0001: one monorepo, with an extractable domain core.** The FML translator is not only `fml`: it needs the project schema (`model`), the FHIR definitions for type checks (`fhir-defs`), the normalization and the export. The separable unit is therefore the whole domain core, modules 1–3, and the web app is one of its clients. During the MVP almost every feature changes schema, generator and UI together, so two repositories would turn each change into two PRs, a core release and a dependency bump, and would split the golden tests across two CIs.
 
-- **Decision.** Keep the core in the `workbench` monorepo, isolated as if it were separate: dependency-cruiser fails CI if a domain package imports `api` or `web` or does I/O; the core packages have their own versions and are to be published to npm with the `cindermed` CLI (deferred after the MVP, #199); the project format has its own version, independent of the app's.
+- **Decision.** Keep the core in the `workbench` monorepo, isolated as if it were separate: dependency-cruiser fails CI if a domain package imports `api` or `web` or does I/O; the core packages have their own versions, and are packed and checked as if they were published, though they are not published to npm (#216); the project format has its own version, independent of the app's.
 - **Extraction criteria.** Move the core to its own repository (e.g. `core`) when one of these happens: the project format is stable (after `v1.0.0`); a second consumer appears (the conversion module, the AI assistant or another project); outside contributors want to work only on the translator. `git filter-repo` keeps the commit history, so waiting costs nothing.
 
 **ADR-0002: English as the project language.** Everything in the repositories is written in English; Italian is added as a translation of the UI and of the documentation (see Language).
@@ -1135,9 +1135,9 @@ The grid uses TanStack Table instead of AG Grid, because AG Grid Community lacks
 | Source correction | Import wizard and manual editing of the source grid in the MVP (B2, B3, B6) |
 | FML verification | In the MVP only the official grammar (G10); compilation with Matchbox in V2; types checked in the grid with the compatibility table |
 | Project language | English everywhere; Italian added later as a translation of the UI and of the documentation (ADR-0002) |
-| Project name | CinderMed ("FHIR Mapping Workbench" stays as the descriptive subtitle). GitHub organization `CinderMed`, npm scope `@cindermed`, CLI command `cindermed` |
+| Project name | CinderMed ("FHIR Mapping Workbench" stays as the descriptive subtitle). GitHub organization `CinderMed`, package scope `@cindermed`, CLI command `cindermed` |
 | Repositories | GitHub organization CinderMed with `workbench` (monorepo, documentation site included), `website` and `.github` |
-| Domain core | Stays in the monorepo, isolated and ready to publish to npm (publishing deferred after the MVP, #199); extracted to its own repository only when an ADR-0001 criterion is met |
+| Domain core | Stays in the monorepo, isolated and packed as if it were published (npm publishing dropped on 2026-12-17, #216); extracted to its own repository only when an ADR-0001 criterion is met |
 
 **Still open**
 
@@ -1146,5 +1146,5 @@ The grid uses TanStack Table instead of AG Grid, because AG Grid Community lacks
 - [ ] SNOMED CT codes already in Metastra: they can be entered by hand but cannot be verified until there is a SNOMED source.
 - [ ] Default LOINC source: BioPortal (UMLS licence to accept on the account) or the LOINC FHIR server; check which one returns the `LA…` answers.
 - [ ] Matchbox: call format for loading the FML and handling R4 and R5 in the same container (V2, with the conversion module).
-- [ ] Name reservations: the GitHub organization `CinderMed` is reserved; reserve the npm scope `@cindermed` (free on 10 November 2026) and a domain (`cindermed.org` or `cindermed.dev`).
+- [ ] Name reservations: the GitHub organization `CinderMed` is reserved; reserve a domain (`cindermed.org` or `cindermed.dev`).
 - [ ] Licence (N14): Apache-2.0 proposed; needed before the repositories go public and before GitHub Sponsors.

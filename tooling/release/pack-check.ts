@@ -46,7 +46,7 @@ export function checkPacked(packed: PackedPackage, rootLicense: string): string[
   const name = typeof manifest["name"] === "string" ? manifest["name"] : "(no name)";
 
   if (manifest["private"] !== true)
-    problems.push(`${name}: not private; publishing is off until a later release (#199)`);
+    problems.push(`${name}: not private; the packages are not published to npm (#216)`);
   for (const field of ["name", "version", "description", "license", "repository", "engines"])
     if (manifest[field] === undefined) problems.push(`${name}: package.json has no ${field}`);
 
