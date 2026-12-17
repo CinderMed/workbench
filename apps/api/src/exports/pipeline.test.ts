@@ -15,6 +15,7 @@ import {
   fullValidation,
   mappingTable,
   projectDefinitions,
+  ruleSpans,
   verify,
 } from "./pipeline.js";
 
@@ -111,8 +112,18 @@ describe.runIf(corePackages)("the API export pipeline on the verified examples",
       const verified = verify(project, defs, { createdAt, packageVersion: "0.1.0", writer });
       if (!verified.ok) throw new Error(JSON.stringify(verified.results));
       expect(verified.grammar.result).toBe("passed");
-      for (const table of verified.tables)
+      const rows = new Set(project.mappings.map((m) => m.id));
+      for (const table of verified.tables) {
         expect(table.fml).toBe(readFileSync(join(FIXTURES, name, `${table.source}.map`), "utf8"));
+        // The FML view's links: every span is inside the map and its row is a row of the project.
+        const lines = table.fml.split("\n").length - 1;
+        expect(table.rules.length).toBeGreaterThan(0);
+        for (const span of table.rules) {
+          expect(span.from).toBeGreaterThanOrEqual(1);
+          expect(span.to).toBeLessThanOrEqual(lines);
+          if (span.mappingId !== undefined) expect(rows.has(span.mappingId), span.rule).toBe(true);
+        }
+      }
     },
     120_000,
   );
@@ -137,6 +148,27 @@ describe.runIf(corePackages)("the API export pipeline on the verified examples",
     if (verified.ok) return;
     expect(verified.results.some((r) => r.severity === "error" && r.id === row.id)).toBe(true);
   }, 120_000);
+});
+
+describe("rule spans", () => {
+  it("group consecutive lines of the same rule, with their row", () => {
+    // Rule names are branded in @cindermed/fml: plain strings here.
+    const lines = [
+      null,
+      { rule: "R-010", mappingId: "map_a" },
+      { rule: "R-010", mappingId: "map_a" },
+      { rule: "R-010-unit-1", mappingId: "map_a" },
+      { rule: "R-010", mappingId: "map_a" },
+      null,
+      { rule: "entry" },
+    ] as unknown as Parameters<typeof ruleSpans>[0];
+    expect(ruleSpans(lines)).toEqual([
+      { from: 2, to: 3, rule: "R-010", mappingId: "map_a" },
+      { from: 4, to: 4, rule: "R-010-unit-1", mappingId: "map_a" },
+      { from: 5, to: 5, rule: "R-010", mappingId: "map_a" },
+      { from: 7, to: 7, rule: "entry" },
+    ]);
+  });
 });
 
 describe("the mapping table download", () => {

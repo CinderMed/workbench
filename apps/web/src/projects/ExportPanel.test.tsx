@@ -43,7 +43,23 @@ const passed: Verification = {
   results: [],
 };
 
-function setup(issues: ServerIssues, role: Role = "owner") {
+const withFml: Verification = {
+  ...passed,
+  tables: [
+    {
+      source: "FirstOverview",
+      creates: ["Patient[0]"],
+      fml: `group FirstOverview(source src : Row, target tgt : Bundle) {\n  src.x as v -> tgt.y = v "${row.code}";\n}\n`,
+      rules: [{ from: 2, to: 2, rule: row.code, mappingId: row.id }],
+    },
+  ],
+};
+
+function setup(
+  issues: ServerIssues,
+  role: Role = "owner",
+  focus?: { mappingId: string; nonce: number },
+) {
   const { api } = fakeServer(project);
   vi.mocked(api.issues).mockResolvedValue(issues);
   vi.mocked(api.verify).mockResolvedValue(passed);
@@ -62,6 +78,7 @@ function setup(issues: ServerIssues, role: Role = "owner") {
           role={role}
           onGoTo={onGoTo}
           save={save}
+          focus={focus}
         />
       </MantineProvider>
     </I18nextProvider>,
@@ -193,5 +210,35 @@ describe("the Export page (#277)", () => {
       </I18nextProvider>,
     );
     expect(await screen.findByText("The project could not be checked: offline")).toBeTruthy();
+  });
+
+  it("shows the FML view to owners and engineers after a verification, linked to the grid (G6)", async () => {
+    const { api, onGoTo, user } = setup(clean, "engineer");
+    vi.mocked(api.verify).mockResolvedValue(withFml);
+    await screen.findByTestId("export-summary");
+    expect(screen.getByText("Verify the FML to see the generated maps.")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Verify FML" }));
+    expect(await screen.findByLabelText("FML map of table FirstOverview")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: `Show row ${row.code} in the grid` }));
+    expect(onGoTo).toHaveBeenCalledWith(
+      expect.objectContaining({ sourceId: project.sources[0].id, column: "code" }),
+    );
+  });
+
+  it("has no FML view for the other roles", async () => {
+    const { api, user } = setup(clean, "reviewer");
+    vi.mocked(api.verify).mockResolvedValue(passed);
+    await screen.findByTestId("export-summary");
+    await user.click(screen.getByRole("button", { name: "Verify FML" }));
+    await screen.findByText("The FML of version 1.2.3 passes the grammar check");
+    expect(screen.queryByText("FML view")).toBeNull();
+  });
+
+  it("verifies at once when a row's FML is asked for from the grid", async () => {
+    const { api } = setup(clean, "owner", { mappingId: row.id, nonce: 1 });
+    vi.mocked(api.verify).mockResolvedValue(withFml);
+    const pre = await screen.findByLabelText("FML map of table FirstOverview");
+    expect(api.verify).toHaveBeenCalledTimes(1);
+    expect(pre.querySelector("[data-highlighted='true']")?.getAttribute("data-line")).toBe("2");
   });
 });

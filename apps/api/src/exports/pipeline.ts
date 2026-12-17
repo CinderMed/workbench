@@ -8,7 +8,14 @@
  * from its manifest with only the documents the project needs, as the browser opens it: the API
  * and the grid report the same results.
  */
-import { deterministicZip, exportPackage, mappingTables, toCsv, toXlsx } from "@cindermed/export";
+import {
+  type LineRule,
+  deterministicZip,
+  exportPackage,
+  mappingTables,
+  toCsv,
+  toXlsx,
+} from "@cindermed/export";
 import {
   FhirDefinitions,
   type IndexFetch,
@@ -113,9 +120,39 @@ export interface Download {
 }
 
 /** One table of a verified project. */
+/** Consecutive lines of a map in one rule (1-based, inclusive), and the mapping row of the rule. */
+export interface RuleSpan {
+  readonly from: number;
+  readonly to: number;
+  readonly rule: string;
+  readonly mappingId?: string;
+}
+
+/** The lines of a map grouped into spans of the same innermost rule. */
+export function ruleSpans(lines: readonly (LineRule | null)[]): RuleSpan[] {
+  const spans: RuleSpan[] = [];
+  lines.forEach((line, index) => {
+    if (line === null) return;
+    const last = spans.at(-1);
+    if (last?.rule === line.rule && last.to === index) {
+      spans[spans.length - 1] = { ...last, to: index + 1 };
+      return;
+    }
+    spans.push({
+      from: index + 1,
+      to: index + 1,
+      rule: line.rule,
+      ...(line.mappingId === undefined ? {} : { mappingId: line.mappingId }),
+    });
+  });
+  return spans;
+}
+
 export interface VerifiedTable {
   readonly source: string;
   readonly fml: string;
+  /** Which lines of `fml` each rule and mapping row wrote (the FML view, G6). */
+  readonly rules: readonly RuleSpan[];
   /** The roles the table's map creates, as `Type[n] · label`. */
   readonly creates: readonly string[];
 }
@@ -164,6 +201,7 @@ export function verify(
     tables: manifest.tables.map((t) => ({
       source: t.source,
       fml: decoder.decode(built.result.files.get(t.structureMap.fml)),
+      rules: ruleSpans(built.result.lines.get(t.structureMap.fml) ?? []),
       creates: t.creates ?? [],
     })),
     grammar: { commit: manifest.verification?.grammar?.commit ?? "", result: "passed" },

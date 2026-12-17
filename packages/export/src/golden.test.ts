@@ -95,6 +95,26 @@ describe.each([
       expect(JSON.parse(text(path)), path).toEqual(JSON.parse(fixture(folder, path) ?? "{}"));
   });
 
+  it("traces every line of each map to its rule and the mapping row it comes from (G6)", () => {
+    const parsed = parseProject(projectText).project;
+    if (parsed === undefined) throw new Error("fixture project is not valid");
+    const rows = new Map(parsed.mappings.map((m) => [m.id, m.code]));
+    const owners = new Set<string>();
+    for (const table of expected.tables) {
+      const lines = result.lines.get(table.structureMap.fml);
+      if (lines === undefined) throw new Error(`no lines for ${table.structureMap.fml}`);
+      expect(lines.length).toBe(text(table.structureMap.fml).split("\n").length - 1);
+      for (const line of lines) {
+        if (line?.mappingId === undefined) continue;
+        owners.add(line.mappingId);
+        const code = rows.get(line.mappingId);
+        expect(code, line.rule).toBeDefined();
+        expect(line.rule === code || line.rule.startsWith(`${code ?? ""}-`), line.rule).toBe(true);
+      }
+    }
+    expect(owners.size).toBeGreaterThan(0);
+  });
+
   it("writes the cleaned project and the three schemas", () => {
     const parsed = parseProject(projectText).project;
     if (parsed === undefined) throw new Error("fixture project is not valid");

@@ -3,7 +3,7 @@
  * and type, role, element, transform, values, status and notes, and, in the signed-in app, its
  * comments. It follows the active cell, from the mouse and the keyboard.
  */
-import { Badge, Divider, Paper, Stack, Table, Text } from "@mantine/core";
+import { Badge, Button, Divider, Paper, Stack, Table, Text } from "@mantine/core";
 import type { ProjectFile } from "@cindermed/model";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,9 +15,11 @@ export interface RowDetailProps {
   readonly mappingId: string;
   /** The row's comments (the signed-in app); the local mode has none. */
   readonly comments?: ReactNode;
+  /** Shows the row's rules in the FML view (G6, the roles that may see it). */
+  readonly onShowFml?: () => void;
 }
 
-export function RowDetail({ project, mappingId, comments }: RowDetailProps) {
+export function RowDetail({ project, mappingId, comments, onShowFml }: RowDetailProps) {
   const { t } = useTranslation();
   const row = project.mappings.find((m) => m.id === mappingId);
   if (row === undefined) return null;
@@ -104,6 +106,16 @@ export function RowDetail({ project, mappingId, comments }: RowDetailProps) {
           <Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
             {row.notes}
           </Text>
+        )}
+        {onShowFml !== undefined && (
+          <Button
+            size="xs"
+            variant="subtle"
+            onClick={onShowFml}
+            style={{ alignSelf: "flex-start" }}
+          >
+            {t("fml.showRow")}
+          </Button>
         )}
         {comments !== undefined && (
           <>

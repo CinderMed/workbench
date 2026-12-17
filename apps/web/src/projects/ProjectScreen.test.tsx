@@ -232,6 +232,64 @@ describe("a project in the signed-in app (#221)", () => {
     expect(await screen.findByRole("grid")).toBeTruthy();
   });
 
+  it("links a row to its rules in the FML view, for the roles that may see it (G6)", async () => {
+    const server = fakeServer(project);
+    vi.mocked(server.api.me).mockResolvedValue({
+      user: { id: "u1", name: "Ada", email: "ada@example.org" },
+      projects: [{ id: "prj_metastra", name: "Metastra", role: "engineer" }],
+    });
+    vi.mocked(server.api.verify).mockResolvedValue({
+      ok: true,
+      package: { name: "metastra-mapping", version: "0.0.0-dev.1" },
+      grammar: { commit: "8bb04b4", result: "passed" },
+      results: [],
+      tables: [
+        {
+          source: "FirstOverview",
+          creates: ["Patient[0]"],
+          fml: `group G(source src : Row, target tgt : Bundle) {\n  src.a as v -> tgt.b = v "${first.code}";\n}\n`,
+          rules: [{ from: 2, to: 2, rule: first.code, mappingId: first.id }],
+        },
+      ],
+    });
+    renderScreen(server);
+    const grid = await screen.findByRole("grid");
+    await waitFor(() => {
+      expect(server.api.me).toHaveBeenCalled();
+    });
+    await userEvent.click(within(grid).getByText(first.code));
+    const panel = await screen.findByRole("complementary", {
+      name: `Details of row ${first.code}`,
+    });
+    await userEvent.click(await within(panel).findByRole("button", { name: "Show its FML" }));
+    expect(screen.getByRole("tab", { name: "Export" }).getAttribute("aria-selected")).toBe("true");
+    const pre = await screen.findByLabelText("FML map of table FirstOverview");
+    expect(pre.querySelector("[data-highlighted='true']")?.getAttribute("data-line")).toBe("2");
+    // And back: the row's code in the FML shows it in the grid.
+    await userEvent.click(
+      screen.getByRole("button", { name: `Show row ${first.code} in the grid` }),
+    );
+    expect(screen.getByRole("tab", { name: "Grid" }).getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("has no FML link in the row details for a mapper", async () => {
+    const server = fakeServer(project);
+    vi.mocked(server.api.me).mockResolvedValue({
+      user: { id: "u1", name: "Ada", email: "ada@example.org" },
+      projects: [{ id: "prj_metastra", name: "Metastra", role: "mapper" }],
+    });
+    renderScreen(server);
+    const grid = await screen.findByRole("grid");
+    await waitFor(() => {
+      expect(server.api.me).toHaveBeenCalled();
+    });
+    await userEvent.click(within(grid).getByText(first.code));
+    const panel = await screen.findByRole("complementary", {
+      name: `Details of row ${first.code}`,
+    });
+    expect(within(panel).queryByRole("button", { name: "Show its FML" })).toBeNull();
+  });
+
   it("says when the project cannot be opened", async () => {
     const server = fakeServer(project);
     vi.mocked(server.api.loadProject).mockRejectedValueOnce(new Error("no project prj_metastra"));
