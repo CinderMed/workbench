@@ -1,0 +1,4943 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "FirstOverviewRow",
+  "url": "http://example.org/fhir/metastra-full/StructureDefinition/FirstOverviewRow",
+  "version": "0.1.0",
+  "name": "FirstOverviewRow",
+  "title": "Normalized row of table FirstOverview",
+  "status": "draft",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": false,
+  "type": "http://example.org/fhir/metastra-full/StructureDefinition/FirstOverviewRow",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Element",
+  "derivation": "specialization",
+  "snapshot": {
+    "element": [
+      {
+        "id": "FirstOverviewRow",
+        "path": "FirstOverviewRow",
+        "definition": "First visit of the patient: the complete form of the Metastra data dictionary.",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "FirstOverviewRow",
+          "min": 0,
+          "max": "*"
+        }
+      },
+      {
+        "id": "FirstOverviewRow.record_id",
+        "path": "FirstOverviewRow.record_id",
+        "short": "Record ID",
+        "definition": "A unique identifier assigned to each record in the system",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.record_id",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.patient_id",
+        "path": "FirstOverviewRow.patient_id",
+        "short": "1. Patient ID",
+        "definition": "The unique identifier for the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.patient_id",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.encounter_fo",
+        "path": "FirstOverviewRow.encounter_fo",
+        "short": "2. Visit Date",
+        "definition": "The date when the patient visited the medical facility or had an appointment",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.encounter_fo",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.proc_surg_yn",
+        "path": "FirstOverviewRow.proc_surg_yn",
+        "short": "3. At baseline, has the patient been hospitalized for a surgical spinal treatment?",
+        "definition": "Indicates whether the patient has undergone surgical spinal treatment at baseline.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.proc_surg_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.encounter_proc_surg",
+        "path": "FirstOverviewRow.encounter_proc_surg",
+        "short": "4. Specify the date of surgery",
+        "definition": "The exact date of the surgery, if performed",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.encounter_proc_surg",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.proc_reason_metspinetum",
+        "path": "FirstOverviewRow.proc_reason_metspinetum",
+        "short": "5. Has the surgery been performed for metastatic spinal tumor?",
+        "definition": "5. Has the surgery been performed for metastatic spinal tumor?",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.proc_reason_metspinetum",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.proc_surg_loc",
+        "path": "FirstOverviewRow.proc_surg_loc",
+        "short": "5.1 Localization of surgically treated lesion",
+        "definition": "5.1 Localization of surgically treated lesion",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "FirstOverviewRow.proc_surg_loc",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.patient_gender",
+        "path": "FirstOverviewRow.patient_gender",
+        "short": "6. Gender",
+        "definition": "The patient's gender",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.patient_gender",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.patient_birthdate",
+        "path": "FirstOverviewRow.patient_birthdate",
+        "short": "7. Date of birth",
+        "definition": "The patient's birthdate",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.patient_birthdate",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pt_weight",
+        "path": "FirstOverviewRow.obs_pt_weight",
+        "short": "8. Weight",
+        "definition": "The weight of the patient in kilograms",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pt_weight",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pt_height",
+        "path": "FirstOverviewRow.obs_pt_height",
+        "short": "9. Height",
+        "definition": "The height of the patient in centimeters or meters",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pt_height",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pt_bmi",
+        "path": "FirstOverviewRow.obs_pt_bmi",
+        "short": "10. BMI",
+        "definition": "The Body Mass Index (BMI) calculated using weight and height data",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pt_bmi",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pt_smoking",
+        "path": "FirstOverviewRow.obs_pt_smoking",
+        "short": "11.1 Smoking",
+        "definition": "Information about the patient’s smoking habits, including current and past usage",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pt_smoking",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pt_alcohol",
+        "path": "FirstOverviewRow.obs_pt_alcohol",
+        "short": "11.2 Alcohol",
+        "definition": "Information about the patient’s alcohol consumption habits",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pt_alcohol",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pt_drugs",
+        "path": "FirstOverviewRow.obs_pt_drugs",
+        "short": "11.3 Recreational Drugs",
+        "definition": "Information about any recreational drug use by the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pt_drugs",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.charlson_calculated",
+        "path": "FirstOverviewRow.charlson_calculated",
+        "short": "12. Has Charlson Comorbidity Index already been calculated?",
+        "definition": "Indicates whether the Charlson Comorbidity Index has been previously calculated.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.charlson_calculated",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.charlson_value",
+        "path": "FirstOverviewRow.charlson_value",
+        "short": "12.1 Specify the Charlson Comorbidity Index (only numerical value)",
+        "definition": "The numeric value of the Charlson Comorbidity Index",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.charlson_value",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_mci",
+        "path": "FirstOverviewRow.quest_charlson_mci",
+        "short": "12.1 Myocardial infarction",
+        "definition": "History of myocardial infarction (heart attack) in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_mci",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_chf",
+        "path": "FirstOverviewRow.quest_charlson_chf",
+        "short": "12.2 CHF",
+        "definition": "History of congestive heart failure (CHF)",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_chf",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_pvd",
+        "path": "FirstOverviewRow.quest_charlson_pvd",
+        "short": "12.3 Peripheral vascular disease",
+        "definition": "History of peripheral vascular disease in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_pvd",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_cva",
+        "path": "FirstOverviewRow.quest_charlson_cva",
+        "short": "12.4 CVA or TIA",
+        "definition": "History of cerebrovascular accident (CVA) or transient ischemic attack (TIA)",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_cva",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_dementia",
+        "path": "FirstOverviewRow.quest_charlson_dementia",
+        "short": "12.5 Dementia",
+        "definition": "History of dementia or cognitive decline",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_dementia",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_copd",
+        "path": "FirstOverviewRow.quest_charlson_copd",
+        "short": "12.6 COPD",
+        "definition": "History of chronic obstructive pulmonary disease (COPD)",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_copd",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_ctd",
+        "path": "FirstOverviewRow.quest_charlson_ctd",
+        "short": "12.7 Connective tissue disease",
+        "definition": "Presence of any connective tissue diseases in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_ctd",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_pud",
+        "path": "FirstOverviewRow.quest_charlson_pud",
+        "short": "12.8 Peptic ulcer disease",
+        "definition": "History of peptic ulcer disease in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_pud",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_liverd",
+        "path": "FirstOverviewRow.quest_charlson_liverd",
+        "short": "12.9 Liver disease",
+        "definition": "History of liver disease in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_liverd",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_diabm",
+        "path": "FirstOverviewRow.quest_charlson_diabm",
+        "short": "12.10 Diabetes mellitus",
+        "definition": "Presence of diabetes mellitus in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_diabm",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_hemiplegia",
+        "path": "FirstOverviewRow.quest_charlson_hemiplegia",
+        "short": "12.11 Hemiplegia",
+        "definition": "History of hemiplegia (paralysis on one side of the body)",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_hemiplegia",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_ckd",
+        "path": "FirstOverviewRow.quest_charlson_ckd",
+        "short": "12.12 Moderate to severe CKD",
+        "definition": "Presence of moderate to severe chronic kidney disease (CKD)",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_ckd",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_solidtumor",
+        "path": "FirstOverviewRow.quest_charlson_solidtumor",
+        "short": "12.13 Solid tumor",
+        "definition": "History of solid tumors or cancers",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_solidtumor",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_leukemia",
+        "path": "FirstOverviewRow.quest_charlson_leukemia",
+        "short": "12.14 Leukemia",
+        "definition": "History of leukemia in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_leukemia",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_lymphoma",
+        "path": "FirstOverviewRow.quest_charlson_lymphoma",
+        "short": "12.15 Lymphoma",
+        "definition": "History of lymphoma in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_lymphoma",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_aids",
+        "path": "FirstOverviewRow.quest_charlson_aids",
+        "short": "12.16 AIDS",
+        "definition": "History of AIDS (Acquired Immunodeficiency Syndrome) in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_aids",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_globscore",
+        "path": "FirstOverviewRow.quest_charlson_globscore",
+        "short": "12.17 Global Score",
+        "definition": "Global Score of the Charlson Comorbidity Index",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_globscore",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.dexa_intervals",
+        "path": "FirstOverviewRow.dexa_intervals",
+        "short": "13. if a DEXA is available, indicate T-score",
+        "definition": "Range values for T-score",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.dexa_intervals",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.cond_osteoporosis_yn",
+        "path": "FirstOverviewRow.cond_osteoporosis_yn",
+        "short": "14. Osteoporosis",
+        "definition": "Indicates whether the patient has been diagnosed with osteoporosis",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.cond_osteoporosis_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.cond_osteopenia_yn",
+        "path": "FirstOverviewRow.cond_osteopenia_yn",
+        "short": "15. Osteopenia",
+        "definition": "Indicates whether the patient has been diagnosed with osteopenia",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.cond_osteopenia_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_type",
+        "path": "FirstOverviewRow.obs_pain_type",
+        "short": "16. Which type of pain assessment is available?",
+        "definition": "16. Which type of pain assessment is available?",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_type",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_axial_intervals",
+        "path": "FirstOverviewRow.obs_pain_axial_intervals",
+        "short": "17.1 Pain level axial",
+        "definition": "17.1 Pain level axial",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_axial_intervals",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_axial_nrs",
+        "path": "FirstOverviewRow.obs_pain_axial_nrs",
+        "short": "17.2 NRS (if available) axial",
+        "definition": "Numerical Rating Scale (NRS) for assessing axial pain level",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_axial_nrs",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_axial_vas",
+        "path": "FirstOverviewRow.obs_pain_axial_vas",
+        "short": "17.3 VAS (if available) axial",
+        "definition": "Visual Analog Scale (VAS) for assessing axial pain level",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_axial_vas",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_referred_intervals",
+        "path": "FirstOverviewRow.obs_pain_referred_intervals",
+        "short": "18.1 Pain level referred",
+        "definition": "18.1 Pain level referred",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_referred_intervals",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_referred_nrs",
+        "path": "FirstOverviewRow.obs_pain_referred_nrs",
+        "short": "18.2 NRS (if available) referred",
+        "definition": "Numerical Rating Scale (NRS) for assessing referred pain level",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_referred_nrs",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_referred_vas",
+        "path": "FirstOverviewRow.obs_pain_referred_vas",
+        "short": "18.3 VAS (if available) referred",
+        "definition": "Visual Analog Scale (VAS) for assessing referred pain level",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_referred_vas",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_frankel",
+        "path": "FirstOverviewRow.quest_frankel",
+        "short": "19. Frankel score",
+        "definition": "The Frankel score, used to assess neurological recovery and function",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_frankel",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.cond_neurobladder_imp_yn",
+        "path": "FirstOverviewRow.cond_neurobladder_imp_yn",
+        "short": "20. Neurological bladder impairment",
+        "definition": "Information on whether the patient has neurological bladder impairment",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.cond_neurobladder_imp_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.cond_neurobowel_imp_yn",
+        "path": "FirstOverviewRow.cond_neurobowel_imp_yn",
+        "short": "21. Neurological bowel impairment",
+        "definition": "Information on whether the patient has neurological bowel impairment",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.cond_neurobowel_imp_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.karn",
+        "path": "FirstOverviewRow.karn",
+        "short": "22. Do you have an exact value for the Karnofsky Performance Scale or an estimation?",
+        "definition": "Indicates if the patient has an exact value or an estimate for the Karnofsky Performance Scale",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.karn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_kps",
+        "path": "FirstOverviewRow.quest_kps",
+        "short": "22.1 Karnosfky scale – performance status (exact score)",
+        "definition": "Exact score of the Karnofsky Performance Scale",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_kps",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_kps_intervals",
+        "path": "FirstOverviewRow.quest_kps_intervals",
+        "short": "22.1 Karnosfky scale – performance status (estimate)",
+        "definition": "Estimat score of the Karnofsky Performance Scale",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_kps_intervals",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.cond_ambulation",
+        "path": "FirstOverviewRow.cond_ambulation",
+        "short": "23. Ambulation",
+        "definition": "Information regarding the patient’s ability to walk or move, assessed as part of the ambulation status",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.cond_ambulation",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_yn",
+        "path": "FirstOverviewRow.obs_bloodt_yn",
+        "short": "24. Do you have data of blood test?",
+        "definition": "Whether or not blood test data is available for the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_hb",
+        "path": "FirstOverviewRow.obs_bloodt_hb",
+        "short": "24.1 Hb",
+        "definition": "The hemoglobin (Hb) level in the patient’s blood",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_hb",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_hb_spec",
+        "path": "FirstOverviewRow.obs_bloodt_hb_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for hemoglobin",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_hb_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_esr",
+        "path": "FirstOverviewRow.obs_bloodt_esr",
+        "short": "24.2 ESR",
+        "definition": "Erythrocyte Sedimentation Rate (ESR), a blood test to measure inflammation",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_esr",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_esr_spec",
+        "path": "FirstOverviewRow.obs_bloodt_esr_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for ESR",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_esr_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_crp",
+        "path": "FirstOverviewRow.obs_bloodt_crp",
+        "short": "24.3 PCR",
+        "definition": "C-reactive protein (PCR), a test used to detect inflammation or infection",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_crp",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_crp_spec",
+        "path": "FirstOverviewRow.obs_bloodt_crp_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for PCR",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_crp_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_hct",
+        "path": "FirstOverviewRow.obs_bloodt_hct",
+        "short": "24.4 Hct",
+        "definition": "Hematocrit (Hct) level, the percentage of blood volume occupied by red blood cells",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_hct",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_hct_spec",
+        "path": "FirstOverviewRow.obs_bloodt_hct_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Hct",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_hct_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_lymphocytes",
+        "path": "FirstOverviewRow.obs_bloodt_lymphocytes",
+        "short": "24.5 Lymphocytes",
+        "definition": "Lymphocyte count in the blood, a type of white blood cell important for immune response",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_lymphocytes",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_lymphocites_spec",
+        "path": "FirstOverviewRow.obs_bloodt_lymphocites_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Lymphocytes",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_lymphocites_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_monocytes",
+        "path": "FirstOverviewRow.obs_bloodt_monocytes",
+        "short": "24.6 Monocytes",
+        "definition": "Monocyte count in the blood, another type of white blood cell important for immunity",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_monocytes",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_monocytes_spec",
+        "path": "FirstOverviewRow.obs_bloodt_monocytes_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Monocytes",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_monocytes_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_plateletes",
+        "path": "FirstOverviewRow.obs_bloodt_plateletes",
+        "short": "24.7 Platelets",
+        "definition": "Platelet count in the blood, relevant for clotting and wound healing",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_plateletes",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_plateletes_spec",
+        "path": "FirstOverviewRow.obs_bloodt_plateletes_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Platelets",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_plateletes_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_neutrophilis",
+        "path": "FirstOverviewRow.obs_bloodt_neutrophilis",
+        "short": "24.8 Neutrophilis",
+        "definition": "Neutrophil count in the blood, a type of white blood cell that helps fight infections",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_neutrophilis",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_neutrophilis_spec",
+        "path": "FirstOverviewRow.obs_bloodt_neutrophilis_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Neutrophilis",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_neutrophilis_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_albumin",
+        "path": "FirstOverviewRow.obs_bloodt_albumin",
+        "short": "24.9 Albumin",
+        "definition": "Albumin level in the blood, a protein important for maintaining blood volume and pressure",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_albumin",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_albumin_spec",
+        "path": "FirstOverviewRow.obs_bloodt_albumin_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Albumin",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_albumin_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_protein",
+        "path": "FirstOverviewRow.obs_bloodt_protein",
+        "short": "24.10 Total protein",
+        "definition": "Total protein level in the blood, representing the sum of albumin and globulin levels",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_protein",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_protein_spec",
+        "path": "FirstOverviewRow.obs_bloodt_protein_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Total protein",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_protein_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_ldh",
+        "path": "FirstOverviewRow.obs_bloodt_ldh",
+        "short": "24.11 LDH",
+        "definition": "Lactate Dehydrogenase (LDH) level in the blood, an enzyme used as a marker for tissue damage",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_ldh",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_lhd_spec",
+        "path": "FirstOverviewRow.obs_bloodt_lhd_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for LDH",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_lhd_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_therapy_yn",
+        "path": "FirstOverviewRow.med_therapy_yn",
+        "short": "25. Medical therapy",
+        "definition": "Whether or not the patient received any medical therapy",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_therapy_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_corticosteroids",
+        "path": "FirstOverviewRow.med_corticosteroids",
+        "short": "25.1.1 Corticosteroids",
+        "definition": "Use of corticosteroids as part of the patient's medical treatment",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_corticosteroids",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_nsaids",
+        "path": "FirstOverviewRow.med_nsaids",
+        "short": "25.1.2 Nonsteroidal anti-inlfammatory drugs (NSAIDs)",
+        "definition": "25.1.2 Nonsteroidal anti-inlfammatory drugs (NSAIDs)",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_nsaids",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_narcotic",
+        "path": "FirstOverviewRow.med_narcotic",
+        "short": "25.1.3 Narcotic pain medication",
+        "definition": "Use of narcotic pain medications for managing severe pain",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_narcotic",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_epiduralsteroidinj",
+        "path": "FirstOverviewRow.med_epiduralsteroidinj",
+        "short": "25.1.4 Epidural Steroid Injection",
+        "definition": "Use of epidural steroid injections for pain relief in spinal conditions",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_epiduralsteroidinj",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_musclerelaxant",
+        "path": "FirstOverviewRow.med_musclerelaxant",
+        "short": "25.1.5 Muscle relaxant",
+        "definition": "25.1.5 Muscle relaxant",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_musclerelaxant",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_antidepressive",
+        "path": "FirstOverviewRow.med_antidepressive",
+        "short": "25.1.6 Antidepressive drugs",
+        "definition": "Use of antidepressant drugs",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_antidepressive",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_neuroleptics",
+        "path": "FirstOverviewRow.med_neuroleptics",
+        "short": "25.1.7 Neuroleptics",
+        "definition": "Use of neuroleptic drugs for psychiatric conditions or other disorders",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_neuroleptics",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_biphosphonates",
+        "path": "FirstOverviewRow.med_biphosphonates",
+        "short": "25.1.8 Biphosphonates, anti-resorptive drugs, bone anabolic drugs",
+        "definition": "25.1.8 Biphosphonates, anti-resorptive drugs, bone anabolic drugs",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_biphosphonates",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_biphosphonates_spec",
+        "path": "FirstOverviewRow.med_biphosphonates_spec",
+        "short": "25.1.9 Specify which kind of biphosphonates, anti-resorptive drugs, bone anabolic drugs",
+        "definition": "Details on the specific type of bisphosphonates, anti-resorptive drugs, or bone anabolic drugs used",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_biphosphonates_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.primary_tumor",
+        "path": "FirstOverviewRow.primary_tumor",
+        "short": "Primary tumor",
+        "definition": "Primary tumor",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.primary_tumor",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.encounter_tumordiagnosis",
+        "path": "FirstOverviewRow.encounter_tumordiagnosis",
+        "short": "26. Year of diagnosis",
+        "definition": "26. Year of diagnosis",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.encounter_tumordiagnosis",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.bodysite_primtumor",
+        "path": "FirstOverviewRow.bodysite_primtumor",
+        "short": "27. Site of primary tumor",
+        "definition": "The location of the primary tumor in the patient's body",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.bodysite_primtumor",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.bodysite_primtumor_spec",
+        "path": "FirstOverviewRow.bodysite_primtumor_spec",
+        "short": "Specify the site of primary tumor",
+        "definition": "The location of the primary tumor in the patient's body, if not included in the list of the previous question",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.bodysite_primtumor_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.primtumor_subtype",
+        "path": "FirstOverviewRow.primtumor_subtype",
+        "short": "27.1 Primary tumor subtype",
+        "definition": "Subtype of the primary tumor",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "FirstOverviewRow.primtumor_subtype",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.primtumor_subtype_spec",
+        "path": "FirstOverviewRow.primtumor_subtype_spec",
+        "short": "Specify the primary tumor subtype",
+        "definition": "Subtype of the primary tumor, if not included in the list of the previous question",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.primtumor_subtype_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.primtumor_surgery_yno",
+        "path": "FirstOverviewRow.primtumor_surgery_yno",
+        "short": "28. Has primary tumor been treated with curative intent (surgery)?",
+        "definition": "Indicates whether the primary tumor was treated with curative intent through surgery",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.primtumor_surgery_yno",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.primtumor_radsys",
+        "path": "FirstOverviewRow.primtumor_radsys",
+        "short": "29. Has primary tumor been treated with radiation therapy or systemic therapy?",
+        "definition": "Indicates whether the primary tumor was treated with radiation therapy or systemic therapy",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.primtumor_radsys",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.primtumor_prog_yn",
+        "path": "FirstOverviewRow.primtumor_prog_yn",
+        "short": "30. Local recurrence or tumor progression of primary tumor?",
+        "definition": "Information on whether the primary tumor has recurred or progressed",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.primtumor_prog_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_tumormarkers",
+        "path": "FirstOverviewRow.obs_tumormarkers",
+        "short": "31. Tumor markers",
+        "definition": "Specific tumor markers identified in the patient's test results",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "FirstOverviewRow.obs_tumormarkers",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_tumormarkers_spec",
+        "path": "FirstOverviewRow.obs_tumormarkers_spec",
+        "short": "Specify tumor marker",
+        "definition": "Specific tumor markers identified in the patient's test results, if not included in the list of the previous question",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_tumormarkers_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.bodysite_metastasis",
+        "path": "FirstOverviewRow.bodysite_metastasis",
+        "short": "32. Metastatic localizations",
+        "definition": "Details on metastatic localizations of the tumor, where it has spread",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "FirstOverviewRow.bodysite_metastasis",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.bodysite_metastasis_spec",
+        "path": "FirstOverviewRow.bodysite_metastasis_spec",
+        "short": "Specify localizations",
+        "definition": "Details on metastatic localizations of the tumor, where it has spread, if not included in the list of the previous question",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.bodysite_metastasis_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.encounter_spinediagnosis",
+        "path": "FirstOverviewRow.encounter_spinediagnosis",
+        "short": "33. Year of diagnosis",
+        "definition": "Year of diagnosis of the metastatic spine tumor",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.encounter_spinediagnosis",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.spine_timing",
+        "path": "FirstOverviewRow.spine_timing",
+        "short": "34. Timing",
+        "definition": "The timing of diagnosis of the metastatic spine tumor",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.spine_timing",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.bodysite_spinemet",
+        "path": "FirstOverviewRow.bodysite_spinemet",
+        "short": "35. Location of metastatic spine tumor: all the lesions considered relevant should be flagged",
+        "definition": "Location of the metastatic spine tumor, with relevant lesions flagged",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "FirstOverviewRow.bodysite_spinemet",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Patient0",
+        "path": "FirstOverviewRow.id_Patient0",
+        "short": "Computed id of Patient[0]",
+        "definition": "Deterministic id of the resource of role Patient[0] (patient), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Patient0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Encounter0",
+        "path": "FirstOverviewRow.id_Encounter0",
+        "short": "Computed id of Encounter[0]",
+        "definition": "Deterministic id of the resource of role Encounter[0] (first visit), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Encounter0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation0",
+        "path": "FirstOverviewRow.id_Observation0",
+        "short": "Computed id of Observation[0]",
+        "definition": "Deterministic id of the resource of role Observation[0] (axial pain), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation1",
+        "path": "FirstOverviewRow.id_Observation1",
+        "short": "Computed id of Observation[1]",
+        "definition": "Deterministic id of the resource of role Observation[1] (haemoglobin), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation1",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Condition1",
+        "path": "FirstOverviewRow.id_Condition1",
+        "short": "Computed id of Condition[1]",
+        "definition": "Deterministic id of the resource of role Condition[1] (osteoporosis), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Condition1",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Procedure0",
+        "path": "FirstOverviewRow.id_Procedure0",
+        "short": "Computed id of Procedure[0]",
+        "definition": "Deterministic id of the resource of role Procedure[0] (previous spinal surgery), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Procedure0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation3",
+        "path": "FirstOverviewRow.id_Observation3",
+        "short": "Computed id of Observation[3]",
+        "definition": "Deterministic id of the resource of role Observation[3] (body measurements), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation3",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation4",
+        "path": "FirstOverviewRow.id_Observation4",
+        "short": "Computed id of Observation[4]",
+        "definition": "Deterministic id of the resource of role Observation[4] (smoking), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation4",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation5",
+        "path": "FirstOverviewRow.id_Observation5",
+        "short": "Computed id of Observation[5]",
+        "definition": "Deterministic id of the resource of role Observation[5] (alcohol), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation5",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation6",
+        "path": "FirstOverviewRow.id_Observation6",
+        "short": "Computed id of Observation[6]",
+        "definition": "Deterministic id of the resource of role Observation[6] (recreational drugs), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation6",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Condition2",
+        "path": "FirstOverviewRow.id_Condition2",
+        "short": "Computed id of Condition[2]",
+        "definition": "Deterministic id of the resource of role Condition[2] (osteopenia), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Condition2",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Condition3",
+        "path": "FirstOverviewRow.id_Condition3",
+        "short": "Computed id of Condition[3]",
+        "definition": "Deterministic id of the resource of role Condition[3] (neurological bladder impairment), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Condition3",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Condition4",
+        "path": "FirstOverviewRow.id_Condition4",
+        "short": "Computed id of Condition[4]",
+        "definition": "Deterministic id of the resource of role Condition[4] (neurological bowel impairment), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Condition4",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation2",
+        "path": "FirstOverviewRow.id_Observation2",
+        "short": "Computed id of Observation[2]",
+        "definition": "Deterministic id of the resource of role Observation[2] (referred pain), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation2",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation7",
+        "path": "FirstOverviewRow.id_Observation7",
+        "short": "Computed id of Observation[7]",
+        "definition": "Deterministic id of the resource of role Observation[7] (Karnofsky performance status), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation7",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation8",
+        "path": "FirstOverviewRow.id_Observation8",
+        "short": "Computed id of Observation[8]",
+        "definition": "Deterministic id of the resource of role Observation[8] (ambulation), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation8",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation9",
+        "path": "FirstOverviewRow.id_Observation9",
+        "short": "Computed id of Observation[9]",
+        "definition": "Deterministic id of the resource of role Observation[9] (ESR), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation9",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation10",
+        "path": "FirstOverviewRow.id_Observation10",
+        "short": "Computed id of Observation[10]",
+        "definition": "Deterministic id of the resource of role Observation[10] (C-reactive protein), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation10",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation11",
+        "path": "FirstOverviewRow.id_Observation11",
+        "short": "Computed id of Observation[11]",
+        "definition": "Deterministic id of the resource of role Observation[11] (haematocrit), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation11",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation12",
+        "path": "FirstOverviewRow.id_Observation12",
+        "short": "Computed id of Observation[12]",
+        "definition": "Deterministic id of the resource of role Observation[12] (lymphocytes), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation12",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation13",
+        "path": "FirstOverviewRow.id_Observation13",
+        "short": "Computed id of Observation[13]",
+        "definition": "Deterministic id of the resource of role Observation[13] (monocytes), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation13",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation14",
+        "path": "FirstOverviewRow.id_Observation14",
+        "short": "Computed id of Observation[14]",
+        "definition": "Deterministic id of the resource of role Observation[14] (platelets), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation14",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation15",
+        "path": "FirstOverviewRow.id_Observation15",
+        "short": "Computed id of Observation[15]",
+        "definition": "Deterministic id of the resource of role Observation[15] (neutrophils), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation15",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation16",
+        "path": "FirstOverviewRow.id_Observation16",
+        "short": "Computed id of Observation[16]",
+        "definition": "Deterministic id of the resource of role Observation[16] (albumin), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation16",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation17",
+        "path": "FirstOverviewRow.id_Observation17",
+        "short": "Computed id of Observation[17]",
+        "definition": "Deterministic id of the resource of role Observation[17] (total protein), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation17",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation18",
+        "path": "FirstOverviewRow.id_Observation18",
+        "short": "Computed id of Observation[18]",
+        "definition": "Deterministic id of the resource of role Observation[18] (LDH), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation18",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement0",
+        "path": "FirstOverviewRow.id_MedicationStatement0",
+        "short": "Computed id of MedicationStatement[0]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[0] (corticosteroids), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement1",
+        "path": "FirstOverviewRow.id_MedicationStatement1",
+        "short": "Computed id of MedicationStatement[1]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[1] (NSAIDs), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement1",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement2",
+        "path": "FirstOverviewRow.id_MedicationStatement2",
+        "short": "Computed id of MedicationStatement[2]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[2] (narcotic pain medication), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement2",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement3",
+        "path": "FirstOverviewRow.id_MedicationStatement3",
+        "short": "Computed id of MedicationStatement[3]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[3] (epidural steroid injection), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement3",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement4",
+        "path": "FirstOverviewRow.id_MedicationStatement4",
+        "short": "Computed id of MedicationStatement[4]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[4] (muscle relaxant), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement4",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement5",
+        "path": "FirstOverviewRow.id_MedicationStatement5",
+        "short": "Computed id of MedicationStatement[5]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[5] (antidepressants), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement5",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement6",
+        "path": "FirstOverviewRow.id_MedicationStatement6",
+        "short": "Computed id of MedicationStatement[6]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[6] (neuroleptics), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement6",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement7",
+        "path": "FirstOverviewRow.id_MedicationStatement7",
+        "short": "Computed id of MedicationStatement[7]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[7] (bisphosphonates and bone drugs), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement7",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Condition0",
+        "path": "FirstOverviewRow.id_Condition0",
+        "short": "Computed id of Condition[0]",
+        "definition": "Deterministic id of the resource of role Condition[0] (primary tumor), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Condition0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Condition5",
+        "path": "FirstOverviewRow.id_Condition5",
+        "short": "Computed id of Condition[5]",
+        "definition": "Deterministic id of the resource of role Condition[5] (spine metastasis), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Condition5",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      }
+    ]
+  },
+  "differential": {
+    "element": [
+      {
+        "id": "FirstOverviewRow",
+        "path": "FirstOverviewRow",
+        "definition": "First visit of the patient: the complete form of the Metastra data dictionary.",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "FirstOverviewRow",
+          "min": 0,
+          "max": "*"
+        }
+      },
+      {
+        "id": "FirstOverviewRow.record_id",
+        "path": "FirstOverviewRow.record_id",
+        "short": "Record ID",
+        "definition": "A unique identifier assigned to each record in the system",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.record_id",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.patient_id",
+        "path": "FirstOverviewRow.patient_id",
+        "short": "1. Patient ID",
+        "definition": "The unique identifier for the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.patient_id",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.encounter_fo",
+        "path": "FirstOverviewRow.encounter_fo",
+        "short": "2. Visit Date",
+        "definition": "The date when the patient visited the medical facility or had an appointment",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.encounter_fo",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.proc_surg_yn",
+        "path": "FirstOverviewRow.proc_surg_yn",
+        "short": "3. At baseline, has the patient been hospitalized for a surgical spinal treatment?",
+        "definition": "Indicates whether the patient has undergone surgical spinal treatment at baseline.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.proc_surg_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.encounter_proc_surg",
+        "path": "FirstOverviewRow.encounter_proc_surg",
+        "short": "4. Specify the date of surgery",
+        "definition": "The exact date of the surgery, if performed",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.encounter_proc_surg",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.proc_reason_metspinetum",
+        "path": "FirstOverviewRow.proc_reason_metspinetum",
+        "short": "5. Has the surgery been performed for metastatic spinal tumor?",
+        "definition": "5. Has the surgery been performed for metastatic spinal tumor?",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.proc_reason_metspinetum",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.proc_surg_loc",
+        "path": "FirstOverviewRow.proc_surg_loc",
+        "short": "5.1 Localization of surgically treated lesion",
+        "definition": "5.1 Localization of surgically treated lesion",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "FirstOverviewRow.proc_surg_loc",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.patient_gender",
+        "path": "FirstOverviewRow.patient_gender",
+        "short": "6. Gender",
+        "definition": "The patient's gender",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.patient_gender",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.patient_birthdate",
+        "path": "FirstOverviewRow.patient_birthdate",
+        "short": "7. Date of birth",
+        "definition": "The patient's birthdate",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.patient_birthdate",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pt_weight",
+        "path": "FirstOverviewRow.obs_pt_weight",
+        "short": "8. Weight",
+        "definition": "The weight of the patient in kilograms",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pt_weight",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pt_height",
+        "path": "FirstOverviewRow.obs_pt_height",
+        "short": "9. Height",
+        "definition": "The height of the patient in centimeters or meters",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pt_height",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pt_bmi",
+        "path": "FirstOverviewRow.obs_pt_bmi",
+        "short": "10. BMI",
+        "definition": "The Body Mass Index (BMI) calculated using weight and height data",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pt_bmi",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pt_smoking",
+        "path": "FirstOverviewRow.obs_pt_smoking",
+        "short": "11.1 Smoking",
+        "definition": "Information about the patient’s smoking habits, including current and past usage",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pt_smoking",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pt_alcohol",
+        "path": "FirstOverviewRow.obs_pt_alcohol",
+        "short": "11.2 Alcohol",
+        "definition": "Information about the patient’s alcohol consumption habits",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pt_alcohol",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pt_drugs",
+        "path": "FirstOverviewRow.obs_pt_drugs",
+        "short": "11.3 Recreational Drugs",
+        "definition": "Information about any recreational drug use by the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pt_drugs",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.charlson_calculated",
+        "path": "FirstOverviewRow.charlson_calculated",
+        "short": "12. Has Charlson Comorbidity Index already been calculated?",
+        "definition": "Indicates whether the Charlson Comorbidity Index has been previously calculated.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.charlson_calculated",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.charlson_value",
+        "path": "FirstOverviewRow.charlson_value",
+        "short": "12.1 Specify the Charlson Comorbidity Index (only numerical value)",
+        "definition": "The numeric value of the Charlson Comorbidity Index",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.charlson_value",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_mci",
+        "path": "FirstOverviewRow.quest_charlson_mci",
+        "short": "12.1 Myocardial infarction",
+        "definition": "History of myocardial infarction (heart attack) in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_mci",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_chf",
+        "path": "FirstOverviewRow.quest_charlson_chf",
+        "short": "12.2 CHF",
+        "definition": "History of congestive heart failure (CHF)",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_chf",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_pvd",
+        "path": "FirstOverviewRow.quest_charlson_pvd",
+        "short": "12.3 Peripheral vascular disease",
+        "definition": "History of peripheral vascular disease in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_pvd",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_cva",
+        "path": "FirstOverviewRow.quest_charlson_cva",
+        "short": "12.4 CVA or TIA",
+        "definition": "History of cerebrovascular accident (CVA) or transient ischemic attack (TIA)",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_cva",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_dementia",
+        "path": "FirstOverviewRow.quest_charlson_dementia",
+        "short": "12.5 Dementia",
+        "definition": "History of dementia or cognitive decline",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_dementia",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_copd",
+        "path": "FirstOverviewRow.quest_charlson_copd",
+        "short": "12.6 COPD",
+        "definition": "History of chronic obstructive pulmonary disease (COPD)",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_copd",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_ctd",
+        "path": "FirstOverviewRow.quest_charlson_ctd",
+        "short": "12.7 Connective tissue disease",
+        "definition": "Presence of any connective tissue diseases in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_ctd",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_pud",
+        "path": "FirstOverviewRow.quest_charlson_pud",
+        "short": "12.8 Peptic ulcer disease",
+        "definition": "History of peptic ulcer disease in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_pud",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_liverd",
+        "path": "FirstOverviewRow.quest_charlson_liverd",
+        "short": "12.9 Liver disease",
+        "definition": "History of liver disease in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_liverd",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_diabm",
+        "path": "FirstOverviewRow.quest_charlson_diabm",
+        "short": "12.10 Diabetes mellitus",
+        "definition": "Presence of diabetes mellitus in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_diabm",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_hemiplegia",
+        "path": "FirstOverviewRow.quest_charlson_hemiplegia",
+        "short": "12.11 Hemiplegia",
+        "definition": "History of hemiplegia (paralysis on one side of the body)",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_hemiplegia",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_ckd",
+        "path": "FirstOverviewRow.quest_charlson_ckd",
+        "short": "12.12 Moderate to severe CKD",
+        "definition": "Presence of moderate to severe chronic kidney disease (CKD)",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_ckd",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_solidtumor",
+        "path": "FirstOverviewRow.quest_charlson_solidtumor",
+        "short": "12.13 Solid tumor",
+        "definition": "History of solid tumors or cancers",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_solidtumor",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_leukemia",
+        "path": "FirstOverviewRow.quest_charlson_leukemia",
+        "short": "12.14 Leukemia",
+        "definition": "History of leukemia in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_leukemia",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_lymphoma",
+        "path": "FirstOverviewRow.quest_charlson_lymphoma",
+        "short": "12.15 Lymphoma",
+        "definition": "History of lymphoma in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_lymphoma",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_aids",
+        "path": "FirstOverviewRow.quest_charlson_aids",
+        "short": "12.16 AIDS",
+        "definition": "History of AIDS (Acquired Immunodeficiency Syndrome) in the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_aids",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_charlson_globscore",
+        "path": "FirstOverviewRow.quest_charlson_globscore",
+        "short": "12.17 Global Score",
+        "definition": "Global Score of the Charlson Comorbidity Index",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_charlson_globscore",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.dexa_intervals",
+        "path": "FirstOverviewRow.dexa_intervals",
+        "short": "13. if a DEXA is available, indicate T-score",
+        "definition": "Range values for T-score",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.dexa_intervals",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.cond_osteoporosis_yn",
+        "path": "FirstOverviewRow.cond_osteoporosis_yn",
+        "short": "14. Osteoporosis",
+        "definition": "Indicates whether the patient has been diagnosed with osteoporosis",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.cond_osteoporosis_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.cond_osteopenia_yn",
+        "path": "FirstOverviewRow.cond_osteopenia_yn",
+        "short": "15. Osteopenia",
+        "definition": "Indicates whether the patient has been diagnosed with osteopenia",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.cond_osteopenia_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_type",
+        "path": "FirstOverviewRow.obs_pain_type",
+        "short": "16. Which type of pain assessment is available?",
+        "definition": "16. Which type of pain assessment is available?",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_type",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_axial_intervals",
+        "path": "FirstOverviewRow.obs_pain_axial_intervals",
+        "short": "17.1 Pain level axial",
+        "definition": "17.1 Pain level axial",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_axial_intervals",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_axial_nrs",
+        "path": "FirstOverviewRow.obs_pain_axial_nrs",
+        "short": "17.2 NRS (if available) axial",
+        "definition": "Numerical Rating Scale (NRS) for assessing axial pain level",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_axial_nrs",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_axial_vas",
+        "path": "FirstOverviewRow.obs_pain_axial_vas",
+        "short": "17.3 VAS (if available) axial",
+        "definition": "Visual Analog Scale (VAS) for assessing axial pain level",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_axial_vas",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_referred_intervals",
+        "path": "FirstOverviewRow.obs_pain_referred_intervals",
+        "short": "18.1 Pain level referred",
+        "definition": "18.1 Pain level referred",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_referred_intervals",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_referred_nrs",
+        "path": "FirstOverviewRow.obs_pain_referred_nrs",
+        "short": "18.2 NRS (if available) referred",
+        "definition": "Numerical Rating Scale (NRS) for assessing referred pain level",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_referred_nrs",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_pain_referred_vas",
+        "path": "FirstOverviewRow.obs_pain_referred_vas",
+        "short": "18.3 VAS (if available) referred",
+        "definition": "Visual Analog Scale (VAS) for assessing referred pain level",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_pain_referred_vas",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_frankel",
+        "path": "FirstOverviewRow.quest_frankel",
+        "short": "19. Frankel score",
+        "definition": "The Frankel score, used to assess neurological recovery and function",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_frankel",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.cond_neurobladder_imp_yn",
+        "path": "FirstOverviewRow.cond_neurobladder_imp_yn",
+        "short": "20. Neurological bladder impairment",
+        "definition": "Information on whether the patient has neurological bladder impairment",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.cond_neurobladder_imp_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.cond_neurobowel_imp_yn",
+        "path": "FirstOverviewRow.cond_neurobowel_imp_yn",
+        "short": "21. Neurological bowel impairment",
+        "definition": "Information on whether the patient has neurological bowel impairment",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.cond_neurobowel_imp_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.karn",
+        "path": "FirstOverviewRow.karn",
+        "short": "22. Do you have an exact value for the Karnofsky Performance Scale or an estimation?",
+        "definition": "Indicates if the patient has an exact value or an estimate for the Karnofsky Performance Scale",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.karn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_kps",
+        "path": "FirstOverviewRow.quest_kps",
+        "short": "22.1 Karnosfky scale – performance status (exact score)",
+        "definition": "Exact score of the Karnofsky Performance Scale",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_kps",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.quest_kps_intervals",
+        "path": "FirstOverviewRow.quest_kps_intervals",
+        "short": "22.1 Karnosfky scale – performance status (estimate)",
+        "definition": "Estimat score of the Karnofsky Performance Scale",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.quest_kps_intervals",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.cond_ambulation",
+        "path": "FirstOverviewRow.cond_ambulation",
+        "short": "23. Ambulation",
+        "definition": "Information regarding the patient’s ability to walk or move, assessed as part of the ambulation status",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.cond_ambulation",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_yn",
+        "path": "FirstOverviewRow.obs_bloodt_yn",
+        "short": "24. Do you have data of blood test?",
+        "definition": "Whether or not blood test data is available for the patient",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_hb",
+        "path": "FirstOverviewRow.obs_bloodt_hb",
+        "short": "24.1 Hb",
+        "definition": "The hemoglobin (Hb) level in the patient’s blood",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_hb",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_hb_spec",
+        "path": "FirstOverviewRow.obs_bloodt_hb_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for hemoglobin",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_hb_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_esr",
+        "path": "FirstOverviewRow.obs_bloodt_esr",
+        "short": "24.2 ESR",
+        "definition": "Erythrocyte Sedimentation Rate (ESR), a blood test to measure inflammation",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_esr",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_esr_spec",
+        "path": "FirstOverviewRow.obs_bloodt_esr_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for ESR",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_esr_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_crp",
+        "path": "FirstOverviewRow.obs_bloodt_crp",
+        "short": "24.3 PCR",
+        "definition": "C-reactive protein (PCR), a test used to detect inflammation or infection",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_crp",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_crp_spec",
+        "path": "FirstOverviewRow.obs_bloodt_crp_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for PCR",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_crp_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_hct",
+        "path": "FirstOverviewRow.obs_bloodt_hct",
+        "short": "24.4 Hct",
+        "definition": "Hematocrit (Hct) level, the percentage of blood volume occupied by red blood cells",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_hct",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_hct_spec",
+        "path": "FirstOverviewRow.obs_bloodt_hct_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Hct",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_hct_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_lymphocytes",
+        "path": "FirstOverviewRow.obs_bloodt_lymphocytes",
+        "short": "24.5 Lymphocytes",
+        "definition": "Lymphocyte count in the blood, a type of white blood cell important for immune response",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_lymphocytes",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_lymphocites_spec",
+        "path": "FirstOverviewRow.obs_bloodt_lymphocites_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Lymphocytes",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_lymphocites_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_monocytes",
+        "path": "FirstOverviewRow.obs_bloodt_monocytes",
+        "short": "24.6 Monocytes",
+        "definition": "Monocyte count in the blood, another type of white blood cell important for immunity",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_monocytes",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_monocytes_spec",
+        "path": "FirstOverviewRow.obs_bloodt_monocytes_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Monocytes",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_monocytes_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_plateletes",
+        "path": "FirstOverviewRow.obs_bloodt_plateletes",
+        "short": "24.7 Platelets",
+        "definition": "Platelet count in the blood, relevant for clotting and wound healing",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_plateletes",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_plateletes_spec",
+        "path": "FirstOverviewRow.obs_bloodt_plateletes_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Platelets",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_plateletes_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_neutrophilis",
+        "path": "FirstOverviewRow.obs_bloodt_neutrophilis",
+        "short": "24.8 Neutrophilis",
+        "definition": "Neutrophil count in the blood, a type of white blood cell that helps fight infections",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_neutrophilis",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_neutrophilis_spec",
+        "path": "FirstOverviewRow.obs_bloodt_neutrophilis_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Neutrophilis",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_neutrophilis_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_albumin",
+        "path": "FirstOverviewRow.obs_bloodt_albumin",
+        "short": "24.9 Albumin",
+        "definition": "Albumin level in the blood, a protein important for maintaining blood volume and pressure",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_albumin",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_albumin_spec",
+        "path": "FirstOverviewRow.obs_bloodt_albumin_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Albumin",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_albumin_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_protein",
+        "path": "FirstOverviewRow.obs_bloodt_protein",
+        "short": "24.10 Total protein",
+        "definition": "Total protein level in the blood, representing the sum of albumin and globulin levels",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_protein",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_protein_spec",
+        "path": "FirstOverviewRow.obs_bloodt_protein_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for Total protein",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_protein_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_ldh",
+        "path": "FirstOverviewRow.obs_bloodt_ldh",
+        "short": "24.11 LDH",
+        "definition": "Lactate Dehydrogenase (LDH) level in the blood, an enzyme used as a marker for tissue damage",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_ldh",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_bloodt_lhd_spec",
+        "path": "FirstOverviewRow.obs_bloodt_lhd_spec",
+        "short": "Specify unity measure used",
+        "definition": "Unit of measure for LDH",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_bloodt_lhd_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_therapy_yn",
+        "path": "FirstOverviewRow.med_therapy_yn",
+        "short": "25. Medical therapy",
+        "definition": "Whether or not the patient received any medical therapy",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_therapy_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_corticosteroids",
+        "path": "FirstOverviewRow.med_corticosteroids",
+        "short": "25.1.1 Corticosteroids",
+        "definition": "Use of corticosteroids as part of the patient's medical treatment",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_corticosteroids",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_nsaids",
+        "path": "FirstOverviewRow.med_nsaids",
+        "short": "25.1.2 Nonsteroidal anti-inlfammatory drugs (NSAIDs)",
+        "definition": "25.1.2 Nonsteroidal anti-inlfammatory drugs (NSAIDs)",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_nsaids",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_narcotic",
+        "path": "FirstOverviewRow.med_narcotic",
+        "short": "25.1.3 Narcotic pain medication",
+        "definition": "Use of narcotic pain medications for managing severe pain",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_narcotic",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_epiduralsteroidinj",
+        "path": "FirstOverviewRow.med_epiduralsteroidinj",
+        "short": "25.1.4 Epidural Steroid Injection",
+        "definition": "Use of epidural steroid injections for pain relief in spinal conditions",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_epiduralsteroidinj",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_musclerelaxant",
+        "path": "FirstOverviewRow.med_musclerelaxant",
+        "short": "25.1.5 Muscle relaxant",
+        "definition": "25.1.5 Muscle relaxant",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_musclerelaxant",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_antidepressive",
+        "path": "FirstOverviewRow.med_antidepressive",
+        "short": "25.1.6 Antidepressive drugs",
+        "definition": "Use of antidepressant drugs",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_antidepressive",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_neuroleptics",
+        "path": "FirstOverviewRow.med_neuroleptics",
+        "short": "25.1.7 Neuroleptics",
+        "definition": "Use of neuroleptic drugs for psychiatric conditions or other disorders",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_neuroleptics",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_biphosphonates",
+        "path": "FirstOverviewRow.med_biphosphonates",
+        "short": "25.1.8 Biphosphonates, anti-resorptive drugs, bone anabolic drugs",
+        "definition": "25.1.8 Biphosphonates, anti-resorptive drugs, bone anabolic drugs",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_biphosphonates",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.med_biphosphonates_spec",
+        "path": "FirstOverviewRow.med_biphosphonates_spec",
+        "short": "25.1.9 Specify which kind of biphosphonates, anti-resorptive drugs, bone anabolic drugs",
+        "definition": "Details on the specific type of bisphosphonates, anti-resorptive drugs, or bone anabolic drugs used",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.med_biphosphonates_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.primary_tumor",
+        "path": "FirstOverviewRow.primary_tumor",
+        "short": "Primary tumor",
+        "definition": "Primary tumor",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.primary_tumor",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.encounter_tumordiagnosis",
+        "path": "FirstOverviewRow.encounter_tumordiagnosis",
+        "short": "26. Year of diagnosis",
+        "definition": "26. Year of diagnosis",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.encounter_tumordiagnosis",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.bodysite_primtumor",
+        "path": "FirstOverviewRow.bodysite_primtumor",
+        "short": "27. Site of primary tumor",
+        "definition": "The location of the primary tumor in the patient's body",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.bodysite_primtumor",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.bodysite_primtumor_spec",
+        "path": "FirstOverviewRow.bodysite_primtumor_spec",
+        "short": "Specify the site of primary tumor",
+        "definition": "The location of the primary tumor in the patient's body, if not included in the list of the previous question",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.bodysite_primtumor_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.primtumor_subtype",
+        "path": "FirstOverviewRow.primtumor_subtype",
+        "short": "27.1 Primary tumor subtype",
+        "definition": "Subtype of the primary tumor",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "FirstOverviewRow.primtumor_subtype",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.primtumor_subtype_spec",
+        "path": "FirstOverviewRow.primtumor_subtype_spec",
+        "short": "Specify the primary tumor subtype",
+        "definition": "Subtype of the primary tumor, if not included in the list of the previous question",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.primtumor_subtype_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.primtumor_surgery_yno",
+        "path": "FirstOverviewRow.primtumor_surgery_yno",
+        "short": "28. Has primary tumor been treated with curative intent (surgery)?",
+        "definition": "Indicates whether the primary tumor was treated with curative intent through surgery",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.primtumor_surgery_yno",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.primtumor_radsys",
+        "path": "FirstOverviewRow.primtumor_radsys",
+        "short": "29. Has primary tumor been treated with radiation therapy or systemic therapy?",
+        "definition": "Indicates whether the primary tumor was treated with radiation therapy or systemic therapy",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.primtumor_radsys",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.primtumor_prog_yn",
+        "path": "FirstOverviewRow.primtumor_prog_yn",
+        "short": "30. Local recurrence or tumor progression of primary tumor?",
+        "definition": "Information on whether the primary tumor has recurred or progressed",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.primtumor_prog_yn",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_tumormarkers",
+        "path": "FirstOverviewRow.obs_tumormarkers",
+        "short": "31. Tumor markers",
+        "definition": "Specific tumor markers identified in the patient's test results",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "FirstOverviewRow.obs_tumormarkers",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.obs_tumormarkers_spec",
+        "path": "FirstOverviewRow.obs_tumormarkers_spec",
+        "short": "Specify tumor marker",
+        "definition": "Specific tumor markers identified in the patient's test results, if not included in the list of the previous question",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.obs_tumormarkers_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.bodysite_metastasis",
+        "path": "FirstOverviewRow.bodysite_metastasis",
+        "short": "32. Metastatic localizations",
+        "definition": "Details on metastatic localizations of the tumor, where it has spread",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "FirstOverviewRow.bodysite_metastasis",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.bodysite_metastasis_spec",
+        "path": "FirstOverviewRow.bodysite_metastasis_spec",
+        "short": "Specify localizations",
+        "definition": "Details on metastatic localizations of the tumor, where it has spread, if not included in the list of the previous question",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.bodysite_metastasis_spec",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.encounter_spinediagnosis",
+        "path": "FirstOverviewRow.encounter_spinediagnosis",
+        "short": "33. Year of diagnosis",
+        "definition": "Year of diagnosis of the metastatic spine tumor",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.encounter_spinediagnosis",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "decimal"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.spine_timing",
+        "path": "FirstOverviewRow.spine_timing",
+        "short": "34. Timing",
+        "definition": "The timing of diagnosis of the metastatic spine tumor",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.spine_timing",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.bodysite_spinemet",
+        "path": "FirstOverviewRow.bodysite_spinemet",
+        "short": "35. Location of metastatic spine tumor: all the lesions considered relevant should be flagged",
+        "definition": "Location of the metastatic spine tumor, with relevant lesions flagged",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "FirstOverviewRow.bodysite_spinemet",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Patient0",
+        "path": "FirstOverviewRow.id_Patient0",
+        "short": "Computed id of Patient[0]",
+        "definition": "Deterministic id of the resource of role Patient[0] (patient), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Patient0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Encounter0",
+        "path": "FirstOverviewRow.id_Encounter0",
+        "short": "Computed id of Encounter[0]",
+        "definition": "Deterministic id of the resource of role Encounter[0] (first visit), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Encounter0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation0",
+        "path": "FirstOverviewRow.id_Observation0",
+        "short": "Computed id of Observation[0]",
+        "definition": "Deterministic id of the resource of role Observation[0] (axial pain), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation1",
+        "path": "FirstOverviewRow.id_Observation1",
+        "short": "Computed id of Observation[1]",
+        "definition": "Deterministic id of the resource of role Observation[1] (haemoglobin), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation1",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Condition1",
+        "path": "FirstOverviewRow.id_Condition1",
+        "short": "Computed id of Condition[1]",
+        "definition": "Deterministic id of the resource of role Condition[1] (osteoporosis), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Condition1",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Procedure0",
+        "path": "FirstOverviewRow.id_Procedure0",
+        "short": "Computed id of Procedure[0]",
+        "definition": "Deterministic id of the resource of role Procedure[0] (previous spinal surgery), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Procedure0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation3",
+        "path": "FirstOverviewRow.id_Observation3",
+        "short": "Computed id of Observation[3]",
+        "definition": "Deterministic id of the resource of role Observation[3] (body measurements), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation3",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation4",
+        "path": "FirstOverviewRow.id_Observation4",
+        "short": "Computed id of Observation[4]",
+        "definition": "Deterministic id of the resource of role Observation[4] (smoking), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation4",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation5",
+        "path": "FirstOverviewRow.id_Observation5",
+        "short": "Computed id of Observation[5]",
+        "definition": "Deterministic id of the resource of role Observation[5] (alcohol), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation5",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation6",
+        "path": "FirstOverviewRow.id_Observation6",
+        "short": "Computed id of Observation[6]",
+        "definition": "Deterministic id of the resource of role Observation[6] (recreational drugs), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation6",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Condition2",
+        "path": "FirstOverviewRow.id_Condition2",
+        "short": "Computed id of Condition[2]",
+        "definition": "Deterministic id of the resource of role Condition[2] (osteopenia), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Condition2",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Condition3",
+        "path": "FirstOverviewRow.id_Condition3",
+        "short": "Computed id of Condition[3]",
+        "definition": "Deterministic id of the resource of role Condition[3] (neurological bladder impairment), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Condition3",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Condition4",
+        "path": "FirstOverviewRow.id_Condition4",
+        "short": "Computed id of Condition[4]",
+        "definition": "Deterministic id of the resource of role Condition[4] (neurological bowel impairment), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Condition4",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation2",
+        "path": "FirstOverviewRow.id_Observation2",
+        "short": "Computed id of Observation[2]",
+        "definition": "Deterministic id of the resource of role Observation[2] (referred pain), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation2",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation7",
+        "path": "FirstOverviewRow.id_Observation7",
+        "short": "Computed id of Observation[7]",
+        "definition": "Deterministic id of the resource of role Observation[7] (Karnofsky performance status), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation7",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation8",
+        "path": "FirstOverviewRow.id_Observation8",
+        "short": "Computed id of Observation[8]",
+        "definition": "Deterministic id of the resource of role Observation[8] (ambulation), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation8",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation9",
+        "path": "FirstOverviewRow.id_Observation9",
+        "short": "Computed id of Observation[9]",
+        "definition": "Deterministic id of the resource of role Observation[9] (ESR), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation9",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation10",
+        "path": "FirstOverviewRow.id_Observation10",
+        "short": "Computed id of Observation[10]",
+        "definition": "Deterministic id of the resource of role Observation[10] (C-reactive protein), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation10",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation11",
+        "path": "FirstOverviewRow.id_Observation11",
+        "short": "Computed id of Observation[11]",
+        "definition": "Deterministic id of the resource of role Observation[11] (haematocrit), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation11",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation12",
+        "path": "FirstOverviewRow.id_Observation12",
+        "short": "Computed id of Observation[12]",
+        "definition": "Deterministic id of the resource of role Observation[12] (lymphocytes), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation12",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation13",
+        "path": "FirstOverviewRow.id_Observation13",
+        "short": "Computed id of Observation[13]",
+        "definition": "Deterministic id of the resource of role Observation[13] (monocytes), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation13",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation14",
+        "path": "FirstOverviewRow.id_Observation14",
+        "short": "Computed id of Observation[14]",
+        "definition": "Deterministic id of the resource of role Observation[14] (platelets), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation14",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation15",
+        "path": "FirstOverviewRow.id_Observation15",
+        "short": "Computed id of Observation[15]",
+        "definition": "Deterministic id of the resource of role Observation[15] (neutrophils), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation15",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation16",
+        "path": "FirstOverviewRow.id_Observation16",
+        "short": "Computed id of Observation[16]",
+        "definition": "Deterministic id of the resource of role Observation[16] (albumin), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation16",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation17",
+        "path": "FirstOverviewRow.id_Observation17",
+        "short": "Computed id of Observation[17]",
+        "definition": "Deterministic id of the resource of role Observation[17] (total protein), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation17",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Observation18",
+        "path": "FirstOverviewRow.id_Observation18",
+        "short": "Computed id of Observation[18]",
+        "definition": "Deterministic id of the resource of role Observation[18] (LDH), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Observation18",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement0",
+        "path": "FirstOverviewRow.id_MedicationStatement0",
+        "short": "Computed id of MedicationStatement[0]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[0] (corticosteroids), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement1",
+        "path": "FirstOverviewRow.id_MedicationStatement1",
+        "short": "Computed id of MedicationStatement[1]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[1] (NSAIDs), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement1",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement2",
+        "path": "FirstOverviewRow.id_MedicationStatement2",
+        "short": "Computed id of MedicationStatement[2]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[2] (narcotic pain medication), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement2",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement3",
+        "path": "FirstOverviewRow.id_MedicationStatement3",
+        "short": "Computed id of MedicationStatement[3]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[3] (epidural steroid injection), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement3",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement4",
+        "path": "FirstOverviewRow.id_MedicationStatement4",
+        "short": "Computed id of MedicationStatement[4]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[4] (muscle relaxant), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement4",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement5",
+        "path": "FirstOverviewRow.id_MedicationStatement5",
+        "short": "Computed id of MedicationStatement[5]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[5] (antidepressants), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement5",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement6",
+        "path": "FirstOverviewRow.id_MedicationStatement6",
+        "short": "Computed id of MedicationStatement[6]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[6] (neuroleptics), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement6",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_MedicationStatement7",
+        "path": "FirstOverviewRow.id_MedicationStatement7",
+        "short": "Computed id of MedicationStatement[7]",
+        "definition": "Deterministic id of the resource of role MedicationStatement[7] (bisphosphonates and bone drugs), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_MedicationStatement7",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Condition0",
+        "path": "FirstOverviewRow.id_Condition0",
+        "short": "Computed id of Condition[0]",
+        "definition": "Deterministic id of the resource of role Condition[0] (primary tumor), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Condition0",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      },
+      {
+        "id": "FirstOverviewRow.id_Condition5",
+        "path": "FirstOverviewRow.id_Condition5",
+        "short": "Computed id of Condition[5]",
+        "definition": "Deterministic id of the resource of role Condition[5] (spine metastasis), computed by the normalization.",
+        "min": 0,
+        "max": "1",
+        "base": {
+          "path": "FirstOverviewRow.id_Condition5",
+          "min": 0,
+          "max": "1"
+        },
+        "type": [
+          {
+            "code": "id"
+          }
+        ]
+      }
+    ]
+  }
+}

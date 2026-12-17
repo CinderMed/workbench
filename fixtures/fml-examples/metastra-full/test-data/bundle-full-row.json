@@ -1,0 +1,1187 @@
+{
+  "resourceType" : "Bundle",
+  "type" : "transaction",
+  "entry" : [{
+    "fullUrl" : "http://example.org/fhir/metastra-full/Patient/pat-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "Patient",
+      "id" : "pat-4f09e803c1ade454cebca2b6",
+      "identifier" : [{
+        "value" : "MTS-0101"
+      }],
+      "gender" : "male",
+      "birthDate" : "1961-09-21"
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Patient/pat-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Encounter/enc-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Encounter",
+      "id" : "enc-ade7b94ad711eb0b286742f6",
+      "status" : "finished",
+      "class" : {
+        "system" : "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        "code" : "AMB",
+        "display" : "ambulatory"
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "period" : {
+        "start" : "2024-05-14"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-pain-axial-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-pain-axial-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "279039007",
+          "display" : "Low back pain"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://loinc.org",
+          "code" : "LA6751-7",
+          "display" : "Moderate"
+        }]
+      },
+      "component" : [{
+        "code" : {
+          "coding" : [{
+            "system" : "http://snomed.info/sct",
+            "code" : "1284852002"
+          }]
+        },
+        "valueInteger" : 6
+      },
+      {
+        "code" : {
+          "coding" : [{
+            "system" : "http://snomed.info/sct",
+            "code" : "273904000"
+          }]
+        },
+        "valueInteger" : 5
+      }]
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-pain-axial-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-hb-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-hb-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "38082009"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueQuantity" : {
+        "value" : 12.4,
+        "unit" : "g/dL",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "g/dL"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-hb-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Condition/cond-osteoporosis-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "Condition",
+      "id" : "cond-osteoporosis-4f09e803c1ade454cebca2b6",
+      "verificationStatus" : {
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code" : "confirmed"
+        }]
+      },
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "64859006"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Condition/cond-osteoporosis-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Procedure/proc-spine-surgery-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "Procedure",
+      "id" : "proc-spine-surgery-4f09e803c1ade454cebca2b6",
+      "status" : "completed",
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "performedDateTime" : "2023-02-02",
+      "reasonCode" : [{
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "94602001"
+        }]
+      }],
+      "bodySite" : [{
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "731683004"
+        }]
+      },
+      {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "731648003"
+        }]
+      },
+      {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "731657009"
+        }]
+      }]
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Procedure/proc-spine-surgery-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-measures-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-measures-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "vital-signs",
+          "display" : "Vital Signs"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "248326004",
+          "display" : "Body measure"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "component" : [{
+        "code" : {
+          "coding" : [{
+            "system" : "http://snomed.info/sct",
+            "code" : "27113001",
+            "display" : "Body weight"
+          }]
+        },
+        "valueQuantity" : {
+          "value" : 78.5,
+          "unit" : "kg",
+          "system" : "http://unitsofmeasure.org",
+          "code" : "kg"
+        }
+      },
+      {
+        "code" : {
+          "coding" : [{
+            "system" : "http://snomed.info/sct",
+            "code" : "1153637007",
+            "display" : "Body height"
+          }]
+        },
+        "valueQuantity" : {
+          "value" : 176,
+          "unit" : "cm",
+          "system" : "http://unitsofmeasure.org",
+          "code" : "cm"
+        }
+      },
+      {
+        "code" : {
+          "coding" : [{
+            "system" : "http://snomed.info/sct",
+            "code" : "60621009",
+            "display" : "Body mass index"
+          }]
+        },
+        "valueQuantity" : {
+          "value" : 25.3,
+          "unit" : "kg/m2",
+          "system" : "http://unitsofmeasure.org",
+          "code" : "kg/m2"
+        }
+      }]
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-measures-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-smoking-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-smoking-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "social-history",
+          "display" : "Social History"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://loinc.org",
+          "code" : "72166-2",
+          "display" : "Tobacco smoking status"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "8517006"
+        }]
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-smoking-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-alcohol-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-alcohol-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "social-history",
+          "display" : "Social History"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://loinc.org",
+          "code" : "11331-6",
+          "display" : "History of Alcohol use"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "228276006"
+        }]
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-alcohol-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-drugs-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-drugs-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "social-history",
+          "display" : "Social History"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://loinc.org",
+          "code" : "11343-1",
+          "display" : "History of Other nonmedical drug use"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "707848009"
+        }]
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-drugs-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Condition/cond-osteopenia-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "Condition",
+      "id" : "cond-osteopenia-4f09e803c1ade454cebca2b6",
+      "verificationStatus" : {
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code" : "unconfirmed"
+        }]
+      },
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "312894000"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Condition/cond-osteopenia-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Condition/cond-neurobladder-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "Condition",
+      "id" : "cond-neurobladder-4f09e803c1ade454cebca2b6",
+      "verificationStatus" : {
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code" : "confirmed"
+        }]
+      },
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "398064005"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Condition/cond-neurobladder-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Condition/cond-neurobowel-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "Condition",
+      "id" : "cond-neurobowel-4f09e803c1ade454cebca2b6",
+      "verificationStatus" : {
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code" : "unconfirmed"
+        }]
+      },
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "425671009"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Condition/cond-neurobowel-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-pain-referred-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-pain-referred-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "6617009",
+          "display" : "Referred pain"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "62482003",
+          "display" : "Low"
+        }]
+      },
+      "component" : [{
+        "code" : {
+          "coding" : [{
+            "system" : "http://snomed.info/sct",
+            "code" : "1284852002"
+          }]
+        },
+        "valueInteger" : 3
+      },
+      {
+        "code" : {
+          "coding" : [{
+            "system" : "http://snomed.info/sct",
+            "code" : "273904000"
+          }]
+        },
+        "valueInteger" : 2
+      }]
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-pain-referred-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-kps-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-kps-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "survey",
+          "display" : "Survey"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "761869008",
+          "display" : "Karnofsky Performance Status score"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueInteger" : 70
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-kps-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-ambulation-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-ambulation-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "exam",
+          "display" : "Exam"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "282097004",
+          "display" : "Ability to walk"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "443663000"
+        }]
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-ambulation-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-esr-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-esr-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "laboratory",
+          "display" : "Laboratory"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "365649001"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueQuantity" : {
+        "value" : 22,
+        "unit" : "mm/h",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "mm/h"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-esr-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-crp-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-crp-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "laboratory",
+          "display" : "Laboratory"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "55235003"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueQuantity" : {
+        "value" : 0.8,
+        "unit" : "mg/dL",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "mg/dL"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-crp-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-hct-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-hct-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "laboratory",
+          "display" : "Laboratory"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "28317006"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueQuantity" : {
+        "value" : 38.5,
+        "unit" : "%",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "%"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-hct-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-lymphocytes-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-lymphocytes-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "laboratory",
+          "display" : "Laboratory"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "709252005"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueQuantity" : {
+        "value" : 1.6,
+        "unit" : "10^9/L",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "10*9/L"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-lymphocytes-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-monocytes-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-monocytes-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "laboratory",
+          "display" : "Laboratory"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "165540007"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueQuantity" : {
+        "value" : 8,
+        "unit" : "%",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "%"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-monocytes-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-platelets-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-platelets-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "laboratory",
+          "display" : "Laboratory"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "16378004"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueQuantity" : {
+        "value" : 245,
+        "unit" : "G/l",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "10*9/L"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-platelets-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-neutrophils-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-neutrophils-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "laboratory",
+          "display" : "Laboratory"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "30630007"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueQuantity" : {
+        "value" : 4.1,
+        "unit" : "/nL",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "/nL"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-neutrophils-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-albumin-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-albumin-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "laboratory",
+          "display" : "Laboratory"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "52454007"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueQuantity" : {
+        "value" : 3.9,
+        "unit" : "g/dL",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "g/dL"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-albumin-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-protein-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-protein-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "laboratory",
+          "display" : "Laboratory"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "304383000"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueQuantity" : {
+        "value" : 68,
+        "unit" : "g/L",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "g/L"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-protein-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Observation/obs-ldh-ade7b94ad711eb0b286742f6",
+    "resource" : {
+      "resourceType" : "Observation",
+      "id" : "obs-ldh-ade7b94ad711eb0b286742f6",
+      "status" : "final",
+      "category" : [{
+        "coding" : [{
+          "system" : "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code" : "laboratory",
+          "display" : "Laboratory"
+        }]
+      }],
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "11274001"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "encounter" : {
+        "reference" : "Encounter/enc-ade7b94ad711eb0b286742f6"
+      },
+      "valueQuantity" : {
+        "value" : 210,
+        "unit" : "U/L",
+        "system" : "http://unitsofmeasure.org",
+        "code" : "U/L"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Observation/obs-ldh-ade7b94ad711eb0b286742f6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/MedicationStatement/med-corticosteroids-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "MedicationStatement",
+      "id" : "med-corticosteroids-4f09e803c1ade454cebca2b6",
+      "status" : "active",
+      "medicationCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "91521001"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "MedicationStatement/med-corticosteroids-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/MedicationStatement/med-nsaids-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "MedicationStatement",
+      "id" : "med-nsaids-4f09e803c1ade454cebca2b6",
+      "status" : "completed",
+      "medicationCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "16403005"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "MedicationStatement/med-nsaids-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/MedicationStatement/med-narcotic-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "MedicationStatement",
+      "id" : "med-narcotic-4f09e803c1ade454cebca2b6",
+      "status" : "not-taken",
+      "medicationCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "302748001"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "MedicationStatement/med-narcotic-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/MedicationStatement/med-epidural-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "MedicationStatement",
+      "id" : "med-epidural-4f09e803c1ade454cebca2b6",
+      "status" : "unknown",
+      "medicationCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "303611006"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "MedicationStatement/med-epidural-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/MedicationStatement/med-musclerelaxant-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "MedicationStatement",
+      "id" : "med-musclerelaxant-4f09e803c1ade454cebca2b6",
+      "status" : "not-taken",
+      "medicationCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "17893001"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "MedicationStatement/med-musclerelaxant-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/MedicationStatement/med-antidepressive-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "MedicationStatement",
+      "id" : "med-antidepressive-4f09e803c1ade454cebca2b6",
+      "status" : "completed",
+      "medicationCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "372720008"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "MedicationStatement/med-antidepressive-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/MedicationStatement/med-neuroleptics-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "MedicationStatement",
+      "id" : "med-neuroleptics-4f09e803c1ade454cebca2b6",
+      "status" : "not-taken",
+      "medicationCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "372482001"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      }
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "MedicationStatement/med-neuroleptics-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/MedicationStatement/med-biphosphonates-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "MedicationStatement",
+      "id" : "med-biphosphonates-4f09e803c1ade454cebca2b6",
+      "status" : "active",
+      "medicationCodeableConcept" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "372907000"
+        }]
+      },
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "note" : [{
+        "text" : "zoledronic acid"
+      }]
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "MedicationStatement/med-biphosphonates-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Condition/cond-primary-tumor-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "Condition",
+      "id" : "cond-primary-tumor-4f09e803c1ade454cebca2b6",
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "363346000",
+          "display" : "Malignant neoplastic disease"
+        }]
+      },
+      "bodySite" : [{
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "41216001"
+        }]
+      }],
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "onsetString" : "2019"
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Condition/cond-primary-tumor-4f09e803c1ade454cebca2b6"
+    }
+  },
+  {
+    "fullUrl" : "http://example.org/fhir/metastra-full/Condition/cond-spine-metastasis-4f09e803c1ade454cebca2b6",
+    "resource" : {
+      "resourceType" : "Condition",
+      "id" : "cond-spine-metastasis-4f09e803c1ade454cebca2b6",
+      "code" : {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "94602001"
+        }]
+      },
+      "bodySite" : [{
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "731683004"
+        }]
+      },
+      {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "731648003"
+        }]
+      },
+      {
+        "coding" : [{
+          "system" : "http://snomed.info/sct",
+          "code" : "731657009"
+        }]
+      }],
+      "subject" : {
+        "reference" : "Patient/pat-4f09e803c1ade454cebca2b6"
+      },
+      "onsetString" : "2023"
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Condition/cond-spine-metastasis-4f09e803c1ade454cebca2b6"
+    }
+  }]
+}

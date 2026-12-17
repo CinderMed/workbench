@@ -1,0 +1,753 @@
+map "http://example.org/fhir/metastra-full/StructureMap/FirstOverview" = `FirstOverview`
+
+uses "http://example.org/fhir/metastra-full/StructureDefinition/FirstOverviewRow" alias FirstOverviewRow as source
+uses "http://hl7.org/fhir/StructureDefinition/Bundle" alias Bundle as target
+uses "http://hl7.org/fhir/StructureDefinition/Patient" alias Patient as target
+uses "http://hl7.org/fhir/StructureDefinition/Encounter" alias Encounter as target
+uses "http://hl7.org/fhir/StructureDefinition/Observation" alias Observation as target
+uses "http://hl7.org/fhir/StructureDefinition/Condition" alias Condition as target
+uses "http://hl7.org/fhir/StructureDefinition/Procedure" alias Procedure as target
+uses "http://hl7.org/fhir/StructureDefinition/MedicationStatement" alias MedicationStatement as target
+
+// Main group: one transaction Bundle per normalized record.
+// Each role becomes an entry with PUT on its deterministic id (computed by the normalization).
+group FirstOverview(source src : FirstOverviewRow, target bundle : Bundle) {
+  src -> bundle.type = 'transaction' "bundle-type";
+  // Patient[0] · patient — always
+  src where ($this.id_Patient0.exists()) -> bundle.entry as e, e.resource = create('Patient') as res, e.request as req then {
+    src.id_Patient0 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Patient/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Patient/' + $this) "Patient0-id";
+    src then Patient0(src, res) "Patient0-body";
+  } "Patient0";
+  // Encounter[0] · first visit — created when: encounter_fo is not empty
+  src where ($this.id_Encounter0.exists() and $this.encounter_fo.exists()) -> bundle.entry as e, e.resource = create('Encounter') as res, e.request as req then {
+    src.id_Encounter0 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Encounter/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Encounter/' + $this) "Encounter0-id";
+    src then Encounter0(src, res) "Encounter0-body";
+  } "Encounter0";
+  // Observation[0] · axial pain — created when: obs_pain_axial_intervals is not empty and obs_pain_axial_intervals is not '-1'
+  src where ($this.id_Observation0.exists() and ($this.obs_pain_axial_intervals.exists() and $this.obs_pain_axial_intervals.where($this = '-1').empty())) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation0 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation0-id";
+    src then Observation0(src, res) "Observation0-body";
+  } "Observation0";
+  // Observation[1] · haemoglobin — created when: obs_bloodt_hb is not empty
+  src where ($this.id_Observation1.exists() and $this.obs_bloodt_hb.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation1 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation1-id";
+    src then Observation1(src, res) "Observation1-body";
+  } "Observation1";
+  // Condition[1] · osteoporosis — created when: cond_osteoporosis_yn in {'1', '-1'} and cond_osteoporosis_yn is not '0' (skipInstance)
+  src where ($this.id_Condition1.exists() and ($this.cond_osteoporosis_yn.where($this = '1' or $this = '-1').exists() and $this.cond_osteoporosis_yn.where($this = '0').empty())) -> bundle.entry as e, e.resource = create('Condition') as res, e.request as req then {
+    src.id_Condition1 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Condition/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Condition/' + $this) "Condition1-id";
+    src then Condition1(src, res) "Condition1-body";
+  } "Condition1";
+  // Procedure[0] · previous spinal surgery — created when: proc_surg_yn = '1'
+  src where ($this.id_Procedure0.exists() and $this.proc_surg_yn.where($this = '1').exists()) -> bundle.entry as e, e.resource = create('Procedure') as res, e.request as req then {
+    src.id_Procedure0 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Procedure/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Procedure/' + $this) "Procedure0-id";
+    src then Procedure0(src, res) "Procedure0-body";
+  } "Procedure0";
+  // Observation[3] · body measurements — created when: obs_pt_weight is not empty or obs_pt_height is not empty or obs_pt_bmi is not empty
+  src where ($this.id_Observation3.exists() and ($this.obs_pt_weight.exists() or $this.obs_pt_height.exists() or $this.obs_pt_bmi.exists())) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation3 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation3-id";
+    src then Observation3(src, res) "Observation3-body";
+  } "Observation3";
+  // Observation[4] · smoking — created when: obs_pt_smoking is not empty
+  src where ($this.id_Observation4.exists() and $this.obs_pt_smoking.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation4 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation4-id";
+    src then Observation4(src, res) "Observation4-body";
+  } "Observation4";
+  // Observation[5] · alcohol — created when: obs_pt_alcohol is not empty
+  src where ($this.id_Observation5.exists() and $this.obs_pt_alcohol.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation5 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation5-id";
+    src then Observation5(src, res) "Observation5-body";
+  } "Observation5";
+  // Observation[6] · recreational drugs — created when: obs_pt_drugs is not empty
+  src where ($this.id_Observation6.exists() and $this.obs_pt_drugs.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation6 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation6-id";
+    src then Observation6(src, res) "Observation6-body";
+  } "Observation6";
+  // Condition[2] · osteopenia — created when: cond_osteopenia_yn in {'1', '-1'} and cond_osteopenia_yn is not '0' (skipInstance)
+  src where ($this.id_Condition2.exists() and ($this.cond_osteopenia_yn.where($this = '1' or $this = '-1').exists() and $this.cond_osteopenia_yn.where($this = '0').empty())) -> bundle.entry as e, e.resource = create('Condition') as res, e.request as req then {
+    src.id_Condition2 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Condition/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Condition/' + $this) "Condition2-id";
+    src then Condition2(src, res) "Condition2-body";
+  } "Condition2";
+  // Condition[3] · neurological bladder impairment — created when: cond_neurobladder_imp_yn in {'1', '-1'} and cond_neurobladder_imp_yn is not '0' (skipInstance)
+  src where ($this.id_Condition3.exists() and ($this.cond_neurobladder_imp_yn.where($this = '1' or $this = '-1').exists() and $this.cond_neurobladder_imp_yn.where($this = '0').empty())) -> bundle.entry as e, e.resource = create('Condition') as res, e.request as req then {
+    src.id_Condition3 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Condition/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Condition/' + $this) "Condition3-id";
+    src then Condition3(src, res) "Condition3-body";
+  } "Condition3";
+  // Condition[4] · neurological bowel impairment — created when: cond_neurobowel_imp_yn in {'1', '-1'} and cond_neurobowel_imp_yn is not '0' (skipInstance)
+  src where ($this.id_Condition4.exists() and ($this.cond_neurobowel_imp_yn.where($this = '1' or $this = '-1').exists() and $this.cond_neurobowel_imp_yn.where($this = '0').empty())) -> bundle.entry as e, e.resource = create('Condition') as res, e.request as req then {
+    src.id_Condition4 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Condition/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Condition/' + $this) "Condition4-id";
+    src then Condition4(src, res) "Condition4-body";
+  } "Condition4";
+  // Observation[2] · referred pain — created when: obs_pain_referred_intervals is not empty and obs_pain_referred_intervals is not '-1'
+  src where ($this.id_Observation2.exists() and ($this.obs_pain_referred_intervals.exists() and $this.obs_pain_referred_intervals.where($this = '-1').empty())) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation2 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation2-id";
+    src then Observation2(src, res) "Observation2-body";
+  } "Observation2";
+  // Observation[7] · Karnofsky performance status — created when: quest_kps is not empty
+  src where ($this.id_Observation7.exists() and $this.quest_kps.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation7 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation7-id";
+    src then Observation7(src, res) "Observation7-body";
+  } "Observation7";
+  // Observation[8] · ambulation — created when: cond_ambulation is not empty
+  src where ($this.id_Observation8.exists() and $this.cond_ambulation.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation8 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation8-id";
+    src then Observation8(src, res) "Observation8-body";
+  } "Observation8";
+  // Observation[9] · ESR — created when: obs_bloodt_esr is not empty
+  src where ($this.id_Observation9.exists() and $this.obs_bloodt_esr.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation9 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation9-id";
+    src then Observation9(src, res) "Observation9-body";
+  } "Observation9";
+  // Observation[10] · C-reactive protein — created when: obs_bloodt_crp is not empty
+  src where ($this.id_Observation10.exists() and $this.obs_bloodt_crp.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation10 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation10-id";
+    src then Observation10(src, res) "Observation10-body";
+  } "Observation10";
+  // Observation[11] · haematocrit — created when: obs_bloodt_hct is not empty
+  src where ($this.id_Observation11.exists() and $this.obs_bloodt_hct.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation11 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation11-id";
+    src then Observation11(src, res) "Observation11-body";
+  } "Observation11";
+  // Observation[12] · lymphocytes — created when: obs_bloodt_lymphocytes is not empty
+  src where ($this.id_Observation12.exists() and $this.obs_bloodt_lymphocytes.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation12 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation12-id";
+    src then Observation12(src, res) "Observation12-body";
+  } "Observation12";
+  // Observation[13] · monocytes — created when: obs_bloodt_monocytes is not empty
+  src where ($this.id_Observation13.exists() and $this.obs_bloodt_monocytes.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation13 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation13-id";
+    src then Observation13(src, res) "Observation13-body";
+  } "Observation13";
+  // Observation[14] · platelets — created when: obs_bloodt_plateletes is not empty
+  src where ($this.id_Observation14.exists() and $this.obs_bloodt_plateletes.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation14 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation14-id";
+    src then Observation14(src, res) "Observation14-body";
+  } "Observation14";
+  // Observation[15] · neutrophils — created when: obs_bloodt_neutrophilis is not empty
+  src where ($this.id_Observation15.exists() and $this.obs_bloodt_neutrophilis.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation15 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation15-id";
+    src then Observation15(src, res) "Observation15-body";
+  } "Observation15";
+  // Observation[16] · albumin — created when: obs_bloodt_albumin is not empty
+  src where ($this.id_Observation16.exists() and $this.obs_bloodt_albumin.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation16 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation16-id";
+    src then Observation16(src, res) "Observation16-body";
+  } "Observation16";
+  // Observation[17] · total protein — created when: obs_bloodt_protein is not empty
+  src where ($this.id_Observation17.exists() and $this.obs_bloodt_protein.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation17 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation17-id";
+    src then Observation17(src, res) "Observation17-body";
+  } "Observation17";
+  // Observation[18] · LDH — created when: obs_bloodt_ldh is not empty
+  src where ($this.id_Observation18.exists() and $this.obs_bloodt_ldh.exists()) -> bundle.entry as e, e.resource = create('Observation') as res, e.request as req then {
+    src.id_Observation18 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Observation/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Observation/' + $this) "Observation18-id";
+    src then Observation18(src, res) "Observation18-body";
+  } "Observation18";
+  // MedicationStatement[0] · corticosteroids — created when: med_corticosteroids is not empty
+  src where ($this.id_MedicationStatement0.exists() and $this.med_corticosteroids.exists()) -> bundle.entry as e, e.resource = create('MedicationStatement') as res, e.request as req then {
+    src.id_MedicationStatement0 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'MedicationStatement/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/MedicationStatement/' + $this) "MedicationStatement0-id";
+    src then MedicationStatement0(src, res) "MedicationStatement0-body";
+  } "MedicationStatement0";
+  // MedicationStatement[1] · NSAIDs — created when: med_nsaids is not empty
+  src where ($this.id_MedicationStatement1.exists() and $this.med_nsaids.exists()) -> bundle.entry as e, e.resource = create('MedicationStatement') as res, e.request as req then {
+    src.id_MedicationStatement1 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'MedicationStatement/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/MedicationStatement/' + $this) "MedicationStatement1-id";
+    src then MedicationStatement1(src, res) "MedicationStatement1-body";
+  } "MedicationStatement1";
+  // MedicationStatement[2] · narcotic pain medication — created when: med_narcotic is not empty
+  src where ($this.id_MedicationStatement2.exists() and $this.med_narcotic.exists()) -> bundle.entry as e, e.resource = create('MedicationStatement') as res, e.request as req then {
+    src.id_MedicationStatement2 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'MedicationStatement/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/MedicationStatement/' + $this) "MedicationStatement2-id";
+    src then MedicationStatement2(src, res) "MedicationStatement2-body";
+  } "MedicationStatement2";
+  // MedicationStatement[3] · epidural steroid injection — created when: med_epiduralsteroidinj is not empty
+  src where ($this.id_MedicationStatement3.exists() and $this.med_epiduralsteroidinj.exists()) -> bundle.entry as e, e.resource = create('MedicationStatement') as res, e.request as req then {
+    src.id_MedicationStatement3 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'MedicationStatement/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/MedicationStatement/' + $this) "MedicationStatement3-id";
+    src then MedicationStatement3(src, res) "MedicationStatement3-body";
+  } "MedicationStatement3";
+  // MedicationStatement[4] · muscle relaxant — created when: med_musclerelaxant is not empty
+  src where ($this.id_MedicationStatement4.exists() and $this.med_musclerelaxant.exists()) -> bundle.entry as e, e.resource = create('MedicationStatement') as res, e.request as req then {
+    src.id_MedicationStatement4 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'MedicationStatement/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/MedicationStatement/' + $this) "MedicationStatement4-id";
+    src then MedicationStatement4(src, res) "MedicationStatement4-body";
+  } "MedicationStatement4";
+  // MedicationStatement[5] · antidepressants — created when: med_antidepressive is not empty
+  src where ($this.id_MedicationStatement5.exists() and $this.med_antidepressive.exists()) -> bundle.entry as e, e.resource = create('MedicationStatement') as res, e.request as req then {
+    src.id_MedicationStatement5 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'MedicationStatement/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/MedicationStatement/' + $this) "MedicationStatement5-id";
+    src then MedicationStatement5(src, res) "MedicationStatement5-body";
+  } "MedicationStatement5";
+  // MedicationStatement[6] · neuroleptics — created when: med_neuroleptics is not empty
+  src where ($this.id_MedicationStatement6.exists() and $this.med_neuroleptics.exists()) -> bundle.entry as e, e.resource = create('MedicationStatement') as res, e.request as req then {
+    src.id_MedicationStatement6 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'MedicationStatement/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/MedicationStatement/' + $this) "MedicationStatement6-id";
+    src then MedicationStatement6(src, res) "MedicationStatement6-body";
+  } "MedicationStatement6";
+  // MedicationStatement[7] · bisphosphonates and bone drugs — created when: med_biphosphonates is not empty
+  src where ($this.id_MedicationStatement7.exists() and $this.med_biphosphonates.exists()) -> bundle.entry as e, e.resource = create('MedicationStatement') as res, e.request as req then {
+    src.id_MedicationStatement7 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'MedicationStatement/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/MedicationStatement/' + $this) "MedicationStatement7-id";
+    src then MedicationStatement7(src, res) "MedicationStatement7-body";
+  } "MedicationStatement7";
+  // Condition[0] · primary tumor — created when: bodysite_primtumor is not empty or encounter_tumordiagnosis is not empty
+  src where ($this.id_Condition0.exists() and ($this.bodysite_primtumor.exists() or $this.encounter_tumordiagnosis.exists())) -> bundle.entry as e, e.resource = create('Condition') as res, e.request as req then {
+    src.id_Condition0 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Condition/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Condition/' + $this) "Condition0-id";
+    src then Condition0(src, res) "Condition0-body";
+  } "Condition0";
+  // Condition[5] · spine metastasis — created when: bodysite_spinemet is not empty or encounter_spinediagnosis is not empty
+  src where ($this.id_Condition5.exists() and ($this.bodysite_spinemet.exists() or $this.encounter_spinediagnosis.exists())) -> bundle.entry as e, e.resource = create('Condition') as res, e.request as req then {
+    src.id_Condition5 as i -> res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Condition/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/metastra-full/Condition/' + $this) "Condition5-id";
+    src then Condition5(src, res) "Condition5-body";
+  } "Condition5";
+}
+
+group Patient0(source src : FirstOverviewRow, target res : Patient) {
+  src.patient_id as v -> res.identifier as p, p.value = v "R-001";
+  // R-002: value map administrativeGender (one rule per value; ConceptMap exported separately)
+  src.patient_gender as v where ($this = 'Female') -> res.gender = 'female' "R-002-Female";
+  src.patient_gender as v where ($this = 'Male') -> res.gender = 'male' "R-002-Male";
+  src.patient_birthdate as v -> res.birthDate = v "R-003";
+}
+
+group Encounter0(source src : FirstOverviewRow, target res : Encounter) {
+  src -> res.status = 'finished' "fixed-status";
+  src -> res.class = c('http://terminology.hl7.org/CodeSystem/v3-ActCode', 'AMB', 'ambulatory') "fixed-class";
+  src.encounter_fo as v -> res.period as p, p.start = v "R-004";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-005";
+}
+
+group Observation0(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.code = cc('http://snomed.info/sct', '279039007', 'Low back pain') "fixed-code";
+  // R-006: value map painLevel (one rule per value; ConceptMap exported separately)
+  src.obs_pain_axial_intervals as v where ($this = '0') -> res.value = cc('http://snomed.info/sct', '373067005', 'No') "R-006-0";
+  src.obs_pain_axial_intervals as v where ($this = '1') -> res.value = cc('http://snomed.info/sct', '62482003', 'Low') "R-006-1";
+  src.obs_pain_axial_intervals as v where ($this = '2') -> res.value = cc('http://loinc.org', 'LA6751-7', 'Moderate') "R-006-2";
+  src.obs_pain_axial_intervals as v where ($this = '3') -> res.value = cc('http://snomed.info/sct', '75540009', 'High') "R-006-3";
+  // component[nrs]: named slice, created only if the column has a value
+  src where ($this.obs_pain_axial_nrs.exists()) -> res.component as slc then {
+    src -> slc.code = cc('http://snomed.info/sct', '1284852002') "slice-nrs-code";
+    src.obs_pain_axial_nrs as v -> slc.value = v "R-007";
+  } "slice-nrs";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-008";
+  // R-009 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-009";
+  } "R-009-guard";
+  // component[vas]: named slice, created only if the column has a value
+  src where ($this.obs_pain_axial_vas.exists()) -> res.component as slc then {
+    src -> slc.code = cc('http://snomed.info/sct', '273904000') "slice-vas-code";
+    src.obs_pain_axial_vas as v -> slc.value = v "R-039";
+  } "slice-vas";
+}
+
+group Observation1(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.code = cc('http://snomed.info/sct', '38082009') "fixed-code";
+  src.obs_bloodt_hb as v -> res.value = create('Quantity') as q then {
+    v -> q.value = v "R-010-value";
+    // R-010-unit: unit from column obs_bloodt_hb_spec, value map hbUnit
+    src.obs_bloodt_hb_spec as u where ($this = '1') -> q.unit = 'g/dL', q.system = 'http://unitsofmeasure.org', q.code = 'g/dL' "R-010-unit-1";
+    src.obs_bloodt_hb_spec as u where ($this = '2') -> q.unit = 'g/L', q.system = 'http://unitsofmeasure.org', q.code = 'g/L' "R-010-unit-2";
+    src.obs_bloodt_hb_spec as u where ($this = '3') -> q.unit = 'mmol/L', q.system = 'http://unitsofmeasure.org', q.code = 'mmol/L' "R-010-unit-3";
+  } "R-010";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-015";
+  // R-016 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-016";
+  } "R-016-guard";
+}
+
+group Condition1(source src : FirstOverviewRow, target res : Condition) {
+  src -> res.code = cc('http://snomed.info/sct', '64859006') "fixed-code";
+  // R-011: value map osteoStatus (one rule per value; ConceptMap exported separately)
+  src.cond_osteoporosis_yn as v where ($this = '1') -> res.verificationStatus = cc('http://terminology.hl7.org/CodeSystem/condition-ver-status', 'confirmed') "R-011-1";
+  src.cond_osteoporosis_yn as v where ($this = '-1') -> res.verificationStatus = cc('http://terminology.hl7.org/CodeSystem/condition-ver-status', 'unconfirmed') "R-011--1";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-012";
+}
+
+group Procedure0(source src : FirstOverviewRow, target res : Procedure) {
+  src -> res.status = 'completed' "fixed-status";
+  // R-013 repeat eachValue: the normalized column is a list; each rule fires for every matching value
+  // R-013: value map spineLevel (one rule per value; ConceptMap exported separately)
+  src.proc_surg_loc as v where ($this = '1') -> res.bodySite = cc('http://snomed.info/sct', '14806007') "R-013-1";
+  src.proc_surg_loc as v where ($this = '2') -> res.bodySite = cc('http://snomed.info/sct', '731673003') "R-013-2";
+  src.proc_surg_loc as v where ($this = '3') -> res.bodySite = cc('http://snomed.info/sct', '731721006') "R-013-3";
+  src.proc_surg_loc as v where ($this = '4') -> res.bodySite = cc('http://snomed.info/sct', '731650006') "R-013-4";
+  src.proc_surg_loc as v where ($this = '5') -> res.bodySite = cc('http://snomed.info/sct', '731670000') "R-013-5";
+  src.proc_surg_loc as v where ($this = '6') -> res.bodySite = cc('http://snomed.info/sct', '731668009') "R-013-6";
+  src.proc_surg_loc as v where ($this = '7') -> res.bodySite = cc('http://snomed.info/sct', '731715007') "R-013-7";
+  src.proc_surg_loc as v where ($this = '8') -> res.bodySite = cc('http://snomed.info/sct', '731692001') "R-013-8";
+  src.proc_surg_loc as v where ($this = '9') -> res.bodySite = cc('http://snomed.info/sct', '731683004') "R-013-9";
+  src.proc_surg_loc as v where ($this = '10') -> res.bodySite = cc('http://snomed.info/sct', '731648003') "R-013-10";
+  src.proc_surg_loc as v where ($this = '11') -> res.bodySite = cc('http://snomed.info/sct', '731700006') "R-013-11";
+  src.proc_surg_loc as v where ($this = '12') -> res.bodySite = cc('http://snomed.info/sct', '731685006') "R-013-12";
+  src.proc_surg_loc as v where ($this = '13') -> res.bodySite = cc('http://snomed.info/sct', '731676006') "R-013-13";
+  src.proc_surg_loc as v where ($this = '14') -> res.bodySite = cc('http://snomed.info/sct', '731689000') "R-013-14";
+  src.proc_surg_loc as v where ($this = '15') -> res.bodySite = cc('http://snomed.info/sct', '731654002') "R-013-15";
+  src.proc_surg_loc as v where ($this = '16') -> res.bodySite = cc('http://snomed.info/sct', '731711003') "R-013-16";
+  src.proc_surg_loc as v where ($this = '17') -> res.bodySite = cc('http://snomed.info/sct', '731652003') "R-013-17";
+  src.proc_surg_loc as v where ($this = '18') -> res.bodySite = cc('http://snomed.info/sct', '731656000') "R-013-18";
+  src.proc_surg_loc as v where ($this = '19') -> res.bodySite = cc('http://snomed.info/sct', '731662005') "R-013-19";
+  src.proc_surg_loc as v where ($this = '20') -> res.bodySite = cc('http://snomed.info/sct', '731695004') "R-013-20";
+  src.proc_surg_loc as v where ($this = '21') -> res.bodySite = cc('http://snomed.info/sct', '731657009') "R-013-21";
+  src.proc_surg_loc as v where ($this = '22') -> res.bodySite = cc('http://snomed.info/sct', '731669001') "R-013-22";
+  src.proc_surg_loc as v where ($this = '23') -> res.bodySite = cc('http://snomed.info/sct', '731655001') "R-013-23";
+  src.proc_surg_loc as v where ($this = '24') -> res.bodySite = cc('http://snomed.info/sct', '731680001') "R-013-24";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-014";
+  src.encounter_proc_surg as v -> res.performed = create('dateTime') as x, x.value = v "R-017";
+  // R-018: value map spinalMetastasisReason (one rule per value; ConceptMap exported separately)
+  src.proc_reason_metspinetum as v where ($this = '1') -> res.reasonCode = cc('http://snomed.info/sct', '94602001') "R-018-1";
+}
+
+group Observation3(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'vital-signs', 'Vital Signs') "fixed-category";
+  src -> res.code = cc('http://snomed.info/sct', '248326004', 'Body measure') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-019";
+  // R-020 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-020";
+  } "R-020-guard";
+  // component[weight]: named slice, created only if the column has a value
+  src where ($this.obs_pt_weight.exists()) -> res.component as slc then {
+    src -> slc.code = cc('http://snomed.info/sct', '27113001', 'Body weight') "slice-weight-code";
+    src.obs_pt_weight as v -> slc.value = create('Quantity') as q then {
+      v -> q.value = v "R-021-value";
+      src -> q.unit = 'kg', q.system = 'http://unitsofmeasure.org', q.code = 'kg' "R-021-unit";
+    } "R-021";
+  } "slice-weight";
+  // component[height]: named slice, created only if the column has a value
+  src where ($this.obs_pt_height.exists()) -> res.component as slc then {
+    src -> slc.code = cc('http://snomed.info/sct', '1153637007', 'Body height') "slice-height-code";
+    src.obs_pt_height as v -> slc.value = create('Quantity') as q then {
+      v -> q.value = v "R-022-value";
+      src -> q.unit = 'cm', q.system = 'http://unitsofmeasure.org', q.code = 'cm' "R-022-unit";
+    } "R-022";
+  } "slice-height";
+  // component[bmi]: named slice, created only if the column has a value
+  src where ($this.obs_pt_bmi.exists()) -> res.component as slc then {
+    src -> slc.code = cc('http://snomed.info/sct', '60621009', 'Body mass index') "slice-bmi-code";
+    src.obs_pt_bmi as v -> slc.value = create('Quantity') as q then {
+      v -> q.value = v "R-023-value";
+      src -> q.unit = 'kg/m2', q.system = 'http://unitsofmeasure.org', q.code = 'kg/m2' "R-023-unit";
+    } "R-023";
+  } "slice-bmi";
+}
+
+group Observation4(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'social-history', 'Social History') "fixed-category";
+  src -> res.code = cc('http://loinc.org', '72166-2', 'Tobacco smoking status') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-024";
+  // R-025 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-025";
+  } "R-025-guard";
+  // R-026: value map smokingStatus (one rule per value; ConceptMap exported separately)
+  src.obs_pt_smoking as v where ($this = '1') -> res.value = cc('http://snomed.info/sct', '77176002') "R-026-1";
+  src.obs_pt_smoking as v where ($this = '0') -> res.value = cc('http://snomed.info/sct', '8392000') "R-026-0";
+  src.obs_pt_smoking as v where ($this = '3') -> res.value = cc('http://snomed.info/sct', '8517006') "R-026-3";
+  src.obs_pt_smoking as v where ($this = '-1') -> res.value = cc('http://snomed.info/sct', '160614008') "R-026--1";
+}
+
+group Observation5(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'social-history', 'Social History') "fixed-category";
+  src -> res.code = cc('http://loinc.org', '11331-6', 'History of Alcohol use') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-027";
+  // R-028 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-028";
+  } "R-028-guard";
+  // R-029: value map alcoholUse (one rule per value; ConceptMap exported separately)
+  src.obs_pt_alcohol as v where ($this = '1') -> res.value = cc('http://snomed.info/sct', '219006') "R-029-1";
+  src.obs_pt_alcohol as v where ($this = '0') -> res.value = cc('http://snomed.info/sct', '105542008') "R-029-0";
+  src.obs_pt_alcohol as v where ($this = '3') -> res.value = cc('http://snomed.info/sct', '228276006') "R-029-3";
+  src.obs_pt_alcohol as v where ($this = '-1') -> res.value = cc('http://snomed.info/sct', '160580001') "R-029--1";
+}
+
+group Observation6(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'social-history', 'Social History') "fixed-category";
+  src -> res.code = cc('http://loinc.org', '11343-1', 'History of Other nonmedical drug use') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-030";
+  // R-031 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-031";
+  } "R-031-guard";
+  // R-032: value map recreationalDrugUse (one rule per value; ConceptMap exported separately)
+  src.obs_pt_drugs as v where ($this = '1') -> res.value = cc('http://snomed.info/sct', '424848002') "R-032-1";
+  src.obs_pt_drugs as v where ($this = '0') -> res.value = cc('http://snomed.info/sct', '707848009') "R-032-0";
+  src.obs_pt_drugs as v where ($this = '-1') -> res.value = cc('http://snomed.info/sct', '182904002') "R-032--1";
+}
+
+group Condition2(source src : FirstOverviewRow, target res : Condition) {
+  src -> res.code = cc('http://snomed.info/sct', '312894000') "fixed-code";
+  // R-033: value map osteoStatus (one rule per value; ConceptMap exported separately)
+  src.cond_osteopenia_yn as v where ($this = '1') -> res.verificationStatus = cc('http://terminology.hl7.org/CodeSystem/condition-ver-status', 'confirmed') "R-033-1";
+  src.cond_osteopenia_yn as v where ($this = '-1') -> res.verificationStatus = cc('http://terminology.hl7.org/CodeSystem/condition-ver-status', 'unconfirmed') "R-033--1";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-034";
+}
+
+group Condition3(source src : FirstOverviewRow, target res : Condition) {
+  src -> res.code = cc('http://snomed.info/sct', '398064005') "fixed-code";
+  // R-035: value map osteoStatus (one rule per value; ConceptMap exported separately)
+  src.cond_neurobladder_imp_yn as v where ($this = '1') -> res.verificationStatus = cc('http://terminology.hl7.org/CodeSystem/condition-ver-status', 'confirmed') "R-035-1";
+  src.cond_neurobladder_imp_yn as v where ($this = '-1') -> res.verificationStatus = cc('http://terminology.hl7.org/CodeSystem/condition-ver-status', 'unconfirmed') "R-035--1";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-036";
+}
+
+group Condition4(source src : FirstOverviewRow, target res : Condition) {
+  src -> res.code = cc('http://snomed.info/sct', '425671009') "fixed-code";
+  // R-037: value map osteoStatus (one rule per value; ConceptMap exported separately)
+  src.cond_neurobowel_imp_yn as v where ($this = '1') -> res.verificationStatus = cc('http://terminology.hl7.org/CodeSystem/condition-ver-status', 'confirmed') "R-037-1";
+  src.cond_neurobowel_imp_yn as v where ($this = '-1') -> res.verificationStatus = cc('http://terminology.hl7.org/CodeSystem/condition-ver-status', 'unconfirmed') "R-037--1";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-038";
+}
+
+group Observation2(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.code = cc('http://snomed.info/sct', '6617009', 'Referred pain') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-040";
+  // R-041 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-041";
+  } "R-041-guard";
+  // R-042: value map painLevel (one rule per value; ConceptMap exported separately)
+  src.obs_pain_referred_intervals as v where ($this = '0') -> res.value = cc('http://snomed.info/sct', '373067005', 'No') "R-042-0";
+  src.obs_pain_referred_intervals as v where ($this = '1') -> res.value = cc('http://snomed.info/sct', '62482003', 'Low') "R-042-1";
+  src.obs_pain_referred_intervals as v where ($this = '2') -> res.value = cc('http://loinc.org', 'LA6751-7', 'Moderate') "R-042-2";
+  src.obs_pain_referred_intervals as v where ($this = '3') -> res.value = cc('http://snomed.info/sct', '75540009', 'High') "R-042-3";
+  // component[nrs]: named slice, created only if the column has a value
+  src where ($this.obs_pain_referred_nrs.exists()) -> res.component as slc then {
+    src -> slc.code = cc('http://snomed.info/sct', '1284852002') "slice-nrs-code";
+    src.obs_pain_referred_nrs as v -> slc.value = v "R-043";
+  } "slice-nrs";
+  // component[vas]: named slice, created only if the column has a value
+  src where ($this.obs_pain_referred_vas.exists()) -> res.component as slc then {
+    src -> slc.code = cc('http://snomed.info/sct', '273904000') "slice-vas-code";
+    src.obs_pain_referred_vas as v -> slc.value = v "R-044";
+  } "slice-vas";
+}
+
+group Observation7(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'survey', 'Survey') "fixed-category";
+  src -> res.code = cc('http://snomed.info/sct', '761869008', 'Karnofsky Performance Status score') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-045";
+  // R-046 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-046";
+  } "R-046-guard";
+  src.quest_kps as v -> res.value = v "R-047";
+}
+
+group Observation8(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'exam', 'Exam') "fixed-category";
+  src -> res.code = cc('http://snomed.info/sct', '282097004', 'Ability to walk') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-048";
+  // R-049 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-049";
+  } "R-049-guard";
+  // R-050: value map ambulation (one rule per value; ConceptMap exported separately)
+  src.cond_ambulation as v where ($this = '0') -> res.value = cc('http://snomed.info/sct', '165252001') "R-050-0";
+  src.cond_ambulation as v where ($this = '1') -> res.value = cc('http://snomed.info/sct', '443663000') "R-050-1";
+  src.cond_ambulation as v where ($this = '2') -> res.value = cc('http://snomed.info/sct', '129015001') "R-050-2";
+  src.cond_ambulation as v where ($this = '3') -> res.value = cc('http://snomed.info/sct', '160685001') "R-050-3";
+  src.cond_ambulation as v where ($this = '-1') -> res.value = cc('http://snomed.info/sct', '261665006') "R-050--1";
+}
+
+group Observation9(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'laboratory', 'Laboratory') "fixed-category";
+  src -> res.code = cc('http://snomed.info/sct', '365649001') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-051";
+  // R-052 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-052";
+  } "R-052-guard";
+  src.obs_bloodt_esr as v -> res.value = create('Quantity') as q then {
+    v -> q.value = v "R-053-value";
+    // R-053-unit: unit from column obs_bloodt_esr_spec, value map esrUnit
+    src.obs_bloodt_esr_spec as u where ($this = '1') -> q.unit = 'mm/h', q.system = 'http://unitsofmeasure.org', q.code = 'mm/h' "R-053-unit-1";
+  } "R-053";
+}
+
+group Observation10(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'laboratory', 'Laboratory') "fixed-category";
+  src -> res.code = cc('http://snomed.info/sct', '55235003') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-054";
+  // R-055 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-055";
+  } "R-055-guard";
+  src.obs_bloodt_crp as v -> res.value = create('Quantity') as q then {
+    v -> q.value = v "R-056-value";
+    // R-056-unit: unit from column obs_bloodt_crp_spec, value map crpUnit
+    src.obs_bloodt_crp_spec as u where ($this = '1') -> q.unit = 'mg/dL', q.system = 'http://unitsofmeasure.org', q.code = 'mg/dL' "R-056-unit-1";
+    src.obs_bloodt_crp_spec as u where ($this = '2') -> q.unit = 'mg/L', q.system = 'http://unitsofmeasure.org', q.code = 'mg/L' "R-056-unit-2";
+  } "R-056";
+}
+
+group Observation11(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'laboratory', 'Laboratory') "fixed-category";
+  src -> res.code = cc('http://snomed.info/sct', '28317006') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-057";
+  // R-058 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-058";
+  } "R-058-guard";
+  src.obs_bloodt_hct as v -> res.value = create('Quantity') as q then {
+    v -> q.value = v "R-059-value";
+    // R-059-unit: unit from column obs_bloodt_hct_spec, value map hctUnit
+    src.obs_bloodt_hct_spec as u where ($this = '1') -> q.unit = '%', q.system = 'http://unitsofmeasure.org', q.code = '%' "R-059-unit-1";
+    src.obs_bloodt_hct_spec as u where ($this = '2') -> q.unit = 'L/L', q.system = 'http://unitsofmeasure.org', q.code = 'L/L' "R-059-unit-2";
+  } "R-059";
+}
+
+group Observation12(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'laboratory', 'Laboratory') "fixed-category";
+  src -> res.code = cc('http://snomed.info/sct', '709252005') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-060";
+  // R-061 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-061";
+  } "R-061-guard";
+  src.obs_bloodt_lymphocytes as v -> res.value = create('Quantity') as q then {
+    v -> q.value = v "R-062-value";
+    // R-062-unit: unit from column obs_bloodt_lymphocites_spec, value map leukocyteUnit
+    src.obs_bloodt_lymphocites_spec as u where ($this = '1') -> q.unit = '10^9/L', q.system = 'http://unitsofmeasure.org', q.code = '10*9/L' "R-062-unit-1";
+    src.obs_bloodt_lymphocites_spec as u where ($this = '2') -> q.unit = '%', q.system = 'http://unitsofmeasure.org', q.code = '%' "R-062-unit-2";
+    src.obs_bloodt_lymphocites_spec as u where ($this = '3') -> q.unit = 'G/l', q.system = 'http://unitsofmeasure.org', q.code = '10*9/L' "R-062-unit-3";
+  } "R-062";
+}
+
+group Observation13(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'laboratory', 'Laboratory') "fixed-category";
+  src -> res.code = cc('http://snomed.info/sct', '165540007') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-063";
+  // R-064 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-064";
+  } "R-064-guard";
+  src.obs_bloodt_monocytes as v -> res.value = create('Quantity') as q then {
+    v -> q.value = v "R-065-value";
+    // R-065-unit: unit from column obs_bloodt_monocytes_spec, value map leukocyteUnit
+    src.obs_bloodt_monocytes_spec as u where ($this = '1') -> q.unit = '10^9/L', q.system = 'http://unitsofmeasure.org', q.code = '10*9/L' "R-065-unit-1";
+    src.obs_bloodt_monocytes_spec as u where ($this = '2') -> q.unit = '%', q.system = 'http://unitsofmeasure.org', q.code = '%' "R-065-unit-2";
+    src.obs_bloodt_monocytes_spec as u where ($this = '3') -> q.unit = 'G/l', q.system = 'http://unitsofmeasure.org', q.code = '10*9/L' "R-065-unit-3";
+  } "R-065";
+}
+
+group Observation14(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'laboratory', 'Laboratory') "fixed-category";
+  src -> res.code = cc('http://snomed.info/sct', '16378004') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-066";
+  // R-067 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-067";
+  } "R-067-guard";
+  src.obs_bloodt_plateletes as v -> res.value = create('Quantity') as q then {
+    v -> q.value = v "R-068-value";
+    // R-068-unit: unit from column obs_bloodt_plateletes_spec, value map cellCountUnit
+    src.obs_bloodt_plateletes_spec as u where ($this = '1') -> q.unit = '10^9/L', q.system = 'http://unitsofmeasure.org', q.code = '10*9/L' "R-068-unit-1";
+    src.obs_bloodt_plateletes_spec as u where ($this = '2') -> q.unit = '/nL', q.system = 'http://unitsofmeasure.org', q.code = '/nL' "R-068-unit-2";
+    src.obs_bloodt_plateletes_spec as u where ($this = '3') -> q.unit = 'G/l', q.system = 'http://unitsofmeasure.org', q.code = '10*9/L' "R-068-unit-3";
+  } "R-068";
+}
+
+group Observation15(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'laboratory', 'Laboratory') "fixed-category";
+  src -> res.code = cc('http://snomed.info/sct', '30630007') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-069";
+  // R-070 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-070";
+  } "R-070-guard";
+  src.obs_bloodt_neutrophilis as v -> res.value = create('Quantity') as q then {
+    v -> q.value = v "R-071-value";
+    // R-071-unit: unit from column obs_bloodt_neutrophilis_spec, value map cellCountUnit
+    src.obs_bloodt_neutrophilis_spec as u where ($this = '1') -> q.unit = '10^9/L', q.system = 'http://unitsofmeasure.org', q.code = '10*9/L' "R-071-unit-1";
+    src.obs_bloodt_neutrophilis_spec as u where ($this = '2') -> q.unit = '/nL', q.system = 'http://unitsofmeasure.org', q.code = '/nL' "R-071-unit-2";
+    src.obs_bloodt_neutrophilis_spec as u where ($this = '3') -> q.unit = 'G/l', q.system = 'http://unitsofmeasure.org', q.code = '10*9/L' "R-071-unit-3";
+  } "R-071";
+}
+
+group Observation16(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'laboratory', 'Laboratory') "fixed-category";
+  src -> res.code = cc('http://snomed.info/sct', '52454007') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-072";
+  // R-073 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-073";
+  } "R-073-guard";
+  src.obs_bloodt_albumin as v -> res.value = create('Quantity') as q then {
+    v -> q.value = v "R-074-value";
+    // R-074-unit: unit from column obs_bloodt_albumin_spec, value map proteinUnit
+    src.obs_bloodt_albumin_spec as u where ($this = '1') -> q.unit = 'g/dL', q.system = 'http://unitsofmeasure.org', q.code = 'g/dL' "R-074-unit-1";
+    src.obs_bloodt_albumin_spec as u where ($this = '2') -> q.unit = 'g/L', q.system = 'http://unitsofmeasure.org', q.code = 'g/L' "R-074-unit-2";
+  } "R-074";
+}
+
+group Observation17(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'laboratory', 'Laboratory') "fixed-category";
+  src -> res.code = cc('http://snomed.info/sct', '304383000') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-075";
+  // R-076 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-076";
+  } "R-076-guard";
+  src.obs_bloodt_protein as v -> res.value = create('Quantity') as q then {
+    v -> q.value = v "R-077-value";
+    // R-077-unit: unit from column obs_bloodt_protein_spec, value map proteinUnit
+    src.obs_bloodt_protein_spec as u where ($this = '1') -> q.unit = 'g/dL', q.system = 'http://unitsofmeasure.org', q.code = 'g/dL' "R-077-unit-1";
+    src.obs_bloodt_protein_spec as u where ($this = '2') -> q.unit = 'g/L', q.system = 'http://unitsofmeasure.org', q.code = 'g/L' "R-077-unit-2";
+  } "R-077";
+}
+
+group Observation18(source src : FirstOverviewRow, target res : Observation) {
+  src -> res.status = 'final' "fixed-status";
+  src -> res.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'laboratory', 'Laboratory') "fixed-category";
+  src -> res.code = cc('http://snomed.info/sct', '11274001') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-078";
+  // R-079 the reference honours the creation condition of Encounter[0]
+  src where ($this.encounter_fo.exists()) then {
+    src.id_Encounter0 as t -> res.encounter as r, r.reference = evaluate(t, 'Encounter/' + $this) "R-079";
+  } "R-079-guard";
+  src.obs_bloodt_ldh as v -> res.value = create('Quantity') as q then {
+    v -> q.value = v "R-080-value";
+    // R-080-unit: unit from column obs_bloodt_lhd_spec, value map ldhUnit
+    src.obs_bloodt_lhd_spec as u where ($this = '1') -> q.unit = 'mU/ml', q.system = 'http://unitsofmeasure.org', q.code = 'mU/mL' "R-080-unit-1";
+    src.obs_bloodt_lhd_spec as u where ($this = '2') -> q.unit = 'U/L', q.system = 'http://unitsofmeasure.org', q.code = 'U/L' "R-080-unit-2";
+  } "R-080";
+}
+
+group MedicationStatement0(source src : FirstOverviewRow, target res : MedicationStatement) {
+  src -> res.medication = cc('http://snomed.info/sct', '91521001') "fixed-medicationCodeableConcept";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-081";
+  // R-082: value map medicationStatus (one rule per value; ConceptMap exported separately)
+  src.med_corticosteroids as v where ($this = '1') -> res.status = 'active' "R-082-1";
+  src.med_corticosteroids as v where ($this = '2') -> res.status = 'completed' "R-082-2";
+  src.med_corticosteroids as v where ($this = '0') -> res.status = 'not-taken' "R-082-0";
+  src.med_corticosteroids as v where ($this = '-1') -> res.status = 'unknown' "R-082--1";
+}
+
+group MedicationStatement1(source src : FirstOverviewRow, target res : MedicationStatement) {
+  src -> res.medication = cc('http://snomed.info/sct', '16403005') "fixed-medicationCodeableConcept";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-083";
+  // R-084: value map medicationStatus (one rule per value; ConceptMap exported separately)
+  src.med_nsaids as v where ($this = '1') -> res.status = 'active' "R-084-1";
+  src.med_nsaids as v where ($this = '2') -> res.status = 'completed' "R-084-2";
+  src.med_nsaids as v where ($this = '0') -> res.status = 'not-taken' "R-084-0";
+  src.med_nsaids as v where ($this = '-1') -> res.status = 'unknown' "R-084--1";
+}
+
+group MedicationStatement2(source src : FirstOverviewRow, target res : MedicationStatement) {
+  src -> res.medication = cc('http://snomed.info/sct', '302748001') "fixed-medicationCodeableConcept";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-085";
+  // R-086: value map medicationStatus (one rule per value; ConceptMap exported separately)
+  src.med_narcotic as v where ($this = '1') -> res.status = 'active' "R-086-1";
+  src.med_narcotic as v where ($this = '2') -> res.status = 'completed' "R-086-2";
+  src.med_narcotic as v where ($this = '0') -> res.status = 'not-taken' "R-086-0";
+  src.med_narcotic as v where ($this = '-1') -> res.status = 'unknown' "R-086--1";
+}
+
+group MedicationStatement3(source src : FirstOverviewRow, target res : MedicationStatement) {
+  src -> res.medication = cc('http://snomed.info/sct', '303611006') "fixed-medicationCodeableConcept";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-087";
+  // R-088: value map medicationStatus (one rule per value; ConceptMap exported separately)
+  src.med_epiduralsteroidinj as v where ($this = '1') -> res.status = 'active' "R-088-1";
+  src.med_epiduralsteroidinj as v where ($this = '2') -> res.status = 'completed' "R-088-2";
+  src.med_epiduralsteroidinj as v where ($this = '0') -> res.status = 'not-taken' "R-088-0";
+  src.med_epiduralsteroidinj as v where ($this = '-1') -> res.status = 'unknown' "R-088--1";
+}
+
+group MedicationStatement4(source src : FirstOverviewRow, target res : MedicationStatement) {
+  src -> res.medication = cc('http://snomed.info/sct', '17893001') "fixed-medicationCodeableConcept";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-089";
+  // R-090: value map medicationStatus (one rule per value; ConceptMap exported separately)
+  src.med_musclerelaxant as v where ($this = '1') -> res.status = 'active' "R-090-1";
+  src.med_musclerelaxant as v where ($this = '2') -> res.status = 'completed' "R-090-2";
+  src.med_musclerelaxant as v where ($this = '0') -> res.status = 'not-taken' "R-090-0";
+  src.med_musclerelaxant as v where ($this = '-1') -> res.status = 'unknown' "R-090--1";
+}
+
+group MedicationStatement5(source src : FirstOverviewRow, target res : MedicationStatement) {
+  src -> res.medication = cc('http://snomed.info/sct', '372720008') "fixed-medicationCodeableConcept";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-091";
+  // R-092: value map medicationStatus (one rule per value; ConceptMap exported separately)
+  src.med_antidepressive as v where ($this = '1') -> res.status = 'active' "R-092-1";
+  src.med_antidepressive as v where ($this = '2') -> res.status = 'completed' "R-092-2";
+  src.med_antidepressive as v where ($this = '0') -> res.status = 'not-taken' "R-092-0";
+  src.med_antidepressive as v where ($this = '-1') -> res.status = 'unknown' "R-092--1";
+}
+
+group MedicationStatement6(source src : FirstOverviewRow, target res : MedicationStatement) {
+  src -> res.medication = cc('http://snomed.info/sct', '372482001') "fixed-medicationCodeableConcept";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-093";
+  // R-094: value map medicationStatus (one rule per value; ConceptMap exported separately)
+  src.med_neuroleptics as v where ($this = '1') -> res.status = 'active' "R-094-1";
+  src.med_neuroleptics as v where ($this = '2') -> res.status = 'completed' "R-094-2";
+  src.med_neuroleptics as v where ($this = '0') -> res.status = 'not-taken' "R-094-0";
+  src.med_neuroleptics as v where ($this = '-1') -> res.status = 'unknown' "R-094--1";
+}
+
+group MedicationStatement7(source src : FirstOverviewRow, target res : MedicationStatement) {
+  src -> res.medication = cc('http://snomed.info/sct', '372907000') "fixed-medicationCodeableConcept";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-095";
+  // R-096: value map medicationStatus (one rule per value; ConceptMap exported separately)
+  src.med_biphosphonates as v where ($this = '1') -> res.status = 'active' "R-096-1";
+  src.med_biphosphonates as v where ($this = '2') -> res.status = 'completed' "R-096-2";
+  src.med_biphosphonates as v where ($this = '0') -> res.status = 'not-taken' "R-096-0";
+  src.med_biphosphonates as v where ($this = '-1') -> res.status = 'unknown' "R-096--1";
+  src.med_biphosphonates_spec as v -> res.note as p, p.text = v "R-097";
+}
+
+group Condition0(source src : FirstOverviewRow, target res : Condition) {
+  src -> res.code = cc('http://snomed.info/sct', '363346000', 'Malignant neoplastic disease') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-098";
+  // R-099: value map primaryTumorSite (one rule per value; ConceptMap exported separately)
+  src.bodysite_primtumor as v where ($this = '1') -> res.bodySite = cc('http://snomed.info/sct', '254837009') "R-099-1";
+  src.bodysite_primtumor as v where ($this = '2') -> res.bodySite = cc('http://snomed.info/sct', '93880001') "R-099-2";
+  src.bodysite_primtumor as v where ($this = '3') -> res.bodySite = cc('http://snomed.info/sct', '41216001') "R-099-3";
+  src.bodysite_primtumor as v where ($this = '4') -> res.bodySite = cc('http://snomed.info/sct', '363518003') "R-099-4";
+  src.bodysite_primtumor as v where ($this = '5') -> res.bodySite = cc('http://snomed.info/sct', '109989006') "R-099-5";
+  src.bodysite_primtumor as v where ($this = '6') -> res.bodySite = cc('http://snomed.info/sct', '385388004') "R-099-6";
+  src.bodysite_primtumor as v where ($this = '7') -> res.bodySite = cc('http://snomed.info/sct', '1286877004') "R-099-7";
+  src.bodysite_primtumor as v where ($this = '8') -> res.bodySite = cc('http://snomed.info/sct', '363478007') "R-099-8";
+  src.bodysite_primtumor as v where ($this = '9') -> res.bodySite = cc('http://snomed.info/sct', '372244006') "R-099-9";
+  src.bodysite_primtumor as v where ($this = '10') -> res.bodySite = cc('http://snomed.info/sct', '363443007') "R-099-10";
+  src.bodysite_primtumor as v where ($this = '11') -> res.bodySite = cc('http://snomed.info/sct', '93870000') "R-099-11";
+  src.bodysite_primtumor as v where ($this = '12') -> res.bodySite = cc('http://snomed.info/sct', '399326009') "R-099-12";
+  src.encounter_tumordiagnosis as v -> res.onset = create('string') as x, x.value = v "R-100";
+}
+
+group Condition5(source src : FirstOverviewRow, target res : Condition) {
+  src -> res.code = cc('http://snomed.info/sct', '94602001') "fixed-code";
+  src.id_Patient0 as t -> res.subject as r, r.reference = evaluate(t, 'Patient/' + $this) "R-101";
+  // R-102 repeat eachValue: the normalized column is a list; each rule fires for every matching value
+  // R-102: value map spineMetastasisLevel (one rule per value; ConceptMap exported separately)
+  src.bodysite_spinemet as v where ($this = '1') -> res.bodySite = cc('http://snomed.info/sct', '731692001') "R-102-1";
+  src.bodysite_spinemet as v where ($this = '2') -> res.bodySite = cc('http://snomed.info/sct', '731683004') "R-102-2";
+  src.bodysite_spinemet as v where ($this = '3') -> res.bodySite = cc('http://snomed.info/sct', '731648003') "R-102-3";
+  src.bodysite_spinemet as v where ($this = '4') -> res.bodySite = cc('http://snomed.info/sct', '731700006') "R-102-4";
+  src.bodysite_spinemet as v where ($this = '5') -> res.bodySite = cc('http://snomed.info/sct', '731685006') "R-102-5";
+  src.bodysite_spinemet as v where ($this = '6') -> res.bodySite = cc('http://snomed.info/sct', '731676006') "R-102-6";
+  src.bodysite_spinemet as v where ($this = '7') -> res.bodySite = cc('http://snomed.info/sct', '731689000') "R-102-7";
+  src.bodysite_spinemet as v where ($this = '8') -> res.bodySite = cc('http://snomed.info/sct', '731654002') "R-102-8";
+  src.bodysite_spinemet as v where ($this = '9') -> res.bodySite = cc('http://snomed.info/sct', '731711003') "R-102-9";
+  src.bodysite_spinemet as v where ($this = '10') -> res.bodySite = cc('http://snomed.info/sct', '731652003') "R-102-10";
+  src.bodysite_spinemet as v where ($this = '11') -> res.bodySite = cc('http://snomed.info/sct', '731656000') "R-102-11";
+  src.bodysite_spinemet as v where ($this = '12') -> res.bodySite = cc('http://snomed.info/sct', '731662005') "R-102-12";
+  src.bodysite_spinemet as v where ($this = '13') -> res.bodySite = cc('http://snomed.info/sct', '731695004') "R-102-13";
+  src.bodysite_spinemet as v where ($this = '14') -> res.bodySite = cc('http://snomed.info/sct', '731657009') "R-102-14";
+  src.bodysite_spinemet as v where ($this = '15') -> res.bodySite = cc('http://snomed.info/sct', '731669001') "R-102-15";
+  src.bodysite_spinemet as v where ($this = '16') -> res.bodySite = cc('http://snomed.info/sct', '731655001') "R-102-16";
+  src.bodysite_spinemet as v where ($this = '17') -> res.bodySite = cc('http://snomed.info/sct', '731680001') "R-102-17";
+  src.encounter_spinediagnosis as v -> res.onset = create('string') as x, x.value = v "R-103";
+}

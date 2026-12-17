@@ -6,7 +6,7 @@ J=${VALIDATOR:?set VALIDATOR to the path of validator_cli.jar}; ok=0; ko=0
 # TypeScript normalizer (tooling/golden/normalize-ts.mjs). Same command line, output and messages.
 NORMALIZE=${NORMALIZE:-node tools/normalize.mjs}
 [ -f tools/java/RunMap.class ] || javac -proc:none -cp "$J" tools/java/RunMap.java 2>&1 | grep -v JAVA_TOOL
-rm -f time-zone/test-data/bundle-*.json concatenation/test-data/bundle-*.json r5-visit/test-data/bundle-*.json metastra/test-data/*bundle*.json motu/test-data/bundle-*.json boolean-value-map/test-data/bundle-*.json mimic-iv-demo/test-data/bundle-*.json element-names/test-data/bundle-*.json type-combinations/test-data/bundle-*.json
+rm -f time-zone/test-data/bundle-*.json concatenation/test-data/bundle-*.json r5-visit/test-data/bundle-*.json metastra/test-data/*bundle*.json metastra-full/test-data/bundle-*.json motu/test-data/bundle-*.json boolean-value-map/test-data/bundle-*.json mimic-iv-demo/test-data/bundle-*.json element-names/test-data/bundle-*.json type-combinations/test-data/bundle-*.json
 run(){ # folder map input output expected_entries [external-refs]
   $NORMALIZE "$1/normalization-$2.json" "$1/test-data/$3.csv" > "$1/test-data/$3.normalized.json" 2>/dev/null
   # FHIR: the example's FHIR version (default 4.0.1; 5.0.0 for r5-visit, #78).
@@ -18,6 +18,11 @@ run(){ # folder map input output expected_entries [external-refs]
 }
 run metastra FirstOverview sample-row expected-bundle 6
 run metastra FirstOverview negative-row negative-bundle 1
+# The full FirstOverview (#278): the 100 variables of the dictionary, built by
+# tooling/golden/first-overview/build-project.mjs. The full row creates every one of the 36 roles;
+# the sparse row only the Patient and the Encounter.
+run metastra-full FirstOverview full-row bundle-full-row 36
+run metastra-full FirstOverview sparse-row bundle-sparse-row 2
 run motu MotuPatient MotuPatient bundle-MotuPatient 1
 run motu HospitalStay HospitalStay bundle-HospitalStay 1 external-refs
 run motu Fall Fall bundle-Fall 1 external-refs

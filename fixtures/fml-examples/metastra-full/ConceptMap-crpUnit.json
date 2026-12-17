@@ -1,0 +1,37 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "crpUnit",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/crpUnit",
+  "version": "0.1.0",
+  "name": "CrpUnit",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "mg/dL",
+          "target": [
+            {
+              "code": "mg/dL",
+              "equivalence": "equivalent",
+              "display": "mg/dL"
+            }
+          ]
+        },
+        {
+          "code": "2",
+          "display": "mg/L",
+          "target": [
+            {
+              "code": "mg/L",
+              "equivalence": "equivalent",
+              "display": "mg/L"
+            }
+          ]
+        }
+      ],
+      "target": "http://unitsofmeasure.org"
+    }
+  ]
+}

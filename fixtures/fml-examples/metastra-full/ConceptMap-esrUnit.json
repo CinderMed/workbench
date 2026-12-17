@@ -1,0 +1,26 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "esrUnit",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/esrUnit",
+  "version": "0.1.0",
+  "name": "EsrUnit",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "mm/h",
+          "target": [
+            {
+              "code": "mm/h",
+              "equivalence": "equivalent",
+              "display": "mm/h"
+            }
+          ]
+        }
+      ],
+      "target": "http://unitsofmeasure.org"
+    }
+  ]
+}

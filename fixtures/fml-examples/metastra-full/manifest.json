@@ -1,0 +1,326 @@
+{
+  "$schema": "../manifest.schema.json",
+  "formatVersion": "1.1.0",
+  "package": {
+    "name": "metastrafull-mapping",
+    "version": "0.1.0",
+    "createdAt": "2026-11-12T00:00:00Z",
+    "generator": {
+      "name": "cindermed",
+      "version": "0.0.0"
+    }
+  },
+  "project": {
+    "id": "prj_metastra_full",
+    "name": "MetastraFull",
+    "formatVersion": "1.6.0",
+    "file": "project.json"
+  },
+  "fhirVersion": "4.0.1",
+  "packages": [
+    {
+      "name": "hl7.fhir.r4.core",
+      "version": "4.0.1",
+      "sha256": "ebd7731df7d36b5b7d39d5fb6c9d77b44bb7fe5742f1a2e87f164738c3289d44"
+    }
+  ],
+  "output": {
+    "bundleType": "transaction",
+    "requestMethod": "PUT",
+    "fullUrlBase": "http://example.org/fhir/metastra-full"
+  },
+  "loadOrder": [
+    [
+      "FirstOverview"
+    ]
+  ],
+  "tables": [
+    {
+      "source": "FirstOverview",
+      "dependsOn": [],
+      "structureMap": {
+        "url": "http://example.org/fhir/metastra-full/StructureMap/FirstOverview",
+        "fml": "FirstOverview.map",
+        "json": "StructureMap-FirstOverview.json"
+      },
+      "logicalModel": {
+        "url": "http://example.org/fhir/metastra-full/StructureDefinition/FirstOverviewRow",
+        "file": "StructureDefinition-FirstOverviewRow.json"
+      },
+      "normalization": "normalization-FirstOverview.json",
+      "creates": [
+        "Patient[0] · patient",
+        "Encounter[0] · first visit",
+        "Observation[0] · axial pain",
+        "Observation[1] · haemoglobin",
+        "Condition[1] · osteoporosis",
+        "Procedure[0] · previous spinal surgery",
+        "Observation[3] · body measurements",
+        "Observation[4] · smoking",
+        "Observation[5] · alcohol",
+        "Observation[6] · recreational drugs",
+        "Condition[2] · osteopenia",
+        "Condition[3] · neurological bladder impairment",
+        "Condition[4] · neurological bowel impairment",
+        "Observation[2] · referred pain",
+        "Observation[7] · Karnofsky performance status",
+        "Observation[8] · ambulation",
+        "Observation[9] · ESR",
+        "Observation[10] · C-reactive protein",
+        "Observation[11] · haematocrit",
+        "Observation[12] · lymphocytes",
+        "Observation[13] · monocytes",
+        "Observation[14] · platelets",
+        "Observation[15] · neutrophils",
+        "Observation[16] · albumin",
+        "Observation[17] · total protein",
+        "Observation[18] · LDH",
+        "MedicationStatement[0] · corticosteroids",
+        "MedicationStatement[1] · NSAIDs",
+        "MedicationStatement[2] · narcotic pain medication",
+        "MedicationStatement[3] · epidural steroid injection",
+        "MedicationStatement[4] · muscle relaxant",
+        "MedicationStatement[5] · antidepressants",
+        "MedicationStatement[6] · neuroleptics",
+        "MedicationStatement[7] · bisphosphonates and bone drugs",
+        "Condition[0] · primary tumor",
+        "Condition[5] · spine metastasis"
+      ]
+    }
+  ],
+  "conceptMaps": [
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/administrativeGender",
+      "file": "ConceptMap-administrativeGender.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/alcoholUse",
+      "file": "ConceptMap-alcoholUse.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/ambulation",
+      "file": "ConceptMap-ambulation.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/cellCountUnit",
+      "file": "ConceptMap-cellCountUnit.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/crpUnit",
+      "file": "ConceptMap-crpUnit.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/esrUnit",
+      "file": "ConceptMap-esrUnit.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/hbUnit",
+      "file": "ConceptMap-hbUnit.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/hctUnit",
+      "file": "ConceptMap-hctUnit.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/ldhUnit",
+      "file": "ConceptMap-ldhUnit.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/leukocyteUnit",
+      "file": "ConceptMap-leukocyteUnit.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/medicationStatus",
+      "file": "ConceptMap-medicationStatus.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/osteoStatus",
+      "file": "ConceptMap-osteoStatus.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/painLevel",
+      "file": "ConceptMap-painLevel.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/primaryTumorSite",
+      "file": "ConceptMap-primaryTumorSite.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/proteinUnit",
+      "file": "ConceptMap-proteinUnit.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/recreationalDrugUse",
+      "file": "ConceptMap-recreationalDrugUse.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/smokingStatus",
+      "file": "ConceptMap-smokingStatus.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/spinalMetastasisReason",
+      "file": "ConceptMap-spinalMetastasisReason.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/spineLevel",
+      "file": "ConceptMap-spineLevel.json"
+    },
+    {
+      "url": "http://example.org/fhir/metastra-full/ConceptMap/spineMetastasisLevel",
+      "file": "ConceptMap-spineMetastasisLevel.json"
+    }
+  ],
+  "verification": {
+    "grammar": {
+      "source": "HL7/mapping-language-ig input/images/mapping.g4",
+      "commit": "8bb04b4",
+      "result": "passed"
+    },
+    "compile": {
+      "result": "skipped"
+    },
+    "checkedAt": "2026-11-12T00:00:00Z"
+  },
+  "files": [
+    {
+      "path": "project.json",
+      "sha256": "6fda348e61b6a98f1f8c9eb18dc8d94f80a35d361acf901bc3fe3783901c80a4",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "FirstOverview.map",
+      "sha256": "b47fda955c9a01373bdf992eaaabd105266ee2ca2d56b61076fde350f35e07ba",
+      "mediaType": "text/fhir-mapping"
+    },
+    {
+      "path": "StructureMap-FirstOverview.json",
+      "sha256": "e51b069202e0fc640ba0c6189b5cc59cffac7c2b24778baa43e65edbc45ddbce",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "StructureDefinition-FirstOverviewRow.json",
+      "sha256": "154548cd0d42d97f82eb02bf4e817acefab5cca4b0441e9bf64be8b8956648c5",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "normalization-FirstOverview.json",
+      "sha256": "c084548b44508e843ea5487fa59a222a1718ace1c1b5a7443357c99427d9497c",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "ConceptMap-administrativeGender.json",
+      "sha256": "7101bce89e695cb331af92810dccd2f4a9b1c340a5c77c11a83a335950f473ba",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-alcoholUse.json",
+      "sha256": "2801cca5b888cf2719b3ed0da78fa62ff67780a88f45350a193b529bd84f118f",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-ambulation.json",
+      "sha256": "a1d9165f59c784b59d21992a74cc0d47535a564565f74f341d0015ea1ec4894b",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-cellCountUnit.json",
+      "sha256": "cf47e92bdf13f6802dcb6f7e0a007c48a79b6f6ad2f380098f83e37585e40071",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-crpUnit.json",
+      "sha256": "a777c810c04dc62bce608a7f442b6cf9bc689c36b4d5b2c6822db4f11d0d53a7",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-esrUnit.json",
+      "sha256": "b2e52a2ab0982b5e0c7252d329567e01d20029627d37eb758e04bc47d69e1b90",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-hbUnit.json",
+      "sha256": "abf9e78c21b730a86bf49f223d6b7ab50ca6a02775a3a8cb20796212beadbec8",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-hctUnit.json",
+      "sha256": "aa9e4f2e3035d73b79c969f7476ffd75d5eb26dade21bc43b38bbc025252f54a",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-ldhUnit.json",
+      "sha256": "4106ba2584fd61a066df4903c55503ad40f6d166a25f51b69f72c1db8d2c54ff",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-leukocyteUnit.json",
+      "sha256": "b6e9b49dde695f291dc60b8f04a0ee202b716feec5d7696d54f61ef6f2b0b233",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-medicationStatus.json",
+      "sha256": "14ad06686f3f70b7800750d5b55c5135b6893108c0191a6ecd7566c8e8db8bf2",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-osteoStatus.json",
+      "sha256": "d67aec2aee18aace928362a729b4822d8c74120df1b4d2da6d3122be2cce84d2",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-painLevel.json",
+      "sha256": "8bcc31a7b5bb2fd55651b3d4946072ad02c2dd6a80c0f1c2cf94fd5904d3e23a",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-primaryTumorSite.json",
+      "sha256": "5737649ce82b4ff58ce1b48a062f8adb66f70a74e755b4e5daf0a35028aa880e",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-proteinUnit.json",
+      "sha256": "4a3e8fb8ec4da5b730ccc3c2101a18980ffb5ff0e3e02064a95652b29fc24b01",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-recreationalDrugUse.json",
+      "sha256": "269a5b5ac9c4cb90dfd3765c033e76a1bde0bdab4d81232d59166027111f8250",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-smokingStatus.json",
+      "sha256": "e0d94dc575cb70e9efca94219a66ba13ffe3a7f84e0bb9128fd98eb53afd4092",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-spinalMetastasisReason.json",
+      "sha256": "05a9c7a1cb16800f920ff4f0427d02f835c453902946e1eafd33d68d30bbc4a2",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-spineLevel.json",
+      "sha256": "374cf23509b31d17beba123401c55e9e57c395503e608219819d126709415fe1",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "ConceptMap-spineMetastasisLevel.json",
+      "sha256": "ce9783bab380e8de0c7151c2042311de24aa1504004e56b868bdc51b7c9781b9",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "schemas/mapping-project.schema.json",
+      "sha256": "15d2df312f0907fd896e426bee385f6c87fe13fd0ead613ce7db2e7494e5b3a7",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "schemas/normalization.schema.json",
+      "sha256": "03bdcfb188945eafc9726b351d316be7f56f8ea908c4d6ab0cd965bd7bb3ac4a",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "schemas/manifest.schema.json",
+      "sha256": "41e268d59e939b97e35db177c127791360d7cd7a12acef0fe377726125b1f43b",
+      "mediaType": "application/json"
+    }
+  ]
+}

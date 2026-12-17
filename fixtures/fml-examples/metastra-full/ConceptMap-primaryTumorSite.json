@@ -1,0 +1,155 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "primaryTumorSite",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/primaryTumorSite",
+  "version": "0.1.0",
+  "name": "PrimaryTumorSite",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "breast",
+          "target": [
+            {
+              "code": "254837009",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "2",
+          "display": "lungs",
+          "target": [
+            {
+              "code": "93880001",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "3",
+          "display": "prostate",
+          "target": [
+            {
+              "code": "41216001",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "4",
+          "display": "kidney",
+          "target": [
+            {
+              "code": "363518003",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "5",
+          "display": "myeloma",
+          "target": [
+            {
+              "code": "109989006",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "6",
+          "display": "lymphoma",
+          "target": [
+            {
+              "code": "385388004",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "7",
+          "display": "colorectal",
+          "target": [
+            {
+              "code": "1286877004",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "8",
+          "display": "tyroid",
+          "target": [
+            {
+              "code": "363478007",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "9",
+          "display": "melanoma",
+          "target": [
+            {
+              "code": "372244006",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "10",
+          "display": "ovarian/uterine",
+          "target": [
+            {
+              "code": "363443007",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "11",
+          "display": "liver",
+          "target": [
+            {
+              "code": "93870000",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "12",
+          "display": "bladder",
+          "target": [
+            {
+              "code": "399326009",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "-1",
+          "display": "unknown",
+          "target": [
+            {
+              "equivalence": "unmatched",
+              "comment": "absent: this value is treated as missing"
+            }
+          ]
+        },
+        {
+          "code": "-2",
+          "display": "other",
+          "target": [
+            {
+              "equivalence": "unmatched",
+              "comment": "absent: this value is treated as missing"
+            }
+          ]
+        }
+      ],
+      "target": "http://snomed.info/sct"
+    }
+  ]
+}

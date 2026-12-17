@@ -13,6 +13,10 @@ verification prototypes, not the final generator, which will be written in TypeS
   - `fml-print.ts` — deterministic printer (reference prototype)
   - `example-hospitalstay.ts` — tree of the MOTU HospitalStay map; printed, it is exactly `motu/HospitalStay.map`
 - `metastra/` — 1 table (FirstOverview), 6 roles, 11 variables
+- `metastra-full/` — the full FirstOverview (#278): 100 variables imported from the dictionary, 61 mapped to 36 roles,
+  39 excluded or not mappable with the reason in their review comment; built by
+  `tooling/golden/first-overview/build-project.mjs` from the dictionary import, two synthetic rows (all roles, and
+  only the Patient and the Encounter)
 - `motu/` — 3 linked tables (MotuPatient, HospitalStay, Fall), references across tables
 - `boolean-value-map/` — 1 table (Visit): an Italian yes/no column (`Sì`/`No`) is categorical, with a value map to
   boolean on `Observation.valueBoolean`. `Visit.map` is printed from the syntax tree in

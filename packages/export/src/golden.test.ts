@@ -14,6 +14,8 @@ import manifestSchemaText from "../../../fixtures/fml-examples/manifest.schema.j
 import projectSchemaText from "../../../fixtures/fml-examples/mapping-project.schema.json?raw";
 import metastraManifest from "../../../fixtures/fml-examples/metastra/manifest.json?raw";
 import metastraProject from "../../../fixtures/fml-examples/metastra/project.json?raw";
+import metastraFullManifest from "../../../fixtures/fml-examples/metastra-full/manifest.json?raw";
+import metastraFullProject from "../../../fixtures/fml-examples/metastra-full/project.json?raw";
 import mimicManifest from "../../../fixtures/fml-examples/mimic-iv-demo/manifest.json?raw";
 import mimicProject from "../../../fixtures/fml-examples/mimic-iv-demo/project.json?raw";
 import motuManifest from "../../../fixtures/fml-examples/motu/manifest.json?raw";
@@ -53,6 +55,7 @@ const schemas: Record<string, string> = {
 
 describe.each([
   ["metastra", metastraProject, metastraManifest],
+  ["metastra-full", metastraFullProject, metastraFullManifest],
   ["motu", motuProject, motuManifest],
   ["boolean-value-map", visitProject, visitManifest],
   ["mimic-iv-demo", mimicProject, mimicManifest],

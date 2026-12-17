@@ -1,0 +1,55 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "medicationStatus",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/medicationStatus",
+  "version": "0.1.0",
+  "name": "MedicationStatus",
+  "status": "draft",
+  "description": "Use of a drug class: yes (for bisphosphonates 'yes - currently'), previously, no, unknown.",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "yes",
+          "target": [
+            {
+              "code": "active",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "2",
+          "display": "previously",
+          "target": [
+            {
+              "code": "completed",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "0",
+          "display": "no",
+          "target": [
+            {
+              "code": "not-taken",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "-1",
+          "display": "unknown",
+          "target": [
+            {
+              "code": "unknown",
+              "equivalence": "equivalent"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

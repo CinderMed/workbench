@@ -1,0 +1,1416 @@
+{
+  "$schema": "../normalization.schema.json",
+  "formatVersion": "1.3.0",
+  "source": "FirstOverview",
+  "logicalModel": "http://example.org/fhir/metastra-full/StructureDefinition/FirstOverviewRow",
+  "input": {
+    "format": "csv",
+    "delimiter": ",",
+    "encoding": "utf-8",
+    "headerRow": 1
+  },
+  "onInvalidValue": "report-drop",
+  "columns": [
+    {
+      "name": "record_id",
+      "sourceName": "record_id",
+      "type": "string"
+    },
+    {
+      "name": "patient_id",
+      "sourceName": "patient_id",
+      "type": "string"
+    },
+    {
+      "name": "encounter_fo",
+      "sourceName": "encounter_fo",
+      "type": "date",
+      "dateFormat": "dd/MM/yyyy"
+    },
+    {
+      "name": "proc_surg_yn",
+      "sourceName": "proc_surg_yn",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0"
+      ]
+    },
+    {
+      "name": "encounter_proc_surg",
+      "sourceName": "encounter_proc_surg",
+      "type": "date",
+      "dateFormat": "dd/MM/yyyy"
+    },
+    {
+      "name": "proc_reason_metspinetum",
+      "sourceName": "proc_reason_metspinetum",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0"
+      ]
+    },
+    {
+      "name": "proc_surg_loc",
+      "sourceName": "proc_surg_loc",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24"
+      ],
+      "multiValue": {
+        "separator": ","
+      }
+    },
+    {
+      "name": "patient_gender",
+      "sourceName": "patient_gender",
+      "type": "string",
+      "allowedValues": [
+        "Female",
+        "Male"
+      ]
+    },
+    {
+      "name": "patient_birthdate",
+      "sourceName": "patient_birthdate",
+      "type": "date",
+      "dateFormat": "dd/MM/yyyy"
+    },
+    {
+      "name": "obs_pt_weight",
+      "sourceName": "obs_pt_weight",
+      "type": "decimal",
+      "missingValues": [
+        "NA"
+      ]
+    },
+    {
+      "name": "obs_pt_height",
+      "sourceName": "obs_pt_height",
+      "type": "decimal",
+      "missingValues": [
+        "NA"
+      ]
+    },
+    {
+      "name": "obs_pt_bmi",
+      "sourceName": "obs_pt_bmi",
+      "type": "decimal"
+    },
+    {
+      "name": "obs_pt_smoking",
+      "sourceName": "obs_pt_smoking",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "3",
+        "-1"
+      ]
+    },
+    {
+      "name": "obs_pt_alcohol",
+      "sourceName": "obs_pt_alcohol",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "3",
+        "-1"
+      ]
+    },
+    {
+      "name": "obs_pt_drugs",
+      "sourceName": "obs_pt_drugs",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "charlson_calculated",
+      "sourceName": "charlson_calculated",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0"
+      ]
+    },
+    {
+      "name": "charlson_value",
+      "sourceName": "charlson_value",
+      "type": "decimal"
+    },
+    {
+      "name": "quest_charlson_mci",
+      "sourceName": "quest_charlson_mci",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_chf",
+      "sourceName": "quest_charlson_chf",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_pvd",
+      "sourceName": "quest_charlson_pvd",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_cva",
+      "sourceName": "quest_charlson_cva",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_dementia",
+      "sourceName": "quest_charlson_dementia",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_copd",
+      "sourceName": "quest_charlson_copd",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_ctd",
+      "sourceName": "quest_charlson_ctd",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_pud",
+      "sourceName": "quest_charlson_pud",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_liverd",
+      "sourceName": "quest_charlson_liverd",
+      "type": "string",
+      "allowedValues": [
+        "0",
+        "1",
+        "3",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_diabm",
+      "sourceName": "quest_charlson_diabm",
+      "type": "string",
+      "allowedValues": [
+        "0",
+        "1",
+        "2",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_hemiplegia",
+      "sourceName": "quest_charlson_hemiplegia",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_ckd",
+      "sourceName": "quest_charlson_ckd",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_solidtumor",
+      "sourceName": "quest_charlson_solidtumor",
+      "type": "string",
+      "allowedValues": [
+        "0",
+        "2",
+        "6",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_leukemia",
+      "sourceName": "quest_charlson_leukemia",
+      "type": "string",
+      "allowedValues": [
+        "2",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_lymphoma",
+      "sourceName": "quest_charlson_lymphoma",
+      "type": "string",
+      "allowedValues": [
+        "2",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_aids",
+      "sourceName": "quest_charlson_aids",
+      "type": "string",
+      "allowedValues": [
+        "6",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_charlson_globscore",
+      "sourceName": "quest_charlson_globscore",
+      "type": "integer",
+      "missingValues": [
+        "NA"
+      ]
+    },
+    {
+      "name": "dexa_intervals",
+      "sourceName": "dexa_intervals",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "3",
+        "-1"
+      ]
+    },
+    {
+      "name": "cond_osteoporosis_yn",
+      "sourceName": "cond_osteoporosis_yn",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "cond_osteopenia_yn",
+      "sourceName": "cond_osteopenia_yn",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "obs_pain_type",
+      "sourceName": "obs_pain_type",
+      "type": "string",
+      "allowedValues": [
+        "0",
+        "1",
+        "2",
+        "-1"
+      ]
+    },
+    {
+      "name": "obs_pain_axial_intervals",
+      "sourceName": "obs_pain_axial_intervals",
+      "type": "string",
+      "allowedValues": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "-1"
+      ]
+    },
+    {
+      "name": "obs_pain_axial_nrs",
+      "sourceName": "obs_pain_axial_nrs",
+      "type": "integer"
+    },
+    {
+      "name": "obs_pain_axial_vas",
+      "sourceName": "obs_pain_axial_vas",
+      "type": "integer"
+    },
+    {
+      "name": "obs_pain_referred_intervals",
+      "sourceName": "obs_pain_referred_intervals",
+      "type": "string",
+      "allowedValues": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "-1"
+      ]
+    },
+    {
+      "name": "obs_pain_referred_nrs",
+      "sourceName": "obs_pain_referred_nrs",
+      "type": "integer"
+    },
+    {
+      "name": "obs_pain_referred_vas",
+      "sourceName": "obs_pain_referred_vas",
+      "type": "integer"
+    },
+    {
+      "name": "quest_frankel",
+      "sourceName": "quest_frankel",
+      "type": "string",
+      "allowedValues": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "-1"
+      ]
+    },
+    {
+      "name": "cond_neurobladder_imp_yn",
+      "sourceName": "cond_neurobladder_imp_yn",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "cond_neurobowel_imp_yn",
+      "sourceName": "cond_neurobowel_imp_yn",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "karn",
+      "sourceName": "karn",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "-1"
+      ]
+    },
+    {
+      "name": "quest_kps",
+      "sourceName": "quest_kps ",
+      "type": "integer"
+    },
+    {
+      "name": "quest_kps_intervals",
+      "sourceName": "quest_kps_intervals",
+      "type": "string",
+      "allowedValues": [
+        "0",
+        "40",
+        "70",
+        "100"
+      ]
+    },
+    {
+      "name": "cond_ambulation",
+      "sourceName": "cond_ambulation",
+      "type": "string",
+      "allowedValues": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "-1"
+      ]
+    },
+    {
+      "name": "obs_bloodt_yn",
+      "sourceName": "obs_bloodt_yn",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0"
+      ]
+    },
+    {
+      "name": "obs_bloodt_hb",
+      "sourceName": "obs_bloodt_hb",
+      "type": "decimal"
+    },
+    {
+      "name": "obs_bloodt_hb_spec",
+      "sourceName": "obs_bloodt_hb_spec",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "name": "obs_bloodt_esr",
+      "sourceName": "obs_bloodt_esr",
+      "type": "decimal"
+    },
+    {
+      "name": "obs_bloodt_esr_spec",
+      "sourceName": "obs_bloodt_esr_spec",
+      "type": "string",
+      "allowedValues": [
+        "1"
+      ]
+    },
+    {
+      "name": "obs_bloodt_crp",
+      "sourceName": "obs_bloodt_crp",
+      "type": "decimal"
+    },
+    {
+      "name": "obs_bloodt_crp_spec",
+      "sourceName": "obs_bloodt_crp_spec",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "name": "obs_bloodt_hct",
+      "sourceName": "obs_bloodt_hct",
+      "type": "decimal"
+    },
+    {
+      "name": "obs_bloodt_hct_spec",
+      "sourceName": "obs_bloodt_hct_spec",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "name": "obs_bloodt_lymphocytes",
+      "sourceName": "obs_bloodt_lymphocytes",
+      "type": "decimal"
+    },
+    {
+      "name": "obs_bloodt_lymphocites_spec",
+      "sourceName": "obs_bloodt_lymphocites_spec",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "name": "obs_bloodt_monocytes",
+      "sourceName": "obs_bloodt_monocytes",
+      "type": "decimal"
+    },
+    {
+      "name": "obs_bloodt_monocytes_spec",
+      "sourceName": "obs_bloodt_monocytes_spec",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "name": "obs_bloodt_plateletes",
+      "sourceName": "obs_bloodt_plateletes",
+      "type": "decimal"
+    },
+    {
+      "name": "obs_bloodt_plateletes_spec",
+      "sourceName": "obs_bloodt_plateletes_spec",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "name": "obs_bloodt_neutrophilis",
+      "sourceName": "obs_bloodt_neutrophilis",
+      "type": "decimal"
+    },
+    {
+      "name": "obs_bloodt_neutrophilis_spec",
+      "sourceName": "obs_bloodt_neutrophilis_spec",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "name": "obs_bloodt_albumin",
+      "sourceName": "obs_bloodt_albumin",
+      "type": "decimal"
+    },
+    {
+      "name": "obs_bloodt_albumin_spec",
+      "sourceName": "obs_bloodt_albumin_spec",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "name": "obs_bloodt_protein",
+      "sourceName": "obs_bloodt_protein",
+      "type": "decimal"
+    },
+    {
+      "name": "obs_bloodt_protein_spec",
+      "sourceName": "obs_bloodt_protein_spec",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "name": "obs_bloodt_ldh",
+      "sourceName": "obs_bloodt_ldh",
+      "type": "decimal"
+    },
+    {
+      "name": "obs_bloodt_lhd_spec",
+      "sourceName": "obs_bloodt_lhd_spec",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "name": "med_therapy_yn",
+      "sourceName": "med_therapy_yn",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "no",
+        "0"
+      ]
+    },
+    {
+      "name": "med_corticosteroids",
+      "sourceName": "med_corticosteroids",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "med_nsaids",
+      "sourceName": "med_nsaids",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "med_narcotic",
+      "sourceName": "med_narcotic",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "med_epiduralsteroidinj",
+      "sourceName": "med_epiduralsteroidinj",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "med_musclerelaxant",
+      "sourceName": "med_musclerelaxant",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "med_antidepressive",
+      "sourceName": "med_antidepressive",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "med_neuroleptics",
+      "sourceName": "med_neuroleptics",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "med_biphosphonates",
+      "sourceName": "med_biphosphonates",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "med_biphosphonates_spec",
+      "sourceName": "med_biphosphonates_spec",
+      "type": "string"
+    },
+    {
+      "name": "primary_tumor",
+      "sourceName": "primary_tumor",
+      "type": "string"
+    },
+    {
+      "name": "encounter_tumordiagnosis",
+      "sourceName": "encounter_tumordiagnosis",
+      "type": "decimal"
+    },
+    {
+      "name": "bodysite_primtumor",
+      "sourceName": "bodysite_primtumor",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "-1",
+        "-2"
+      ]
+    },
+    {
+      "name": "bodysite_primtumor_spec",
+      "sourceName": "bodysite_primtumor_spec",
+      "type": "string"
+    },
+    {
+      "name": "primtumor_subtype",
+      "sourceName": "primtumor_subtype",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "-1",
+        "9",
+        "-2"
+      ],
+      "multiValue": {
+        "separator": ","
+      }
+    },
+    {
+      "name": "primtumor_subtype_spec",
+      "sourceName": "primtumor_subtype_spec",
+      "type": "string"
+    },
+    {
+      "name": "primtumor_surgery_yno",
+      "sourceName": "primtumor_surgery_yno",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "primtumor_radsys",
+      "sourceName": "primtumor_radsys",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "3",
+        "-1"
+      ]
+    },
+    {
+      "name": "primtumor_prog_yn",
+      "sourceName": "primtumor_prog_yn",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "0",
+        "-1"
+      ]
+    },
+    {
+      "name": "obs_tumormarkers",
+      "sourceName": "obs_tumormarkers",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "-2"
+      ],
+      "multiValue": {
+        "separator": ","
+      }
+    },
+    {
+      "name": "obs_tumormarkers_spec",
+      "sourceName": "obs_tumormarkers_spec",
+      "type": "string"
+    },
+    {
+      "name": "bodysite_metastasis",
+      "sourceName": "bodysite_metastasis",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "-2"
+      ],
+      "multiValue": {
+        "separator": ","
+      }
+    },
+    {
+      "name": "bodysite_metastasis_spec",
+      "sourceName": "bodysite_metastasis_spec",
+      "type": "string"
+    },
+    {
+      "name": "encounter_spinediagnosis",
+      "sourceName": "encounter_spinediagnosis",
+      "type": "decimal"
+    },
+    {
+      "name": "spine_timing",
+      "sourceName": "spine_timing",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "name": "bodysite_spinemet",
+      "sourceName": "bodysite_spinemet",
+      "type": "string",
+      "allowedValues": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17"
+      ],
+      "multiValue": {
+        "separator": ","
+      }
+    }
+  ],
+  "ids": [
+    {
+      "field": "id_Patient0",
+      "literals": [
+        "pat"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Encounter0",
+      "literals": [
+        "enc"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation0",
+      "literals": [
+        "obs-pain-axial"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation1",
+      "literals": [
+        "obs-hb"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Condition1",
+      "literals": [
+        "cond-osteoporosis"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Procedure0",
+      "literals": [
+        "proc-spine-surgery"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation3",
+      "literals": [
+        "obs-measures"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation4",
+      "literals": [
+        "obs-smoking"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation5",
+      "literals": [
+        "obs-alcohol"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation6",
+      "literals": [
+        "obs-drugs"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Condition2",
+      "literals": [
+        "cond-osteopenia"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Condition3",
+      "literals": [
+        "cond-neurobladder"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Condition4",
+      "literals": [
+        "cond-neurobowel"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation2",
+      "literals": [
+        "obs-pain-referred"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation7",
+      "literals": [
+        "obs-kps"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation8",
+      "literals": [
+        "obs-ambulation"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation9",
+      "literals": [
+        "obs-esr"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation10",
+      "literals": [
+        "obs-crp"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation11",
+      "literals": [
+        "obs-hct"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation12",
+      "literals": [
+        "obs-lymphocytes"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation13",
+      "literals": [
+        "obs-monocytes"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation14",
+      "literals": [
+        "obs-platelets"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation15",
+      "literals": [
+        "obs-neutrophils"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation16",
+      "literals": [
+        "obs-albumin"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation17",
+      "literals": [
+        "obs-protein"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Observation18",
+      "literals": [
+        "obs-ldh"
+      ],
+      "columns": [
+        "patient_id",
+        "encounter_fo"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_MedicationStatement0",
+      "literals": [
+        "med-corticosteroids"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_MedicationStatement1",
+      "literals": [
+        "med-nsaids"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_MedicationStatement2",
+      "literals": [
+        "med-narcotic"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_MedicationStatement3",
+      "literals": [
+        "med-epidural"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_MedicationStatement4",
+      "literals": [
+        "med-musclerelaxant"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_MedicationStatement5",
+      "literals": [
+        "med-antidepressive"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_MedicationStatement6",
+      "literals": [
+        "med-neuroleptics"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_MedicationStatement7",
+      "literals": [
+        "med-biphosphonates"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Condition0",
+      "literals": [
+        "cond-primary-tumor"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    },
+    {
+      "field": "id_Condition5",
+      "literals": [
+        "cond-spine-metastasis"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    }
+  ],
+  "hash": {
+    "algorithm": "sha256"
+  }
+}

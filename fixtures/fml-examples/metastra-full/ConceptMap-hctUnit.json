@@ -1,0 +1,37 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "hctUnit",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/hctUnit",
+  "version": "0.1.0",
+  "name": "HctUnit",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "%",
+          "target": [
+            {
+              "code": "%",
+              "equivalence": "equivalent",
+              "display": "%"
+            }
+          ]
+        },
+        {
+          "code": "2",
+          "display": "L/L",
+          "target": [
+            {
+              "code": "L/L",
+              "equivalence": "equivalent",
+              "display": "L/L"
+            }
+          ]
+        }
+      ],
+      "target": "http://unitsofmeasure.org"
+    }
+  ]
+}

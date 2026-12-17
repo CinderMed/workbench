@@ -1,0 +1,35 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "spinalMetastasisReason",
+  "url": "http://example.org/fhir/metastra-full/ConceptMap/spinalMetastasisReason",
+  "version": "0.1.0",
+  "name": "SpinalMetastasisReason",
+  "status": "draft",
+  "group": [
+    {
+      "element": [
+        {
+          "code": "1",
+          "display": "yes",
+          "target": [
+            {
+              "code": "94602001",
+              "equivalence": "equivalent"
+            }
+          ]
+        },
+        {
+          "code": "0",
+          "display": "no",
+          "target": [
+            {
+              "equivalence": "unmatched",
+              "comment": "absent: this value is treated as missing"
+            }
+          ]
+        }
+      ],
+      "target": "http://snomed.info/sct"
+    }
+  ]
+}
