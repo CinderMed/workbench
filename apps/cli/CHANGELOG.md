@@ -1,5 +1,11 @@
 # @cindermed/cli
 
+## 0.6.3
+
+### Patch Changes
+
+- @cindermed/export@0.5.1
+
 ## 0.6.2
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @cindermed/web
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [0aec2df]
+  - @cindermed/fml@0.3.3
+
 ## 1.0.0
 
 ### Minor Changes

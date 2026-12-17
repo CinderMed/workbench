@@ -1,5 +1,12 @@
 # @cindermed/export
 
+## 0.5.1
+
+### Patch Changes
+
+- Updated dependencies [0aec2df]
+  - @cindermed/fml@0.3.3
+
 ## 0.5.0
 
 ### Minor Changes
