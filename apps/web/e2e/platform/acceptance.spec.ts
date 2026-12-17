@@ -159,9 +159,13 @@ test("login, a new project, the Metastra dictionary, three rows mapped and the F
   const tableRadio = await owner.getByRole("radio", { name: "FirstOverview" }).getAttribute("id");
   await owner.locator(`label[for="${tableRadio ?? ""}"]`).click();
   await expect(owner.getByRole("radio", { name: "FirstOverview" })).toBeChecked();
+  // The grid groups the lines by section and draws only those in view: the Section filter
+  // brings each column's line in.
+  const section = owner.getByLabel("Section", { exact: true });
+  await section.selectOption({ label: "No section" });
   await mapColumn(owner, "patient_id", "Patient[0] · patient", "identifier.value");
   await mapColumn(owner, "encounter_fo", "Encounter[0] · first visit", "period.start");
-  await owner.getByLabel("Section", { exact: true }).selectOption({ label: "Demographic data" });
+  await section.selectOption({ label: "Demographic data" });
   await mapColumn(owner, "patient_birthdate", "Patient[0] · patient", "birthDate");
 
   // The export: no errors, the FML verified, the package downloaded.
