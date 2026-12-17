@@ -2,6 +2,6 @@
   "resourceType": "http://example.org/fhir/quote-in-values/StructureDefinition/PatientRow",
   "patient_id": "P-001",
   "regione": "Valle d'Aosta",
-  "lingua_madre": "Francese",
+  "sesso": "Femmina",
   "id_Patient0": "pat-e2505a26bb5ff0304b7ecf81"
 }

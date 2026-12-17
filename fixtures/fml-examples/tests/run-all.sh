@@ -89,16 +89,16 @@ echo "MIMIC-IV demo merged (order Patients → Admissions → Labevents): $mm"
 echo "$mm" | grep -q "0 errors" && ok=$((ok+1)) || ko=$((ko+1))
 # A value with an apostrophe (#204): compared in base64, because the engine loses the escape of a
 # quote. In the creation condition (Valle d'Aosta: created; abroad: nothing) and in a value map
-# (Lingua d'oc → BCP-47 oc).
+# (Non l'ha dichiarato → gender unknown).
 run quote-in-values Patient patient-valle bundle-patient-valle 1
 run quote-in-values Patient patient-piemonte bundle-patient-piemonte 1
 run quote-in-values Patient patient-estero bundle-patient-estero 0
 q=$(python3 -c "
 import json
-v=lambda f:[c['language']['coding'][0]['code'] for e in json.load(open(f))['entry'] for c in e['resource'].get('communication',[])]
+v=lambda f:[e['resource'].get('gender') for e in json.load(open(f))['entry']]
 print(v('quote-in-values/test-data/bundle-patient-valle.json'), v('quote-in-values/test-data/bundle-patient-piemonte.json'))")
-if [ "$q" = "['fr'] ['oc']" ]; then ok=$((ok+1)); s=OK; else ko=$((ko+1)); s=FAILED; fi
-printf '%-8s %-12s %-22s Francese → %s, Lingua d'"'"'oc → %s\n' "$s" "quote" "base64 value map" "${q%% *}" "${q##* }"
+if [ "$q" = "['female'] ['unknown']" ]; then ok=$((ok+1)); s=OK; else ko=$((ko+1)); s=FAILED; fi
+printf '%-8s %-12s %-22s Femmina → %s, Non l'"'"'ha dichiarato → %s\n' "$s" "quote" "base64 value map" "${q%% *}" "${q##* }"
 # Concatenation (#98): columns joined in order, empty ones skipped; an all-empty row writes nothing.
 # A separator with a quote is written in base64 (the engine loses the escape of a quote).
 run concatenation Visit visit-full bundle-visit-full 2

@@ -17,8 +17,8 @@ group Patient(source src : PatientRow, target bundle : Bundle) {
 
 group Patient0(source src : PatientRow, target res : Patient) {
   src.patient_id as v -> res.identifier as p, p.value = v "R-001";
-  // R-002: value map language (one rule per value; ConceptMap exported separately)
-  src.lingua_madre as v where ($this = 'Italiano') -> res.communication as p, p.language = cc('urn:ietf:bcp:47', 'it', 'Italian') "R-002-Italiano";
-  src.lingua_madre as v where ($this = 'Francese') -> res.communication as p, p.language = cc('urn:ietf:bcp:47', 'fr', 'French') "R-002-Francese";
-  src.lingua_madre as v where ($this.encode('base64') = 'TGluZ3VhIGQnb2M=') -> res.communication as p, p.language = cc('urn:ietf:bcp:47', 'oc', 'Occitan') "R-002-Lingua-d-oc";
+  // R-002: value map sex (one rule per value; ConceptMap exported separately)
+  src.sesso as v where ($this = 'Maschio') -> res.gender = 'male' "R-002-Maschio";
+  src.sesso as v where ($this = 'Femmina') -> res.gender = 'female' "R-002-Femmina";
+  src.sesso as v where ($this.encode('base64') = 'Tm9uIGwnaGEgZGljaGlhcmF0bw==') -> res.gender = 'unknown' "R-002-Non-l-ha-dichiarato";
 }

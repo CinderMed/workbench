@@ -2,6 +2,6 @@
   "resourceType": "http://example.org/fhir/quote-in-values/StructureDefinition/PatientRow",
   "patient_id": "P-002",
   "regione": "Piemonte",
-  "lingua_madre": "Lingua d'oc",
+  "sesso": "Non l'ha dichiarato",
   "id_Patient0": "pat-f1e9457858515eb756b1cc98"
 }

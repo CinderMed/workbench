@@ -9,15 +9,7 @@
       "identifier" : [{
         "value" : "P-002"
       }],
-      "communication" : [{
-        "language" : {
-          "coding" : [{
-            "system" : "urn:ietf:bcp:47",
-            "code" : "oc",
-            "display" : "Occitan"
-          }]
-        }
-      }]
+      "gender" : "unknown"
     },
     "request" : {
       "method" : "PUT",

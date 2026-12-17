@@ -1,2 +1,2 @@
-patient_id,regione,lingua_madre
-P-003,Estero,Italiano
+patient_id,regione,sesso
+P-003,Estero,Maschio

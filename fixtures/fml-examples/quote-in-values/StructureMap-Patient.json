@@ -3,7 +3,7 @@
   "id": "Patient",
   "text": {
     "status": "additional",
-    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><pre>map &quot;http://example.org/fhir/quote-in-values/StructureMap/Patient&quot; = `Patient`\n\nuses &quot;http://example.org/fhir/quote-in-values/StructureDefinition/PatientRow&quot; alias PatientRow as source\nuses &quot;http://hl7.org/fhir/StructureDefinition/Bundle&quot; alias Bundle as target\nuses &quot;http://hl7.org/fhir/StructureDefinition/Patient&quot; alias Patient as target\n\n// Main group: one transaction Bundle per normalized record.\n// Each role becomes an entry with PUT on its deterministic id (computed by the normalization).\ngroup Patient(source src : PatientRow, target bundle : Bundle) {\n  src -&gt; bundle.type = 'transaction' &quot;bundle-type&quot;;\n  // Patient[0] · patient — created when: regione in {'Piemonte', 'Valle d'Aosta'}\n  src where ($this.id_Patient0.exists() and $this.regione.where($this = 'Piemonte' or $this.encode('base64') = 'VmFsbGUgZCdBb3N0YQ==').exists()) -&gt; bundle.entry as e, e.resource = create('Patient') as res, e.request as req then {\n    src.id_Patient0 as i -&gt; res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Patient/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/quote-in-values/Patient/' + $this) &quot;Patient0-id&quot;;\n    src then Patient0(src, res) &quot;Patient0-body&quot;;\n  } &quot;Patient0&quot;;\n}\n\ngroup Patient0(source src : PatientRow, target res : Patient) {\n  src.patient_id as v -&gt; res.identifier as p, p.value = v &quot;R-001&quot;;\n  // R-002: value map language (one rule per value; ConceptMap exported separately)\n  src.lingua_madre as v where ($this = 'Italiano') -&gt; res.communication as p, p.language = cc('urn:ietf:bcp:47', 'it', 'Italian') &quot;R-002-Italiano&quot;;\n  src.lingua_madre as v where ($this = 'Francese') -&gt; res.communication as p, p.language = cc('urn:ietf:bcp:47', 'fr', 'French') &quot;R-002-Francese&quot;;\n  src.lingua_madre as v where ($this.encode('base64') = 'TGluZ3VhIGQnb2M=') -&gt; res.communication as p, p.language = cc('urn:ietf:bcp:47', 'oc', 'Occitan') &quot;R-002-Lingua-d-oc&quot;;\n}\n</pre></div>"
+    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><pre>map &quot;http://example.org/fhir/quote-in-values/StructureMap/Patient&quot; = `Patient`\n\nuses &quot;http://example.org/fhir/quote-in-values/StructureDefinition/PatientRow&quot; alias PatientRow as source\nuses &quot;http://hl7.org/fhir/StructureDefinition/Bundle&quot; alias Bundle as target\nuses &quot;http://hl7.org/fhir/StructureDefinition/Patient&quot; alias Patient as target\n\n// Main group: one transaction Bundle per normalized record.\n// Each role becomes an entry with PUT on its deterministic id (computed by the normalization).\ngroup Patient(source src : PatientRow, target bundle : Bundle) {\n  src -&gt; bundle.type = 'transaction' &quot;bundle-type&quot;;\n  // Patient[0] · patient — created when: regione in {'Piemonte', 'Valle d'Aosta'}\n  src where ($this.id_Patient0.exists() and $this.regione.where($this = 'Piemonte' or $this.encode('base64') = 'VmFsbGUgZCdBb3N0YQ==').exists()) -&gt; bundle.entry as e, e.resource = create('Patient') as res, e.request as req then {\n    src.id_Patient0 as i -&gt; res.id = i, req.method = 'PUT', req.url = evaluate(i, 'Patient/' + $this), e.fullUrl = evaluate(i, 'http://example.org/fhir/quote-in-values/Patient/' + $this) &quot;Patient0-id&quot;;\n    src then Patient0(src, res) &quot;Patient0-body&quot;;\n  } &quot;Patient0&quot;;\n}\n\ngroup Patient0(source src : PatientRow, target res : Patient) {\n  src.patient_id as v -&gt; res.identifier as p, p.value = v &quot;R-001&quot;;\n  // R-002: value map sex (one rule per value; ConceptMap exported separately)\n  src.sesso as v where ($this = 'Maschio') -&gt; res.gender = 'male' &quot;R-002-Maschio&quot;;\n  src.sesso as v where ($this = 'Femmina') -&gt; res.gender = 'female' &quot;R-002-Femmina&quot;;\n  src.sesso as v where ($this.encode('base64') = 'Tm9uIGwnaGEgZGljaGlhcmF0bw==') -&gt; res.gender = 'unknown' &quot;R-002-Non-l-ha-dichiarato&quot;;\n}\n</pre></div>"
   },
   "url": "http://example.org/fhir/quote-in-values/StructureMap/Patient",
   "name": "Patient",
@@ -227,108 +227,72 @@
           ]
         },
         {
-          "name": "R-002-Italiano",
+          "name": "R-002-Maschio",
           "source": [
             {
               "context": "src",
-              "element": "lingua_madre",
+              "element": "sesso",
               "variable": "v",
-              "condition": "($this = 'Italiano')"
+              "condition": "($this = 'Maschio')"
             }
           ],
           "target": [
             {
               "context": "res",
               "contextType": "variable",
-              "element": "communication",
-              "variable": "p"
-            },
-            {
-              "context": "p",
-              "contextType": "variable",
-              "element": "language",
-              "transform": "cc",
+              "element": "gender",
+              "transform": "copy",
               "parameter": [
                 {
-                  "valueString": "urn:ietf:bcp:47"
-                },
-                {
-                  "valueString": "it"
-                },
-                {
-                  "valueString": "Italian"
+                  "valueString": "male"
                 }
               ]
             }
           ]
         },
         {
-          "name": "R-002-Francese",
+          "name": "R-002-Femmina",
           "source": [
             {
               "context": "src",
-              "element": "lingua_madre",
+              "element": "sesso",
               "variable": "v",
-              "condition": "($this = 'Francese')"
+              "condition": "($this = 'Femmina')"
             }
           ],
           "target": [
             {
               "context": "res",
               "contextType": "variable",
-              "element": "communication",
-              "variable": "p"
-            },
-            {
-              "context": "p",
-              "contextType": "variable",
-              "element": "language",
-              "transform": "cc",
+              "element": "gender",
+              "transform": "copy",
               "parameter": [
                 {
-                  "valueString": "urn:ietf:bcp:47"
-                },
-                {
-                  "valueString": "fr"
-                },
-                {
-                  "valueString": "French"
+                  "valueString": "female"
                 }
               ]
             }
           ]
         },
         {
-          "name": "R-002-Lingua-d-oc",
+          "name": "R-002-Non-l-ha-dichiarato",
           "source": [
             {
               "context": "src",
-              "element": "lingua_madre",
+              "element": "sesso",
               "variable": "v",
-              "condition": "($this.encode('base64') = 'TGluZ3VhIGQnb2M=')"
+              "condition": "($this.encode('base64') = 'Tm9uIGwnaGEgZGljaGlhcmF0bw==')"
             }
           ],
           "target": [
             {
               "context": "res",
               "contextType": "variable",
-              "element": "communication",
-              "variable": "p"
-            },
-            {
-              "context": "p",
-              "contextType": "variable",
-              "element": "language",
-              "transform": "cc",
+              "element": "gender",
+              "transform": "copy",
               "parameter": [
                 {
-                  "valueString": "urn:ietf:bcp:47"
-                },
-                {
-                  "valueString": "oc"
-                },
-                {
-                  "valueString": "Occitan"
+                  "valueString": "unknown"
                 }
               ]
             }

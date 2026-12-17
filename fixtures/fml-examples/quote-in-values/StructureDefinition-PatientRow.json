@@ -63,14 +63,14 @@
         ]
       },
       {
-        "id": "PatientRow.lingua_madre",
-        "path": "PatientRow.lingua_madre",
-        "short": "Lingua madre",
-        "definition": "Mother tongue, written in Italian.",
+        "id": "PatientRow.sesso",
+        "path": "PatientRow.sesso",
+        "short": "Sesso",
+        "definition": "Administrative sex, answered in Italian.",
         "min": 0,
         "max": "1",
         "base": {
-          "path": "PatientRow.lingua_madre",
+          "path": "PatientRow.sesso",
           "min": 0,
           "max": "1"
         },
@@ -151,14 +151,14 @@
         ]
       },
       {
-        "id": "PatientRow.lingua_madre",
-        "path": "PatientRow.lingua_madre",
-        "short": "Lingua madre",
-        "definition": "Mother tongue, written in Italian.",
+        "id": "PatientRow.sesso",
+        "path": "PatientRow.sesso",
+        "short": "Sesso",
+        "definition": "Administrative sex, answered in Italian.",
         "min": 0,
         "max": "1",
         "base": {
-          "path": "PatientRow.lingua_madre",
+          "path": "PatientRow.sesso",
           "min": 0,
           "max": "1"
         },

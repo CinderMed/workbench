@@ -1,2 +1,2 @@
-patient_id,regione,lingua_madre
-P-001,Valle d'Aosta,Francese
+patient_id,regione,sesso
+P-001,Valle d'Aosta,Femmina

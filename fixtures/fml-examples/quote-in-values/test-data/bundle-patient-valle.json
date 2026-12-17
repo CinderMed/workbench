@@ -9,15 +9,7 @@
       "identifier" : [{
         "value" : "P-001"
       }],
-      "communication" : [{
-        "language" : {
-          "coding" : [{
-            "system" : "urn:ietf:bcp:47",
-            "code" : "fr",
-            "display" : "French"
-          }]
-        }
-      }]
+      "gender" : "female"
     },
     "request" : {
       "method" : "PUT",

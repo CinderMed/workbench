@@ -55,8 +55,8 @@
   ],
   "conceptMaps": [
     {
-      "url": "http://example.org/fhir/quote-in-values/ConceptMap/language",
-      "file": "ConceptMap-language.json"
+      "url": "http://example.org/fhir/quote-in-values/ConceptMap/sex",
+      "file": "ConceptMap-sex.json"
     }
   ],
   "verification": {
@@ -73,32 +73,32 @@
   "files": [
     {
       "path": "project.json",
-      "sha256": "2ff9a9653bd804101ab95742a81a6d6f5c0cae8c57e7a739a629a5c956103a23",
+      "sha256": "8b15d5939c024a337905a3485a963b39cb187ef2169527eb48cdd889f1d2e58f",
       "mediaType": "application/json"
     },
     {
       "path": "Patient.map",
-      "sha256": "71f2d9426ff609517ba1441c774e361aa66f4f9d3e0431c5445b269f44f88bbb",
+      "sha256": "a28bb0a86e8d5ef4ad6210bd5f4012f810d9ad41517495d3a509919570f10825",
       "mediaType": "text/fhir-mapping"
     },
     {
       "path": "StructureMap-Patient.json",
-      "sha256": "ccd91a33c0ebc142235da24ecc2cbcf4ea1ca7e7ade20d3f7e40b4d029e58794",
+      "sha256": "d6481e52dd7adb8e892c590ca706291bc652657b39c79f3ec9c5ff6e1864ddab",
       "mediaType": "application/fhir+json"
     },
     {
       "path": "StructureDefinition-PatientRow.json",
-      "sha256": "bca68b6c87f85a583b75f042545d0f2845f89103c0e10fd692147b47e3fbf4e1",
+      "sha256": "4c4fd923d4d532e80f6c888851f77935a1f27a17884fb680978a7d2ef7ce841c",
       "mediaType": "application/fhir+json"
     },
     {
       "path": "normalization-Patient.json",
-      "sha256": "a63b31c75983d8371a0b3cefe7a89c64d0aaed02daf66bb884a2b7386e61d327",
+      "sha256": "066ebc520b0d35752a4e47a594eceab23ddb2fab48a17d26303d93c7a8adae3c",
       "mediaType": "application/json"
     },
     {
-      "path": "ConceptMap-language.json",
-      "sha256": "2e76507df2f2076fd1bc2e368fb9d949c2c0d5ff6138739139feecf618b17bbd",
+      "path": "ConceptMap-sex.json",
+      "sha256": "64fdd0d52bf1bea603870c19767dab56607a55b629a7bbd4bd218a40e8a64729",
       "mediaType": "application/fhir+json"
     },
     {
