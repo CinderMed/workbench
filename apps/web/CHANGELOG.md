@@ -1,5 +1,17 @@
 # @cindermed/web
 
+## 1.0.0
+
+### Minor Changes
+
+- e8087ff: Export page (#277): an Export tab in the signed-in app with the server's full validation (each finding opens its cell in the grid), FML verification with an optional package version, and downloads of the FML package (blocked while the project has errors), the mapping table as CSV (comma, semicolon or tab) or Excel, and the project file. Viewers see the validation only.
+- b089327: FML view (G6, #49): the export result gives, for each map, the rule and mapping row of every line; `POST /projects/{p}/verify` returns them with the FML to owners and engineers; the Export tab shows the generated map of each table, read only and highlighted, where each row's code shows the row in the grid, and a row's details open its rules in the FML view.
+
+### Patch Changes
+
+- Updated dependencies [264b19c]
+  - @cindermed/normalizer@0.2.3
+
 ## 0.9.0
 
 ### Minor Changes
