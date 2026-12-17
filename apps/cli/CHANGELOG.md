@@ -1,5 +1,14 @@
 # @cindermed/cli
 
+## 0.6.2
+
+### Patch Changes
+
+- Updated dependencies [b089327]
+- Updated dependencies [264b19c]
+  - @cindermed/export@0.5.0
+  - @cindermed/normalizer@0.2.3
+
 ## 0.6.1
 
 ### Patch Changes
