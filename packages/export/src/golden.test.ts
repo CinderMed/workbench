@@ -23,6 +23,8 @@ import motuProject from "../../../fixtures/fml-examples/motu/project.json?raw";
 import normalizationSchemaText from "../../../fixtures/fml-examples/normalization.schema.json?raw";
 import concatManifest from "../../../fixtures/fml-examples/concatenation/manifest.json?raw";
 import concatProject from "../../../fixtures/fml-examples/concatenation/project.json?raw";
+import quoteManifest from "../../../fixtures/fml-examples/quote-in-values/manifest.json?raw";
+import quoteProject from "../../../fixtures/fml-examples/quote-in-values/project.json?raw";
 import zoneManifest from "../../../fixtures/fml-examples/time-zone/manifest.json?raw";
 import zoneProject from "../../../fixtures/fml-examples/time-zone/project.json?raw";
 import { cleanProject, exportPackage } from "./index.js";
@@ -63,6 +65,7 @@ describe.each([
   ["type-combinations", combosProject, combosManifest],
   ["concatenation", concatProject, concatManifest],
   ["time-zone", zoneProject, zoneManifest],
+  ["quote-in-values", quoteProject, quoteManifest],
   ["r5-visit", r5Project, r5Manifest],
 ])("export of %s", (folder, projectText, manifestText) => {
   const expected = JSON.parse(manifestText) as ExportManifest;

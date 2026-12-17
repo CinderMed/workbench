@@ -1,0 +1,7 @@
+{
+  "resourceType": "http://example.org/fhir/quote-in-values/StructureDefinition/PatientRow",
+  "patient_id": "P-003",
+  "regione": "Estero",
+  "lingua_madre": "Italiano",
+  "id_Patient0": "pat-8e88677cc577742b1709c99f"
+}

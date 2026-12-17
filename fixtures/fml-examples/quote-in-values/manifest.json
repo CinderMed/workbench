@@ -1,0 +1,120 @@
+{
+  "$schema": "../manifest.schema.json",
+  "formatVersion": "1.1.0",
+  "package": {
+    "name": "quote in values-mapping",
+    "version": "0.1.0",
+    "createdAt": "2026-11-12T00:00:00Z",
+    "generator": {
+      "name": "cindermed",
+      "version": "0.0.0"
+    }
+  },
+  "project": {
+    "id": "prj_quote_in_values",
+    "name": "Quote in values",
+    "formatVersion": "1.6.0",
+    "file": "project.json"
+  },
+  "fhirVersion": "4.0.1",
+  "packages": [
+    {
+      "name": "hl7.fhir.r4.core",
+      "version": "4.0.1",
+      "sha256": "ebd7731df7d36b5b7d39d5fb6c9d77b44bb7fe5742f1a2e87f164738c3289d44"
+    }
+  ],
+  "output": {
+    "bundleType": "transaction",
+    "requestMethod": "PUT",
+    "fullUrlBase": "http://example.org/fhir/quote-in-values"
+  },
+  "loadOrder": [
+    [
+      "Patient"
+    ]
+  ],
+  "tables": [
+    {
+      "source": "Patient",
+      "dependsOn": [],
+      "structureMap": {
+        "url": "http://example.org/fhir/quote-in-values/StructureMap/Patient",
+        "fml": "Patient.map",
+        "json": "StructureMap-Patient.json"
+      },
+      "logicalModel": {
+        "url": "http://example.org/fhir/quote-in-values/StructureDefinition/PatientRow",
+        "file": "StructureDefinition-PatientRow.json"
+      },
+      "normalization": "normalization-Patient.json",
+      "creates": [
+        "Patient[0] · patient"
+      ]
+    }
+  ],
+  "conceptMaps": [
+    {
+      "url": "http://example.org/fhir/quote-in-values/ConceptMap/language",
+      "file": "ConceptMap-language.json"
+    }
+  ],
+  "verification": {
+    "grammar": {
+      "source": "HL7/mapping-language-ig input/images/mapping.g4",
+      "commit": "8bb04b4",
+      "result": "passed"
+    },
+    "compile": {
+      "result": "skipped"
+    },
+    "checkedAt": "2026-11-12T00:00:00Z"
+  },
+  "files": [
+    {
+      "path": "project.json",
+      "sha256": "2ff9a9653bd804101ab95742a81a6d6f5c0cae8c57e7a739a629a5c956103a23",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "Patient.map",
+      "sha256": "71f2d9426ff609517ba1441c774e361aa66f4f9d3e0431c5445b269f44f88bbb",
+      "mediaType": "text/fhir-mapping"
+    },
+    {
+      "path": "StructureMap-Patient.json",
+      "sha256": "ccd91a33c0ebc142235da24ecc2cbcf4ea1ca7e7ade20d3f7e40b4d029e58794",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "StructureDefinition-PatientRow.json",
+      "sha256": "bca68b6c87f85a583b75f042545d0f2845f89103c0e10fd692147b47e3fbf4e1",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "normalization-Patient.json",
+      "sha256": "a63b31c75983d8371a0b3cefe7a89c64d0aaed02daf66bb884a2b7386e61d327",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "ConceptMap-language.json",
+      "sha256": "2e76507df2f2076fd1bc2e368fb9d949c2c0d5ff6138739139feecf618b17bbd",
+      "mediaType": "application/fhir+json"
+    },
+    {
+      "path": "schemas/mapping-project.schema.json",
+      "sha256": "15d2df312f0907fd896e426bee385f6c87fe13fd0ead613ce7db2e7494e5b3a7",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "schemas/normalization.schema.json",
+      "sha256": "03bdcfb188945eafc9726b351d316be7f56f8ea908c4d6ab0cd965bd7bb3ac4a",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "schemas/manifest.schema.json",
+      "sha256": "41e268d59e939b97e35db177c127791360d7cd7a12acef0fe377726125b1f43b",
+      "mediaType": "application/json"
+    }
+  ]
+}

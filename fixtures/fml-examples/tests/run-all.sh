@@ -6,7 +6,7 @@ J=${VALIDATOR:?set VALIDATOR to the path of validator_cli.jar}; ok=0; ko=0
 # TypeScript normalizer (tooling/golden/normalize-ts.mjs). Same command line, output and messages.
 NORMALIZE=${NORMALIZE:-node tools/normalize.mjs}
 [ -f tools/java/RunMap.class ] || javac -proc:none -cp "$J" tools/java/RunMap.java 2>&1 | grep -v JAVA_TOOL
-rm -f time-zone/test-data/bundle-*.json concatenation/test-data/bundle-*.json r5-visit/test-data/bundle-*.json metastra/test-data/*bundle*.json metastra-full/test-data/bundle-*.json motu/test-data/bundle-*.json boolean-value-map/test-data/bundle-*.json mimic-iv-demo/test-data/bundle-*.json element-names/test-data/bundle-*.json type-combinations/test-data/bundle-*.json
+rm -f time-zone/test-data/bundle-*.json concatenation/test-data/bundle-*.json r5-visit/test-data/bundle-*.json metastra/test-data/*bundle*.json metastra-full/test-data/bundle-*.json motu/test-data/bundle-*.json boolean-value-map/test-data/bundle-*.json mimic-iv-demo/test-data/bundle-*.json element-names/test-data/bundle-*.json type-combinations/test-data/bundle-*.json quote-in-values/test-data/bundle-*.json
 run(){ # folder map input output expected_entries [external-refs]
   $NORMALIZE "$1/normalization-$2.json" "$1/test-data/$3.csv" > "$1/test-data/$3.normalized.json" 2>/dev/null
   # FHIR: the example's FHIR version (default 4.0.1; 5.0.0 for r5-visit, #78).
@@ -87,6 +87,18 @@ PY
 mm=$(java -Xmx2g -jar "$J" mimic-iv-demo/test-data/bundle-merged.json -version 4.0.1 -tx n/a -ig mimic-iv-demo 2>&1 | grep -E "^(Success|\*FAILURE\*)")
 echo "MIMIC-IV demo merged (order Patients → Admissions → Labevents): $mm"
 echo "$mm" | grep -q "0 errors" && ok=$((ok+1)) || ko=$((ko+1))
+# A value with an apostrophe (#204): compared in base64, because the engine loses the escape of a
+# quote. In the creation condition (Valle d'Aosta: created; abroad: nothing) and in a value map
+# (Lingua d'oc → BCP-47 oc).
+run quote-in-values Patient patient-valle bundle-patient-valle 1
+run quote-in-values Patient patient-piemonte bundle-patient-piemonte 1
+run quote-in-values Patient patient-estero bundle-patient-estero 0
+q=$(python3 -c "
+import json
+v=lambda f:[c['language']['coding'][0]['code'] for e in json.load(open(f))['entry'] for c in e['resource'].get('communication',[])]
+print(v('quote-in-values/test-data/bundle-patient-valle.json'), v('quote-in-values/test-data/bundle-patient-piemonte.json'))")
+if [ "$q" = "['fr'] ['oc']" ]; then ok=$((ok+1)); s=OK; else ko=$((ko+1)); s=FAILED; fi
+printf '%-8s %-12s %-22s Francese → %s, Lingua d'"'"'oc → %s\n' "$s" "quote" "base64 value map" "${q%% *}" "${q##* }"
 # Concatenation (#98): columns joined in order, empty ones skipped; an all-empty row writes nothing.
 # A separator with a quote is written in base64 (the engine loses the escape of a quote).
 run concatenation Visit visit-full bundle-visit-full 2

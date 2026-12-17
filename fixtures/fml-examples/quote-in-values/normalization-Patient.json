@@ -1,0 +1,57 @@
+{
+  "$schema": "../normalization.schema.json",
+  "formatVersion": "1.3.0",
+  "source": "Patient",
+  "logicalModel": "http://example.org/fhir/quote-in-values/StructureDefinition/PatientRow",
+  "input": {
+    "format": "csv",
+    "delimiter": ",",
+    "encoding": "utf-8",
+    "headerRow": 1
+  },
+  "onInvalidValue": "fail",
+  "columns": [
+    {
+      "name": "patient_id",
+      "sourceName": "patient_id",
+      "type": "string"
+    },
+    {
+      "name": "regione",
+      "sourceName": "regione",
+      "type": "string",
+      "allowedValues": [
+        "Piemonte",
+        "Valle d'Aosta",
+        "Estero"
+      ]
+    },
+    {
+      "name": "lingua_madre",
+      "sourceName": "lingua_madre",
+      "type": "string",
+      "allowedValues": [
+        "Italiano",
+        "Francese",
+        "Lingua d'oc"
+      ]
+    }
+  ],
+  "ids": [
+    {
+      "field": "id_Patient0",
+      "literals": [
+        "pat"
+      ],
+      "columns": [
+        "patient_id"
+      ],
+      "encoding": "hash",
+      "hashLength": 24,
+      "separator": "-"
+    }
+  ],
+  "hash": {
+    "algorithm": "sha256"
+  }
+}

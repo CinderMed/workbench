@@ -1,0 +1,27 @@
+{
+  "resourceType" : "Bundle",
+  "type" : "transaction",
+  "entry" : [{
+    "fullUrl" : "http://example.org/fhir/quote-in-values/Patient/pat-f1e9457858515eb756b1cc98",
+    "resource" : {
+      "resourceType" : "Patient",
+      "id" : "pat-f1e9457858515eb756b1cc98",
+      "identifier" : [{
+        "value" : "P-002"
+      }],
+      "communication" : [{
+        "language" : {
+          "coding" : [{
+            "system" : "urn:ietf:bcp:47",
+            "code" : "oc",
+            "display" : "Occitan"
+          }]
+        }
+      }]
+    },
+    "request" : {
+      "method" : "PUT",
+      "url" : "Patient/pat-f1e9457858515eb756b1cc98"
+    }
+  }]
+}

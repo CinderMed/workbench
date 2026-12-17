@@ -28,6 +28,9 @@ verification prototypes, not the final generator, which will be written in TypeS
   "Golden case concatenation" below
 - `time-zone/` — 1 table (Visit), 2 roles, five synthetic rows in local Italian time: time zones at the border across
   both daylight-saving changes (#107), see "Golden case time-zone" below
+- `quote-in-values/` — 1 table (Patient), 1 role, three synthetic rows: values with an apostrophe (#204) in a
+  creation condition (`Valle d'Aosta`) and in a value map (`Lingua d'oc` → BCP-47 `oc`), compared in base64 because
+  the HL7 engine stores FHIRPath strings without their escapes. Written with `tooling/golden/write-fixture.mjs`
 - `type-combinations/` — 1 table (Visit), 10 roles, one synthetic row: every combination of the type-compatibility table
   that the other examples do not cover (copies to code, id, uri, url, canonical, positiveInt, unsignedInt, decimal;
   casts; Quantity, Duration and SimpleQuantity; Coding and CodeableConcept from a code column, #106; constants of
