@@ -258,6 +258,36 @@ describe("value maps", () => {
     );
   });
 
+  it("compares a value with a quote in base64, in rules and creation conditions (#204)", () => {
+    const file = copy(motuProject);
+    const map = sex(file);
+    map.target = "code";
+    map.entries = [
+      { sourceValue: "dell'orto", target: { value: "male" }, action: { kind: "use" } },
+      { sourceValue: "F", target: { value: "female" }, action: { kind: "use" } },
+    ];
+    instance(file, "ins_patient0").createWhen = {
+      op: "notEquals",
+      columnId: "col_p_sex",
+      value: "Valle d'Aosta",
+    };
+    const text = printed(file, "src_patient");
+    // The official grammar accepts the base64 form.
+    expect(parseFml(text)).toEqual([]);
+    // The HL7 engine loses the escape of a quote: "dell'orto" is compared as its base64.
+    expect(text).toContain(
+      `src.Sex as v where ($this.encode('base64') = '${base64("dell'orto")}') -> res.gender = 'male' "R-002-dell-orto";`,
+    );
+    expect(text).toContain(
+      "src.Sex as v where ($this = 'F') -> res.gender = 'female' \"R-002-F\";",
+    );
+    expect(text).toContain(
+      `$this.Sex.where($this.encode('base64') = '${base64("Valle d'Aosta")}').empty())`,
+    );
+    // The comment keeps the readable value.
+    expect(text).toContain("created when: Sex is not 'Valle d'Aosta'");
+  });
+
   it("comments a repeat eachValue row (Metastra R-013)", () => {
     const text = printed(copy(metastraProject), "src_firstoverview");
     expect(text).toContain(

@@ -192,6 +192,27 @@ describe("printExpr", () => {
       }),
     ).toBe("$this.a.exists() or ($this.b.exists() or $this.c.exists())");
   });
+
+  it("compares a string with a quote or a control character in base64 (#204)", () => {
+    // "dell'orto" in UTF-8, base64: the HL7 engine loses the escape of a quote.
+    expect(printExpr({ kind: "thisEquals", value: "dell'orto" })).toBe(
+      "$this.encode('base64') = 'ZGVsbCdvcnRv'",
+    );
+    expect(printExpr({ kind: "thisEquals", value: "a\tb" })).toBe(
+      "$this.encode('base64') = 'YQli'",
+    );
+    // Values without a quote keep the readable form, backslash and non-ASCII included.
+    expect(printExpr({ kind: "thisEquals", value: "Sì \\ no" })).toBe("$this = 'Sì \\\\ no'");
+    expect(printExpr({ kind: "anyOf", column: col, values: ["1", "Valle d'Aosta"] })).toBe(
+      "$this.cond_osteoporosis_yn.where($this = '1' or $this.encode('base64') = 'VmFsbGUgZCdBb3N0YQ==').exists()",
+    );
+    expect(printExpr({ kind: "noneOf", column: col, values: ["d'"] })).toBe(
+      "$this.cond_osteoporosis_yn.where($this.encode('base64') = 'ZCc=').empty()",
+    );
+    expect(printExpr({ kind: "prefixThis", prefix: "urn:x'/" })).toBe(
+      "'dXJuOngnLw=='.decode('base64') + $this",
+    );
+  });
 });
 
 describe("literals and strings", () => {
