@@ -14,7 +14,7 @@ Data from a database comes in as its tables exported to CSV. Documents (JSON, XM
 The worked examples each show one shape:
 
 - [**Metastra**](/workbench/guides/metastra/) (wide table): import a data dictionary, create the resource roles, fill in value maps and export the FML package.
-- **MOTU** (several related tables): three tables linked by keys, with references between resources.
+- [**MOTU**](/workbench/guides/motu/) (several related tables): three tables linked by keys, with references between resources.
 - A long-table example is planned.
 
 Each example is a project file in the repository, checked on every change, so what you read here always works.
