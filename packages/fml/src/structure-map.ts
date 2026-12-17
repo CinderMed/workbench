@@ -29,7 +29,7 @@ import type {
   Target,
   Transform,
 } from "./fml-ast.js";
-import { printJoin, printLiteral, printMap, quoteString } from "./fml-print.js";
+import { fhirPathString, printJoin, printLiteral, printMap, thisEquals } from "./fml-print.js";
 
 export type StructureMapFhirRelease = "R4" | "R5";
 
@@ -108,7 +108,7 @@ function isChain(expr: Expr): boolean {
 }
 
 function renderEqualities(values: readonly Literal[]): string {
-  const equalities = values.map((value) => `$this = ${printLiteral(value)}`);
+  const equalities = values.map(thisEquals);
   return equalities.length === 1
     ? (equalities[0] ?? "")
     : equalities.map((e) => `(${e})`).join(" or ");
@@ -128,7 +128,7 @@ export function renderFhirPath(expr: Expr): string {
     case "noneOf":
       return `$this.${expr.column}.where(${renderEqualities(expr.values)}).empty()`;
     case "thisEquals":
-      return `$this = ${printLiteral(expr.value)}`;
+      return thisEquals(expr.value);
     case "and":
     case "or":
       // Nested chains are parenthesized in the text; an equality next to and/or is grouped by
@@ -143,7 +143,7 @@ export function renderFhirPath(expr: Expr): string {
     case "not":
       return `(${renderFhirPath(expr.arg)}).not()`;
     case "prefixThis":
-      return `${quoteString(expr.prefix)} + $this`;
+      return `${fhirPathString(expr.prefix)} + $this`;
     case "join":
       return printJoin(expr);
     case "raw":

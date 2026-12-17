@@ -99,7 +99,7 @@ function needsBase64(text: string): boolean {
 }
 
 /** A FHIRPath string expression: `'text'`, or `'<base64>'.decode('base64')`. */
-function fhirPathString(text: string): string {
+export function fhirPathString(text: string): string {
   return needsBase64(text) ? `${quoteString(base64(text))}.decode('base64')` : quoteString(text);
 }
 
@@ -107,7 +107,7 @@ function fhirPathString(text: string): string {
  * `$this = 'v'`; a string that needs base64 is compared in base64 (#204):
  * `$this.encode('base64') = '<base64 of its UTF-8>'`.
  */
-function thisEquals(value: Literal): string {
+export function thisEquals(value: Literal): string {
   return typeof value === "string" && needsBase64(value)
     ? `$this.encode('base64') = ${quoteString(base64(value))}`
     : `$this = ${printLiteral(value)}`;

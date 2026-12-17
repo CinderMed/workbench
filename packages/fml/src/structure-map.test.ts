@@ -168,6 +168,25 @@ describe("renderFhirPath", () => {
     ).toBe("($this = 'a') or $this.b.exists()");
   });
 
+  it("compares a value with a quote in base64, as the engine compiles the printed map (#204)", () => {
+    // fixtures/fml-examples/quote-in-values: the engine's compilation of the printed text.
+    expect(
+      renderFhirPath({
+        kind: "anyOf",
+        column: ident("regione"),
+        values: ["Piemonte", "Valle d'Aosta"],
+      }),
+    ).toBe(
+      "$this.regione.where(($this = 'Piemonte') or ($this.encode('base64') = 'VmFsbGUgZCdBb3N0YQ==')).exists()",
+    );
+    expect(renderFhirPath({ kind: "thisEquals", value: "Lingua d'oc" })).toBe(
+      "$this.encode('base64') = 'TGluZ3VhIGQnb2M='",
+    );
+    expect(renderFhirPath({ kind: "prefixThis", prefix: "urn:x'/" })).toBe(
+      "'dXJuOngnLw=='.decode('base64') + $this",
+    );
+  });
+
   it("writes conditions between parentheses, as the engine does", () => {
     const json = toStructureMap(
       oneRuleMap({
