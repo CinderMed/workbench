@@ -88,8 +88,33 @@ function printUrl(url: string): string {
   return `"${url}"`;
 }
 
+/**
+ * The HL7 engine (validator 7.0.5) stores a FHIRPath string without its escapes and parses it
+ * again when the map runs, so a string with `'` breaks the map (#98, #204). Such a string, or one
+ * with a control character, is written in base64. Any other string keeps its readable form.
+ */
+function needsBase64(text: string): boolean {
+  // eslint-disable-next-line no-control-regex -- control characters are what this looks for
+  return /['\u0000-\u001f\u007f]/.test(text);
+}
+
+/** A FHIRPath string expression: `'text'`, or `'<base64>'.decode('base64')`. */
+function fhirPathString(text: string): string {
+  return needsBase64(text) ? `${quoteString(base64(text))}.decode('base64')` : quoteString(text);
+}
+
+/**
+ * `$this = 'v'`; a string that needs base64 is compared in base64 (#204):
+ * `$this.encode('base64') = '<base64 of its UTF-8>'`.
+ */
+function thisEquals(value: Literal): string {
+  return typeof value === "string" && needsBase64(value)
+    ? `$this.encode('base64') = ${quoteString(base64(value))}`
+    : `$this = ${printLiteral(value)}`;
+}
+
 function equalities(values: readonly Literal[]): string {
-  return values.map((value) => `$this = ${printLiteral(value)}`).join(" or ");
+  return values.map(thisEquals).join(" or ");
 }
 
 /** FHIRPath expression as written in the FML text. */
@@ -102,7 +127,7 @@ export function printExpr(expr: Expr): string {
     case "noneOf":
       return `$this.${expr.column}.where(${equalities(expr.values)}).empty()`;
     case "thisEquals":
-      return `$this = ${printLiteral(expr.value)}`;
+      return thisEquals(expr.value);
     case "and":
     case "or":
       return expr.args
@@ -113,7 +138,7 @@ export function printExpr(expr: Expr): string {
     case "not":
       return `(${printExpr(expr.arg)}).not()`;
     case "prefixThis":
-      return `${quoteString(expr.prefix)} + $this`;
+      return `${fhirPathString(expr.prefix)} + $this`;
     case "join":
       return printJoin(expr);
     case "raw":
@@ -132,12 +157,7 @@ export function printExpr(expr: Expr): string {
 export function printJoin(expr: Extract<Expr, { kind: "join" }>): string {
   const [first, ...rest] = expr.columns.map((column) => `$this.${column}.toString()`);
   const combined = rest.reduce((all, next) => `${all}.combine(${next})`, first ?? "");
-  // eslint-disable-next-line no-control-regex -- control characters are what this looks for
-  const plain = !/['\u0000-\u001f\u007f]/.test(expr.separator);
-  const separator = plain
-    ? quoteString(expr.separator)
-    : `${quoteString(base64(expr.separator))}.decode('base64')`;
-  return `${combined}.join(${separator})`;
+  return `${combined}.join(${fhirPathString(expr.separator)})`;
 }
 
 const BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
