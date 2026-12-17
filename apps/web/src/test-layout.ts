@@ -11,7 +11,9 @@ export function mockLayout(viewportHeight: number, viewportWidth = 1200): () => 
   Object.defineProperty(proto, "clientHeight", { configurable: true, get: () => viewportHeight });
   Object.defineProperty(proto, "clientWidth", { configurable: true, get: () => viewportWidth });
   // jsdom does not scroll elements (scrollTop stays 0): keep each element's offset, and make
-  // scrollTo set it and fire the scroll event.
+  // scrollTo set it and fire the scroll event. A browser fires scroll events asynchronously, never
+  // inside the call that scrolled: a synchronous event reached TanStack Virtual during React's
+  // commit (its initial scroll runs in a layout effect), and its flushSync warned there.
   const offsets = new WeakMap<Element, number>();
   const scrollTop = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop");
   Object.defineProperty(proto, "scrollTop", {
@@ -38,7 +40,7 @@ export function mockLayout(viewportHeight: number, viewportWidth = 1200): () => 
     writable: true,
     value(this: HTMLElement, options: ScrollToOptions) {
       this.scrollTop = options.top ?? this.scrollTop;
-      this.dispatchEvent(new Event("scroll"));
+      queueMicrotask(() => this.dispatchEvent(new Event("scroll")));
     },
   });
   return () => {
